@@ -1,0 +1,50 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "apercu",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "apercu"
+      ],
+      "port": 5199
+    },
+    {
+      "name": "apercu-refonte",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": [
+        "/c",
+        "set PORT=5201&& node outils/apercu.js"
+      ],
+      "port": 5201
+    },
+    {
+      "name": "apercu-anglais",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": [
+        "/c",
+        "set PORT=5202&& node outils/apercu.js --exemple --langue en --monnaie USD"
+      ],
+      "port": 5202
+    },
+    {
+      "name": "apercu-exemple",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": [
+        "/c",
+        "set PORT=5203&& node outils/apercu.js --exemple"
+      ],
+      "port": 5203
+    },
+    {
+      "name": "apercu-nouveau",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": [
+        "/c",
+        "set PORT=5204&& node outils/apercu.js --exemple --premier-lancement --langue en"
+      ],
+      "port": 5204
+    }
+  ]
+}

@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Maquettes : la version publique (à valider)</title>
+<style>
+  :root {
+    --reliure: #1F3A32; --vert: #1E5A45; --vert-clair: #E3EFE8; --laiton-trait: #D2B57A; --laiton-clair: #F4E9CF; --laiton-texte: #6B4A12;
+    --papier: #F5F6F2; --carte: #FFFFFF; --texte: #1B201D; --doux: #4D5651; --bord: #D8DCD4; --ligne: #E6E9E2; --rayure: #EEF1EA;
+    --ambre: #8A5A00; --ambre-clair: #FFF4DC; --rouge: #A1261B; --rouge-clair: #FBE9E7;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #C9CCC4; font: 19px/1.45 "Segoe UI", system-ui, sans-serif; color: var(--texte); }
+  .explication { max-width: 1366px; margin: 24px auto 8px; padding: 0 8px; font-size: 17px; }
+  .explication h1 { font-size: 24px; margin: 0 0 6px; }
+  .explication p { margin: 4px 0; }
+  .ecran-titre { max-width: 1366px; margin: 28px auto 6px; padding: 0 8px; font-weight: 700; font-size: 18px; }
+  .ecran { width: 1366px; min-height: 689px; margin: 0 auto; display: flex; background: var(--papier); box-shadow: 0 2px 12px rgba(0,0,0,.18); }
+  .ecran.seul { display: block; padding: 40px 0; }
+  nav { width: 247px; flex: none; background: var(--reliure); color: #fff; display: flex; flex-direction: column; padding: 14px 0 12px; }
+  nav .nom { font: 600 24px "Sitka Heading", Georgia, serif; padding: 0 18px 10px; }
+  nav a { color: #fff; padding: 6px 18px; display: block; }
+  nav a.actif { background: var(--papier); color: var(--texte); font-weight: 600; box-shadow: inset 4px 0 0 var(--laiton-trait); margin-left: 9px; padding-left: 9px; border-radius: 8px 0 0 8px; }
+  nav .discret a { color: #B4C6BC; font-size: 17px; padding: 4px 18px; }
+  nav .discret a.actif { color: var(--texte); }
+  nav hr { border: 0; border-top: 1px solid #34574B; margin: 6px 18px; }
+  nav .bas { margin-top: auto; padding: 0 16px; font-size: 16px; color: #B4C6BC; }
+  nav .bas .defaire { display: block; background: #fff; color: var(--vert); font-weight: 700; border-radius: 6px; padding: 6px 10px; margin-bottom: 6px; font-size: 17px; }
+  main { flex: 1; padding: 0 26px 26px; min-width: 0; }
+  .barre-haut { display: flex; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--bord); }
+  .chercher { flex: 1; border: 2px solid #858C83; border-radius: 8px; padding: 8px 14px; color: var(--doux); background: #fff; }
+  .bouton { border: 2px solid #858C83; border-radius: 8px; padding: 7px 14px; background: #fff; white-space: nowrap; display: inline-block; }
+  .bouton.principal { background: var(--vert); border-color: var(--vert); color: #fff; font-weight: 600; }
+  .bouton.petit { font-size: 17px; padding: 4px 12px; }
+  h2 { font: 600 28px "Sitka Heading", Georgia, serif; margin: 14px 0 6px; }
+  .ligne-titre { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+  .ligne-titre .resultat { color: var(--doux); }
+  .badge { font-size: 15px; border-radius: 5px; padding: 1px 7px; background: var(--rayure); color: var(--doux); font-weight: 600; white-space: nowrap; }
+  .genre { background: var(--reliure); color: #fff; font: 600 19px "Sitka Heading", Georgia, serif; padding: 6px 14px; margin-top: 12px; border-radius: 6px 6px 0 0; letter-spacing: .04em; }
+  .pays { background: var(--rayure); padding: 4px 14px; font-weight: 700; border-left: 4px solid var(--laiton-trait); }
+  table { width: 100%; border-collapse: collapse; background: #fff; }
+  td, th { padding: 6px 14px; border-bottom: 1px solid var(--ligne); text-align: left; vertical-align: top; }
+  th { font-size: 16px; color: var(--doux); font-weight: 600; background: #fff; }
+  td.n { text-align: right; font-variant-numeric: tabular-nums; width: 4em; }
+  .titre-lien { font-family: "Sitka Text", Georgia, serif; text-decoration: underline; text-underline-offset: .18em; }
+  .note { font-size: 16px; color: var(--doux); margin: 6px 0; }
+  .carte { background: #fff; border: 1px solid var(--bord); border-radius: 10px; padding: 14px 18px; margin-bottom: 14px; }
+  .carte h3 { font: 600 21px "Sitka Heading", Georgia, serif; margin: 0 0 8px; }
+  .accueil { width: 860px; margin: 0 auto; }
+  .accueil h1 { font: 600 34px "Sitka Heading", Georgia, serif; margin: 0 0 4px; }
+  .langues { display: flex; gap: 10px; flex-wrap: wrap; margin: 6px 0 4px; }
+  .choix { border: 2px solid #858C83; border-radius: 8px; padding: 8px 16px; background: #fff; }
+  .choix.oui { border-color: var(--vert); background: var(--vert-clair); font-weight: 700; }
+  .gros-choix { display: block; border: 2px solid #858C83; border-radius: 10px; padding: 14px 18px; background: #fff; margin: 10px 0; }
+  .gros-choix b { font-size: 21px; display: block; }
+  .gros-choix span { color: var(--doux); font-size: 17px; }
+  .gros-choix.principal { border-color: var(--vert); box-shadow: inset 6px 0 0 var(--vert); }
+  .avertir { background: var(--ambre-clair); border-left: 6px solid var(--ambre); border-radius: 6px; padding: 10px 14px; margin: 10px 0; }
+  .refus { background: var(--rouge-clair); border-left: 6px solid var(--rouge); border-radius: 6px; padding: 10px 14px; }
+  .ok { background: var(--vert-clair); border-left: 6px solid var(--vert); border-radius: 6px; padding: 10px 14px; }
+  .texte-ia { background: #FBFCFA; border: 1px dashed #B8BEB4; border-radius: 6px; padding: 10px 14px; font: 16px/1.45 Consolas, monospace; color: var(--doux); white-space: pre-wrap; max-height: 230px; overflow: hidden; }
+  .deux { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
+  .trois { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 16px; }
+  .chiffre { font: 600 34px "Sitka Heading", Georgia, serif; }
+  .barre-langue { height: 10px; background: var(--ligne); border-radius: 5px; overflow: hidden; margin-top: 4px; }
+  .barre-langue i { display: block; height: 100%; background: var(--vert); }
+  /* La page du dépôt (écran 6) : neutre, ce n'est pas le logiciel */
+  .depot { width: 1366px; margin: 0 auto; background: #fff; box-shadow: 0 2px 12px rgba(0,0,0,.18); padding: 26px 60px 40px; font: 16px/1.55 "Segoe UI", system-ui, sans-serif; }
+  .depot .chemin { color: #57606A; font-size: 15px; border-bottom: 1px solid #D0D7DE; padding-bottom: 10px; margin-bottom: 18px; }
+  .depot h1 { font-size: 30px; border-bottom: 1px solid #D0D7DE; padding-bottom: 6px; margin: 0 0 12px; }
+  .depot h3 { font-size: 20px; border-bottom: 1px solid #D0D7DE; padding-bottom: 4px; margin: 22px 0 8px; }
+  .depot .etiquette { display: inline-block; font-size: 13px; font-weight: 600; border-radius: 12px; padding: 2px 10px; margin-right: 6px; background: #DDF4FF; color: #0550AE; }
+  .depot .etiquette.ia { background: #FBEFFF; color: #8250DF; }
+  .depot .capture { height: 150px; border: 1px solid #D0D7DE; border-radius: 6px; display: flex; align-items: center; justify-content: center; color: #57606A; font-size: 14px; text-align: center;
+                    background: repeating-linear-gradient(45deg, #F6F8FA, #F6F8FA 10px, #EEF1F4 10px, #EEF1F4 20px); }
+  .depot code { background: #EFF2F5; border-radius: 4px; padding: 1px 5px; font-size: 14px; }
+</style>
+</head>
+<body>
+
+<div class="explication">
+  <h1>Maquettes : la version publique (à valider)</h1>
+  <p>Proposé le 11/12/2026, avec <code>13-version-publique.md</code>. Écran de 1366 × 689, texte normal (A). <b>Les exemples sont pris dans le faux tableur d'exemple</b> (des livres anciens, libres de droits), jamais dans les siens.</p>
+  <p>Les écrans 3 et 7 sont dans une autre langue, pour montrer qu'<b>aucun mot de français ne doit rester</b>. Ces traductions sont des exemples, à relire.</p>
+</div>
+
+<!-- ============ ÉCRAN 1 ============ -->
+<div class="ecran-titre">Écran 1 : le premier lancement d'un nouveau venu (sans tableur de départ dans l'installateur). Pour elle, rien ne change.</div>
+<div class="ecran seul">
+  <div class="accueil">
+    <h1>Bienvenue dans Ma bibliothèque</h1>
+    <p class="note" style="margin-bottom:14px">Vos livres, vos disques et vos films, rangés dans votre classement. Gratuit, sans compte, et sans Internet obligatoire.</p>
+    <div class="carte">
+      <h3>Votre langue</h3>
+      <div class="langues"><span class="choix oui">✓ Français</span><span class="choix">English</span><span class="choix">Autre langue… (un fichier)</span></div>
+      <p class="note">Proposée d'après Windows. Vous pourrez la changer dans « Réglages ».</p>
+    </div>
+    <div class="carte">
+      <h3>Comment voulez-vous commencer ?</h3>
+      <span class="gros-choix principal"><b>Avec une bibliothèque vide</b><span>Un classement d'exemple est prêt (Romans, Policiers, Jeunesse…, les pays par continent). Vous le changerez dans « Mon classement ».</span></span>
+      <span class="gros-choix"><b>J'ai rempli le modèle de tableur</b><span>Choisissez votre fichier : le logiciel vous montre ce qu'il a compris avant de tout ranger.</span></span>
+      <span class="gros-choix"><b>Mes livres sont dans un autre tableur</b><span>Le modèle vide, et un texte tout prêt pour qu'une IA remplisse le modèle à votre place.</span></span>
+    </div>
+  </div>
+</div>
+
+<!-- ============ ÉCRAN 2 ============ -->
+<div class="ecran-titre">Écran 2 : « Mes livres sont dans un autre tableur » : le modèle vide, et le texte pour une IA</div>
+<div class="ecran seul">
+  <div class="accueil" style="width:1000px">
+    <p style="margin:0 0 6px"><span class="bouton petit">← Revenir</span></p>
+    <h1>Préparer votre tableur</h1>
+    <div class="deux">
+      <div class="carte">
+        <h3>1. Le modèle vide</h3>
+        <p style="margin:0 0 10px">Un fichier Excel avec 4 feuilles : « Livres », « Musique », « Films » et « Comment remplir ». Une ligne d'exemple dans chaque feuille.</p>
+        <span class="bouton principal">Enregistrer le modèle vide…</span>
+        <p class="note">Vous pouvez le remplir vous-même, ou demander à une IA (à droite).</p>
+      </div>
+      <div class="carte">
+        <h3>2. Le texte pour une IA</h3>
+        <p style="margin:0 0 10px">Collez ce texte dans l'IA de votre choix (ChatGPT, Claude, Le Chat…) et joignez votre fichier : elle rendra un fichier au format du modèle.</p>
+        <span class="bouton principal">Copier le texte pour une IA</span>
+        <div class="avertir"><b>Votre fichier sera envoyé à cette IA.</b> Le logiciel, lui, n'envoie rien. Vérifiez ensuite les totaux dans le rapport.</div>
+      </div>
+    </div>
+    <div class="carte">
+      <h3>Ce que dit le texte <span class="note" style="font-weight:400">(le début)</span></h3>
+<div class="texte-ia">Je joins le fichier de ma bibliothèque. Transforme-le en un tableur Excel au format « Ma bibliothèque, modèle 1 » :
+- une feuille « Livres » avec exactement ces colonnes, dans cet ordre : Titre, Auteur, Genre, Pays, Zone, Sorte, Date d'achat, Prix, Édition, …
+- Auteur : le NOM en majuscules, puis le prénom (« HUGO Victor »). Un ouvrage collectif : « - ».
+- Sorte : seulement « papier », « numérique » ou « à acheter ».
+- Garde TOUTES les lignes. N'invente rien : une case que tu ne connais pas reste vide.
+- Mets les lignes douteuses dans une feuille « À vérifier », avec la raison.
+- À la fin, donne-moi : le nombre de lignes de mon fichier, et le nombre de lignes de chaque feuille.</div>
+    </div>
+    <p style="text-align:right"><span class="bouton">J'ai mon fichier : l'importer…</span></p>
+  </div>
+</div>
+
+<!-- ============ ÉCRAN 3 ============ -->
+<div class="ecran-titre">Écran 3 : le rapport d'import, avant de tout ranger (ici en anglais : Karim a choisi l'anglais)</div>
+<div class="ecran seul">
+  <div class="accueil" style="width:1000px">
+    <h1>Here is what was understood</h1>
+    <p class="note" style="margin-bottom:12px">File “Mum's library (model).xlsx”, model 1. Nothing is stored yet.</p>
+    <div class="trois">
+      <div class="carte"><div class="chiffre">3,214</div>rows in your file (Books)</div>
+      <div class="carte"><div class="chiffre" style="color:var(--vert)">3,198</div>books ready to be shelved</div>
+      <div class="carte"><div class="chiffre" style="color:var(--ambre)">16</div>rows set aside <span class="bouton petit">See them</span></div>
+    </div>
+    <div class="carte">
+      <h3>Set aside, and why</h3>
+      <table>
+        <tr><th style="width:12%">Row</th><th>What is in it</th><th>Why</th></tr>
+        <tr><td>214</td><td>“The Hound of the Baskervilles”</td><td>No author</td></tr>
+        <tr><td>1,032</td><td>“DICKENS Charles” — (no title)</td><td>No title</td></tr>
+        <tr><td>2,877</td><td>“Emma”, AUSTEN Jane, Type: “second-hand”</td><td>Type must be: paper, e-book, or to buy</td></tr>
+      </table>
+    </div>
+    <div class="carte">
+      <h3>Your genres, in the order of your file</h3>
+      <p style="margin:0">Novels 1,842 · Crime 611 · Children 402 · Poetry 188 · Essays 155 <span class="note">— compare with your own totals.</span></p>
+    </div>
+    <div class="avertir">Your library is not empty: shelving these books will <b>replace everything</b>. A backup is made first, and you can undo.</div>
+    <p style="display:flex; gap:12px; justify-content:flex-end"><span class="bouton">Cancel</span><span class="bouton principal">Shelve the 3,198 books</span></p>
+  </div>
+</div>
+
+<!-- ============ ÉCRAN 4 ============ -->
+<div class="ecran-titre">Écran 4 : « Réglages » → « Langue et monnaie » (Ana vient d'ajouter le portugais)</div>
+<div class="ecran">
+  <nav>
+    <div class="nom">Ma bibliothèque</div>
+    <a>Mes livres</a><a>Par auteur</a><a>Ma musique</a><a>Mes films</a><a>Mes chiffres</a><a>Fiches des auteurs</a><a>Protège-livres</a>
+    <hr>
+    <div class="discret"><a>Mon classement</a><a>Sauvegardes</a><a class="actif">Réglages</a><a>Aide</a></div>
+    <div class="bas"><span class="defaire">↶ Défaire</span>✓ Sauvegardé à 14 h 32<br>Texte : A A+ A++</div>
+  </nav>
+  <main>
+    <div class="barre-haut"><span class="chercher">Chercher un titre, un auteur</span><span class="bouton principal">+ Ajouter un livre</span></div>
+    <h2>Réglages</h2>
+    <p class="note">Mes formats · Mon imprimante · Mes protège-livres · Internet · <b>Langue et monnaie</b> · Couleurs de l'écran</p>
+    <div class="deux">
+      <div class="carte">
+        <h3>Langue</h3>
+        <table>
+          <tr><td style="width:40%"><b>✓ Français</b></td><td>Complet<div class="barre-langue"><i style="width:100%"></i></div></td></tr>
+          <tr><td>English</td><td>Complet<div class="barre-langue"><i style="width:100%"></i></div></td></tr>
+          <tr><td>Português <span class="badge">ajoutée</span></td><td>97 % : 41 textes manquent (ils s'affichent en anglais) <span class="bouton petit">Voir la liste</span><div class="barre-langue"><i style="width:97%"></i></div></td></tr>
+        </table>
+        <p style="display:flex; gap:10px; flex-wrap:wrap; margin:12px 0 0"><span class="bouton">Ajouter une langue…</span><span class="bouton">Comment traduire ?</span><span class="bouton">Retirer le portugais…</span></p>
+      </div>
+      <div class="carte">
+        <h3>Monnaie</h3>
+        <p style="margin:0 0 8px"><span class="choix oui">€ euro</span> <span class="choix">$ dollar</span> <span class="choix">£ livre</span> <span class="choix">Autre…</span></p>
+        <p class="note">Pour les prix d'achat et « Mes chiffres ». Changer la monnaie ne convertit pas vos prix.</p>
+        <h3 style="margin-top:16px">Les dates et les nombres</h3>
+        <p style="margin:0">Comme en français : <b>11 décembre 2026</b>, <b>23 894,50 €</b>.</p>
+      </div>
+    </div>
+    <div class="refus" style="margin-top:4px"><b>Exemple d'erreur :</b> « Le fichier “pt.json” n'a pas pu être lu (ligne 212 : une virgule manque). Rien n'a changé. »</div>
+  </main>
+</div>
+
+<!-- ============ ÉCRAN 5 ============ -->
+<div class="ecran-titre">Écran 5 : « Aide » → « Chercher une mise à jour » (3 cas possibles, côte à côte)</div>
+<div class="ecran">
+  <nav>
+    <div class="nom">Ma bibliothèque</div>
+    <a>Mes livres</a><a>Par auteur</a><a>Ma musique</a><a>Mes films</a><a>Mes chiffres</a><a>Fiches des auteurs</a><a>Protège-livres</a>
+    <hr>
+    <div class="discret"><a>Mon classement</a><a>Sauvegardes</a><a>Réglages</a><a class="actif">Aide</a></div>
+    <div class="bas"><span class="defaire">↶ Défaire</span>✓ Sauvegardé à 14 h 32<br>Texte : A A+ A++</div>
+  </nav>
+  <main>
+    <div class="barre-haut"><span class="chercher">Chercher un titre, un auteur</span><span class="bouton principal">+ Ajouter un livre</span></div>
+    <h2>Aide</h2>
+    <div class="carte">
+      <h3>Mise à jour</h3>
+      <p style="margin:0 0 10px">Vous avez la version <b>1.1</b>. <span class="bouton principal">Chercher une mise à jour</span> <span class="note">(Internet est utilisé seulement quand vous cliquez.)</span></p>
+      <div class="trois">
+        <div class="ok"><b>Vous avez la dernière version.</b><br>Rien à faire.</div>
+        <div class="avertir" style="margin:0"><b>La version 1.2 est prête.</b><br>Ce qui change :<br>• les protège-livres en papier « Letter »<br>• l'espagnol<br>• 3 petites corrections<br><span class="bouton principal" style="margin-top:8px">Installer</span> <span class="bouton" style="margin-top:8px">Plus tard</span><br><span class="note">Une sauvegarde est faite avant. Le logiciel se ferme puis se rouvre tout seul.</span></div>
+        <div class="refus"><b>Cette mise à jour a été refusée.</b><br>Elle n'est pas signée par l'auteur du logiciel. Rien n'a été installé ; votre version marche toujours.</div>
+      </div>
+    </div>
+    <p class="note">Pendant l'installation : « Téléchargement : 63 Mo sur 126 Mo… », puis « Vérification… », puis la fenêtre se ferme. Au retour : « C'est fait : vous avez la version 1.2. »</p>
+  </main>
+</div>
+
+<!-- ============ ÉCRAN 6 ============ -->
+<div class="ecran-titre">Écran 6 : la page d'accueil du dépôt sur GitHub (le README, en anglais ; un lien mène à la version française)</div>
+<div class="depot">
+  <div class="chemin">Snaej-n-Co / <b>ma-bibliotheque</b> · Public · GPL-3.0</div>
+  <h1>Ma bibliothèque</h1>
+  <p><span class="etiquette ia">100 % written by an AI</span><span class="etiquette">Windows 10 / 11</span><span class="etiquette">Free · GPL-3.0</span><span class="etiquette">No account · No tracking</span> &nbsp; <a href="#">Version française</a></p>
+  <p><b>Add a book once: it goes to its place in <i>your</i> own order, and every list and count updates itself.</b> For a large home library (books, plus records and films), kept on your PC, in your language.</p>
+  <div class="trois" style="gap:0 14px"><div class="capture">screenshot: the list<br>(example library)</div><div class="capture">screenshot: adding a book,<br>with its place on the shelf</div><div class="capture">screenshot: “My numbers”</div></div>
+  <h3>🤖 Made 100 % by an AI</h3>
+  <p>Every line of code, every test and every document was written by <b>Claude Code</b> (Anthropic). A human had the idea, made the decisions and tried every version. How it was made: <code>docs/cadrage/</code>, <code>CLAUDE.md</code>, the testing agent. Provided as is, <b>without any warranty</b>, and without promised support.</p>
+  <h3>Install</h3>
+  <ol>
+    <li>Download <code>Installer Ma bibliothèque 1.1.exe</code> from <a href="#">Releases</a>.</li>
+    <li>Windows says “Windows protected your PC” (the installer is not signed: a certificate costs money every year). Click <b>More info</b>, then <b>Run anyway</b>. <span class="note">[picture]</span></li>
+    <li>⚠ If <b>Smart App Control</b> is on, Windows blocks the installation, and there is no free way around it.</li>
+  </ol>
+  <h3>Getting started · Add your language · Privacy · Build from source · License</h3>
+  <p class="note" style="color:#57606A">…</p>
+</div>
+
+<!-- ============ ÉCRAN 7 ============ -->
+<div class="ecran-titre">Écran 7 : Ingrid, en allemand, avec le classement d'exemple (pas un mot de français ; ses livres à elle)</div>
+<div class="ecran" lang="de">
+  <nav>
+    <div class="nom">Meine Bibliothek</div>
+    <a class="actif">Meine Bücher</a><a>Nach Autor</a><a>Meine Musik</a><a>Meine Filme</a><a>Meine Zahlen</a><a>Autoren</a><a>Schutzumschläge</a>
+    <hr>
+    <div class="discret"><a>Meine Ordnung</a><a>Sicherungen</a><a>Einstellungen</a><a>Hilfe</a></div>
+    <div class="bas"><span class="defaire">↶ Rückgängig</span>✓ Gesichert um 14:32<br>Text: A A+ A++</div>
+  </nav>
+  <main>
+    <div class="barre-haut"><span class="chercher">Titel oder Autor suchen</span><span class="bouton principal">+ Buch hinzufügen</span></div>
+    <div class="ligne-titre"><h2>Meine Bücher</h2><span class="resultat">5 Bücher</span><span class="bouton petit">Gehe zu: Romane ▾</span></div>
+    <div class="genre">ROMANE</div>
+    <div class="pays">Europa · Deutschland</div>
+    <table>
+      <tr><th style="width:8%">Platz</th><th style="width:26%">Autor</th><th>Titel</th><th style="width:18%">Gekauft am</th></tr>
+      <tr><td class="n">1</td><td><b>FONTANE Theodor</b></td><td><span class="titre-lien">Effi Briest</span></td><td>3. März 2026</td></tr>
+      <tr><td class="n">2</td><td><b>GOETHE Johann Wolfgang von</b></td><td><span class="titre-lien">Die Leiden des jungen Werthers</span></td><td>—</td></tr>
+      <tr><td class="n">3</td><td><b>MANN Thomas</b></td><td><span class="titre-lien">Buddenbrooks</span></td><td>12. Juni 2025</td></tr>
+    </table>
+    <div class="pays">Europa · Österreich</div>
+    <table>
+      <tr><td class="n" style="width:8%">1</td><td style="width:26%"><b>ZWEIG Stefan</b></td><td><span class="titre-lien">Schachnovelle</span></td><td style="width:18%">—</td></tr>
+    </table>
+    <div class="genre">KRIMIS</div>
+    <div class="pays">Europa · Vereinigtes Königreich</div>
+    <table>
+      <tr><td class="n" style="width:8%">1</td><td style="width:26%"><b>DOYLE Arthur Conan</b></td><td><span class="titre-lien">Der Hund der Baskervilles</span></td><td style="width:18%"><span class="badge">Wunschliste</span></td></tr>
+    </table>
+    <p class="note">Die Länder heißen so, wie Windows sie auf Deutsch kennt (Intl.DisplayNames) ; „Meine Ordnung“ ändert alles.</p>
+  </main>
+</div>
+
+<div class="explication" style="margin-bottom:40px">
+  <p><b>À regarder surtout :</b> les 3 façons de commencer (écran 1) ; l'avertissement avant d'envoyer son fichier à une IA (écran 2) ; le rapport qui compare les totaux (écran 3) ; ajouter une langue sans rien fabriquer (écran 4) ; les 3 cas de la mise à jour, dont le refus (écran 5) ; l'honnêteté du README (écran 6).</p>
+</div>
+</body>
+</html>

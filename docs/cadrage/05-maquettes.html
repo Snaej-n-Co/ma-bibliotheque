@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ma bibliothèque · maquettes (étape 5)</title>
+<!-- Maquettes du cadrage (09/12/2026). Écrans statiques et cliquables pour se mettre d'accord AVANT le code.
+     Les livres sont un exemple inventé ; seuls les chiffres de l'écran « Import » viennent de son vrai fichier. -->
+<style>
+  :root { --fond:#f4efe4; --carte:#fffdf8; --texte:#1c1a15; --doux:#555041; --bord:#d3c9b4; --ligne:#e8e0cf;
+          --vert:#1d5b46; --vert-fonce:#13402f; --vert-clair:#e1eee6; --bleu:#24497a; --bleu-clair:#e3ebf6;
+          --ambre:#6f4300; --ambre-clair:#fbebcd; --rouge:#9b1c2e; --rouge-clair:#fbe4e7; --surligne:#fff0a0; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:#3a352c; font-family:"Segoe UI",system-ui,sans-serif; color:var(--texte); line-height:1.5; font-size:17px; }
+  h1,h2,h3 { font-family:Georgia,serif; line-height:1.2; }
+  /* Barre de la maquette (hors logiciel) */
+  .maquette-barre { background:#222; color:#eee; padding:.6rem 1rem; display:flex; flex-wrap:wrap; gap:.4rem; align-items:center; font-size:.9rem; position:sticky; top:0; z-index:20; }
+  .maquette-barre strong { margin-right:.6rem; color:#ffd77a; }
+  .maquette-barre button { font:inherit; background:#444; color:#fff; border:1px solid #666; border-radius:.4rem; padding:.25rem .6rem; cursor:pointer; }
+  .maquette-barre button[aria-current="true"] { background:#ffd77a; color:#222; font-weight:700; }
+  .note { max-width:1240px; margin:.8rem auto 0; color:#e9e2d2; font-size:.9rem; padding:0 1rem; }
+  .note b { color:#ffd77a; }
+  /* La « fenêtre » du logiciel */
+  .fenetre { max-width:1240px; margin:.8rem auto 2rem; background:var(--fond); border-radius:.6rem; overflow:hidden; box-shadow:0 10px 40px rgba(0,0,0,.5); }
+  .titre-fenetre { background:#e9e3d6; padding:.35rem .8rem; font-size:.85rem; color:var(--doux); display:flex; justify-content:space-between; }
+  .ecran { display:none; } .ecran.actif { display:block; }
+  header.app { display:flex; flex-wrap:wrap; gap:1rem; justify-content:space-between; align-items:center; padding:.8rem 1.2rem .4rem; }
+  header.app h1 { margin:0; font-size:1.8rem; color:var(--vert-fonce); }
+  .sous-titre { margin:.1rem 0 0; color:var(--doux); font-size:.95rem; }
+  .sauvegarde-ok { color:var(--vert-fonce); font-weight:600; font-size:.92rem; }
+  .taille button { min-width:2.8rem; }
+  button.b { font:inherit; cursor:pointer; border:2px solid var(--bord); background:var(--carte); color:var(--texte); border-radius:.5rem; padding:.35rem .85rem; min-height:2.5rem; }
+  button.b.principal { background:var(--vert); border-color:var(--vert); color:#fff; font-weight:600; }
+  button.b.vert { background:var(--vert-clair); border-color:var(--vert); color:var(--vert-fonce); font-weight:600; }
+  button.b.danger { border-color:var(--rouge); color:var(--rouge); }
+  button.b.petit { padding:.15rem .55rem; min-height:2.1rem; font-size:.88rem; }
+  button.b.actif { background:var(--vert); color:#fff; border-color:var(--vert); }
+  nav.menu { display:flex; flex-wrap:wrap; gap:.35rem; padding:0 1.2rem; border-bottom:2px solid var(--bord); align-items:flex-end; }
+  nav.menu .onglet { font:inherit; cursor:pointer; border:2px solid var(--bord); border-bottom:none; border-radius:.5rem .5rem 0 0; background:#e9e1d0; padding:.35rem .8rem; margin-bottom:-2px; }
+  nav.menu .onglet.actif { background:var(--carte); font-weight:700; color:var(--vert-fonce); border-bottom:2px solid var(--carte); }
+  nav.menu .droite { margin-left:auto; display:flex; gap:.4rem; margin-bottom:.4rem; }
+  main.contenu { background:var(--carte); border-top:none; padding:1rem 1.2rem 1.5rem; }
+  .ligne-outils { display:flex; flex-wrap:wrap; gap:1rem 1.5rem; align-items:flex-end; margin-bottom:.7rem; }
+  .segments { display:flex; gap:.3rem; flex-wrap:wrap; }
+  .segments span { border:2px solid var(--bord); border-radius:.5rem; padding:.2rem .6rem; }
+  .segments span.on { border-color:var(--vert); background:var(--vert-clair); font-weight:600; }
+  .champ-recherche { border:2px solid #9d937e; border-radius:.4rem; padding:.35rem .6rem; width:22rem; background:#fff; color:#888; }
+  .deux-col { display:grid; grid-template-columns: 12rem 1fr; gap:1.2rem; }
+  .aller-a { border-right:2px solid var(--ligne); padding-right:.8rem; font-size:.9rem; }
+  .aller-a p { margin:.1rem 0; } .aller-a .t { font-weight:700; margin-top:.5rem; }
+  .aller-a a { color:var(--vert-fonce); }
+  table { width:100%; border-collapse:collapse; }
+  th, td { padding:.38rem .5rem; text-align:left; vertical-align:top; border-bottom:1px solid var(--ligne); }
+  thead th { background:#ece4d3; font-size:.85rem; }
+  tr.genre th { background:var(--vert-fonce); color:#fff; font-family:Georgia,serif; font-size:1.05rem; }
+  tr.pays th { background:#eee7d8; padding-left:1rem; }
+  .doux { color:var(--doux); font-size:.88rem; }
+  td.num { text-align:right; color:var(--doux); }
+  .badge { display:inline-block; padding:0 .5rem; border-radius:1rem; font-size:.82rem; font-weight:600; }
+  .badge.p { background:var(--vert-clair); color:var(--vert-fonce); } .badge.n { background:var(--bleu-clair); color:var(--bleu); } .badge.a { background:var(--ambre-clair); color:var(--ambre); }
+  a.lien { color:var(--vert-fonce); font-weight:600; cursor:pointer; text-decoration:underline; }
+  .encadre { border-left:6px solid var(--vert); background:var(--vert-clair); padding:.6rem .9rem; border-radius:.4rem; margin:.6rem 0; }
+  .encadre.ambre { border-color:var(--ambre); background:var(--ambre-clair); }
+  .encadre.rouge { border-color:var(--rouge); background:var(--rouge-clair); }
+  .encadre.bleu { border-color:var(--bleu); background:var(--bleu-clair); }
+  .encadre p { margin:.1rem 0; }
+  .form-grille { display:grid; grid-template-columns: 1fr 1fr; gap:.4rem 1.2rem; max-width:52rem; }
+  .champ label { font-weight:700; display:block; }
+  .faux-input { border:2px solid #9d937e; border-radius:.4rem; padding:.35rem .6rem; background:#fff; min-height:2.4rem; }
+  .faux-input.rempli-auto { background:#f3f8f5; }
+  .aide { color:var(--doux); font-size:.85rem; margin:.1rem 0 .2rem; }
+  .etape { display:inline-block; background:var(--vert-fonce); color:#fff; border-radius:1rem; padding:.05rem .7rem; font-size:.85rem; margin-right:.4rem; }
+  .pile { display:grid; grid-template-columns: 1fr 18rem; gap:1.5rem; }
+  .pile-cote { border:2px solid var(--bord); border-radius:.6rem; padding:.7rem .9rem; background:#fff; font-size:.92rem; }
+  .pile-cote ol { padding-left:1.2rem; margin:.3rem 0; }
+  .pile-cote li.encours { font-weight:700; color:var(--vert-fonce); }
+  .actions { display:flex; gap:.6rem; flex-wrap:wrap; margin-top:.8rem; align-items:center; }
+  .actions .espace { flex:1; }
+  .defaire-flottant { position:absolute; left:1rem; bottom:1rem; }
+  .relatif { position:relative; min-height:30rem; }
+  .a-dessiner { border:2px dashed var(--bord); border-radius:.6rem; color:var(--doux); padding:1rem; text-align:center; font-style:italic; }
+  .liste-classement li { display:flex; gap:.5rem; align-items:center; padding:.35rem .5rem; border-bottom:1px solid var(--ligne); }
+  .liste-classement { list-style:none; padding:0; margin:0; max-width:46rem; }
+  .liste-classement li .nom { flex:1; }
+  .liste-classement li.sel { background:var(--surligne); }
+  .colonnes-2 { display:grid; grid-template-columns: 1fr 1fr; gap:1.5rem; }
+</style>
+</head>
+<body>
+<!-- Version publiée : les personnes et le contenu de la bibliothèque d'origine ont été remplacés par des exemples (œuvres du domaine public). -->
+
+<div class="maquette-barre" role="navigation" aria-label="Écrans de la maquette">
+  <strong>Maquettes · écran :</strong>
+  <button data-e="liste" aria-current="true">1. Ma liste</button>
+  <button data-e="pile1">2. Pile : ce qui est commun</button>
+  <button data-e="pile2">3. Pile : un livre</button>
+  <button data-e="pile3">4. Pile : fin</button>
+  <button data-e="auteur">5. Fiche auteur</button>
+  <button data-e="classement">6. Mon classement</button>
+  <button data-e="sauvegardes">7. Sauvegardes et historique</button>
+  <button data-e="import">8. Import (pour toi)</button>
+</div>
+<p class="note" id="note"></p>
+
+<div class="fenetre">
+  <div class="titre-fenetre"><span>Ma bibliothèque</span><span>— ☐ ✕</span></div>
+
+  <!-- En-tête commun -->
+  <header class="app">
+    <div>
+      <h1>Ma bibliothèque</h1>
+      <p class="sous-titre">9 764 livres : 7 937 papier · 789 numériques · 1 038 à acheter</p>
+    </div>
+    <div style="display:flex;gap:1.2rem;align-items:center;flex-wrap:wrap">
+      <span class="sauvegarde-ok">✓ Dernière sauvegarde : ce matin à 9 h 02</span>
+      <span class="taille">Taille du texte : <button class="b actif">A</button> <button class="b">A+</button> <button class="b">A++</button></span>
+    </div>
+  </header>
+  <nav class="menu">
+    <button class="onglet" data-e="liste">Mes livres</button>
+    <button class="onglet" data-e="liste">Par auteur</button>
+    <button class="onglet">Récapitulatifs</button>
+    <button class="onglet" data-e="auteur">Auteurs</button>
+    <button class="onglet" data-e="classement">Mon classement</button>
+    <button class="onglet" data-e="sauvegardes">Sauvegardes</button>
+    <button class="onglet">Aide</button>
+    <span class="droite">
+      <button class="b principal">+ Ajouter un livre</button>
+      <button class="b vert" data-e="pile1">+ Ajouter une pile de livres</button>
+    </span>
+  </nav>
+
+  <!-- 1. MA LISTE -->
+  <main class="contenu ecran actif relatif" id="e-liste">
+    <div class="ligne-outils">
+      <div><b>Quels livres ?</b><div class="segments"><span>Livres papier</span><span>Papier et numériques</span><span class="on">Tout, avec la liste d'envies</span></div></div>
+      <div><b>Chercher</b><div class="champ-recherche">Un auteur, un titre, une édition…</div></div>
+    </div>
+    <div class="deux-col">
+      <div class="aller-a">
+        <p class="t">Aller à :</p>
+        <p><a class="lien">littér. générale</a> <span class="doux">4 560</span></p>
+        <p><a class="lien">poésie</a> <span class="doux">268</span></p>
+        <p><a class="lien">théâtre</a> <span class="doux">670</span></p>
+        <p><a class="lien">policier espionnage</a> <span class="doux">1 500</span></p>
+        <p><a class="lien">fantastique S-F</a> <span class="doux">1 037</span></p>
+        <p class="doux">… les 29 genres</p>
+        <p class="t">Dans ce genre :</p>
+        <p><a class="lien">France</a> · <a class="lien">Belgique</a> · <a class="lien">Grande-Bretagne</a> · …</p>
+      </div>
+      <div>
+        <table>
+          <thead><tr><th>N°</th><th>Auteur</th><th>Titre</th><th>Édition</th><th>Type</th><th>Acheté le</th><th></th></tr></thead>
+          <tbody>
+            <tr class="genre"><th colspan="7">POLICIER ESPIONNAGE <span class="doux" style="color:#cfe">· 1 500 livres</span></th></tr>
+            <tr class="pays"><th colspan="7">France <span class="doux">· 403 livres</span></th></tr>
+            <tr><td class="num">5 012</td><td><a class="lien" data-e="auteur">GABORIAU Émile</a></td><td>L'Affaire Lerouge</td><td class="doux">le livre de poche - 1997</td><td><span class="badge p">Papier</span></td><td>5 mars 2021</td><td><button class="b petit">Modifier</button></td></tr>
+            <tr><td class="num">5 013</td><td><a class="lien" data-e="auteur">GABORIAU Émile</a></td><td>Monsieur Lecoq</td><td class="doux">10/18 - 1114 - 1990</td><td><span class="badge p">Papier</span></td><td>5 mars 2021</td><td><button class="b petit">Modifier</button></td></tr>
+            <tr><td class="num">5 014</td><td>LEBLANC Maurice</td><td>Arsène Lupin, gentleman-cambrioleur</td><td class="doux">—</td><td><span class="badge a">À acheter</span></td><td>—</td><td><button class="b petit">Modifier</button> <button class="b petit vert">Je l'ai acheté</button></td></tr>
+            <tr class="pays"><th colspan="7">Grande-Bretagne <span class="doux">· Europe occidentale · 127 livres</span></th></tr>
+            <tr><td class="num">5 015</td><td>DOYLE Arthur Conan</td><td>Le Chien des Baskerville</td><td class="doux">presses pocket - 1976</td><td><span class="badge p">Papier</span></td><td>29 août 2010</td><td><button class="b petit">Modifier</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <button class="b defaire-flottant" style="border-color:var(--ambre);background:var(--ambre-clair);color:var(--ambre);font-weight:600">↶ Défaire : ajout de « Monsieur Lecoq »</button>
+  </main>
+
+  <!-- 2. PILE : CE QUI EST COMMUN -->
+  <main class="contenu ecran" id="e-pile1">
+    <h2 style="margin:.2rem 0;color:var(--vert-fonce)">Ajouter une pile de livres</h2>
+    <p><span class="etape">1 sur 2</span> Ce qui est pareil pour toute la pile. Vous le remplissez une seule fois.</p>
+    <div class="form-grille">
+      <div class="champ"><label>Ces livres sont</label><div class="segments"><span class="on">papier (sur l'étagère)</span><span>numériques</span><span>à acheter</span></div></div>
+      <div class="champ"><label>Date d'achat</label><div class="faux-input">9 décembre 2026</div></div>
+      <div class="champ"><label>Prix</label><div class="segments"><span class="on">le même pour tous : 1,00 €</span><span>différent pour chacun</span></div></div>
+      <div class="champ"><label>Genre (facultatif)</label><p class="aide">Si toute la pile est du même genre. Sinon, laissez vide.</p><div class="faux-input">— au cas par cas —</div></div>
+      <div class="champ"><label>Où (facultatif)</label><p class="aide">Pour vous en souvenir : brocante, librairie… <b>(hypothèse : à lui demander)</b></p><div class="faux-input">Brocante de printemps</div></div>
+    </div>
+    <div class="actions"><button class="b principal" data-e="pile2">Commencer : livre 1 →</button><button class="b">Annuler</button></div>
+  </main>
+
+  <!-- 3. PILE : UN LIVRE -->
+  <main class="contenu ecran" id="e-pile2">
+    <div class="pile">
+      <div>
+        <h2 style="margin:.2rem 0;color:var(--vert-fonce)">Livre 3 de la pile</h2>
+        <p class="doux">Papier · acheté le 9 décembre 2026 · 1,00 € (rempli pour toute la pile)</p>
+        <div class="form-grille">
+          <div class="champ"><label>1. Auteur</label><div class="faux-input">ZOLA Émile</div><p style="color:var(--vert-fonce);font-weight:600;margin:.2rem 0">✓ Auteur connu (12 livres) : France, rempli tout seul.</p></div>
+          <div class="champ"><label>2. Titre</label><div class="faux-input">Germinal</div></div>
+          <div class="champ"><label>3. Genre</label><div class="faux-input">littér. générale</div></div>
+          <div class="champ"><label>4. Pays de l'auteur</label><div class="faux-input rempli-auto">France</div><p class="aide">Zone : France (rempli d'après l'auteur)</p></div>
+          <div class="champ"><label>Éditeur, collection, numéro</label><div class="faux-input">10/18 - 1308 - 1979</div></div>
+          <div class="champ"><label>Première édition</label><div class="faux-input">1885</div><p class="aide">Période : 19e (remplie toute seule)</p></div>
+        </div>
+        <div class="actions"><button class="b">🔎 Chercher les infos sur Internet</button><span class="doux">(option, « juste après » : grisé sans Internet)</span></div>
+        <div class="encadre"><p><b>Où il va se ranger</b></p><p>Place <b>n° 3 871</b> sur l'étagère : littér. générale › France › ZOLA Émile, entre « La Bête humaine » (n° 3 870) et « Nana » (n° 3 872).</p></div>
+        <div class="actions"><button class="b principal" data-e="pile3">Ranger et passer au suivant →</button><button class="b">Ranger, et c'était le dernier</button><span class="espace"></span><button class="b">Sauter ce livre</button></div>
+      </div>
+      <aside class="pile-cote">
+        <b>Ma pile (3 livres pour l'instant)</b>
+        <ol>
+          <li>✓ BALZAC Honoré de · Le Père Goriot <span class="doux">n° 1 204</span></li>
+          <li>✓ DOYLE Arthur Conan · Le Signe des quatre <span class="doux">n° 5 400</span> <span class="badge a">était sur la liste d'envies</span></li>
+          <li class="encours">… ZOLA Émile · Germinal</li>
+        </ol>
+        <p class="doux">Chaque livre est enregistré dès « Ranger ». Si le PC s'éteint, rien n'est perdu.</p>
+      </aside>
+    </div>
+  </main>
+
+  <!-- 4. PILE : FIN -->
+  <main class="contenu ecran" id="e-pile3">
+    <h2 style="margin:.2rem 0;color:var(--vert-fonce)">✓ 8 livres rangés</h2>
+    <p>Voici leur place, <b>dans l'ordre de vos étagères</b>, pour les ranger d'un seul passage.</p>
+    <table style="max-width:56rem">
+      <thead><tr><th>Place</th><th>Genre › pays</th><th>Auteur</th><th>Titre</th></tr></thead>
+      <tbody>
+        <tr><td class="num">1 204</td><td class="doux">littér. générale › France</td><td>BALZAC Honoré de</td><td>Le Père Goriot</td></tr>
+        <tr><td class="num">3 611</td><td class="doux">littér. générale › France</td><td>DUMAS Alexandre</td><td>Le Comte de Monte-Cristo</td></tr>
+        <tr><td class="num">3 871</td><td class="doux">littér. générale › France</td><td>ZOLA Émile</td><td>Germinal</td></tr>
+        <tr><td class="num">4 950</td><td class="doux">théâtre › Russie / URSS</td><td>GOGOL Nikolaï</td><td>Le Revizor</td></tr>
+        <tr><td class="num">5 400</td><td class="doux">policier espionnage › Grande-Bretagne</td><td>DOYLE Arthur Conan</td><td>Le Signe des quatre</td></tr>
+        <tr><td colspan="4" class="doux">… 3 autres</td></tr>
+      </tbody>
+    </table>
+    <div class="actions"><button class="b principal">🖨 Imprimer cette liste</button><button class="b" data-e="liste">Revenir à mes livres</button><span class="espace"></span><button class="b" style="border-color:var(--ambre);color:var(--ambre)">↶ Défaire toute la pile</button></div>
+    <p class="doux">Le bouton « Imprimer » est dans la colonne « juste après » ; la fin de pile, elle, est indispensable.</p>
+  </main>
+
+  <!-- 5. FICHE AUTEUR -->
+  <main class="contenu ecran" id="e-auteur">
+    <p><a class="lien" data-e="liste">← Retour à mes livres</a></p>
+    <div class="colonnes-2">
+      <div>
+        <h2 style="margin:.2rem 0;color:var(--vert-fonce)">ZOLA Émile</h2>
+        <div class="form-grille" style="grid-template-columns:1fr">
+          <div class="champ"><label>Nom (comme dans vos listes)</label><div class="faux-input">ZOLA Émile</div><p class="aide">Autre nom ou pseudonyme : (aucun)</p></div>
+          <div class="champ"><label>Naissance</label><div class="faux-input">02/04/1840 · Paris</div></div>
+          <div class="champ"><label>Décès</label><div class="faux-input">29/09/1902 · Paris</div></div>
+          <div class="champ"><label>Nationalité (pays de rangement)</label><div class="faux-input">France</div><p class="aide">Si vous la changez, ses 12 livres changeront de place : un aperçu vous le montrera avant.</p></div>
+          <div class="champ"><label>L'auteur est</label><div class="segments"><span class="on">un homme</span><span>une femme</span><span>anonyme ou collectif</span></div></div>
+        </div>
+        <div class="actions"><button class="b principal">Enregistrer</button><button class="b">Annuler</button></div>
+      </div>
+      <div>
+        <h3>Ses 12 livres</h3>
+        <table>
+          <thead><tr><th>Place</th><th>Titre</th><th>Genre</th><th>Type</th></tr></thead>
+          <tbody>
+            <tr><td class="num">3 870</td><td>La Bête humaine</td><td class="doux">littér. générale</td><td><span class="badge p">Papier</span></td></tr>
+            <tr><td class="num">3 872</td><td>Nana</td><td class="doux">littér. générale</td><td><span class="badge p">Papier</span></td></tr>
+            <tr><td class="num">3 880</td><td>Thérèse Raquin</td><td class="doux">littér. générale</td><td><span class="badge p">Papier</span></td></tr>
+            <tr><td class="num">—</td><td>Le Ventre de Paris</td><td class="doux">littér. générale</td><td><span class="badge a">À acheter</span></td></tr>
+            <tr><td colspan="4" class="doux">… 8 autres</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- 6. MON CLASSEMENT -->
+  <main class="contenu ecran" id="e-classement">
+    <h2 style="margin:.2rem 0;color:var(--vert-fonce)">Mon classement</h2>
+    <p>L'ordre de vos étagères. Vos livres se rangent dans cet ordre : <b>genre, puis zone, puis pays, puis auteur, puis titre</b>.</p>
+    <div class="segments" style="margin-bottom:.8rem"><span class="on">Genres</span><span>Zones et pays</span></div>
+    <ol class="liste-classement">
+      <li><span class="nom">1. littér. générale <span class="doux">· 4 560 livres</span></span><button class="b petit">Renommer</button><button class="b petit" disabled>Monter</button><button class="b petit">Descendre</button></li>
+      <li><span class="nom">2. poésie <span class="doux">· 268</span></span><button class="b petit">Renommer</button><button class="b petit">Monter</button><button class="b petit">Descendre</button></li>
+      <li><span class="nom">3. théâtre <span class="doux">· 670</span></span><button class="b petit">Renommer</button><button class="b petit">Monter</button><button class="b petit">Descendre</button></li>
+      <li class="sel"><span class="nom">4. policier espionnage <span class="doux">· 1 500</span></span><button class="b petit">Renommer</button><button class="b petit">Monter</button><button class="b petit">Descendre</button></li>
+      <li><span class="nom">5. fantastique S-F <span class="doux">· 1 037</span></span><button class="b petit">Renommer</button><button class="b petit">Monter</button><button class="b petit">Descendre</button></li>
+      <li><span class="nom doux">… jusqu'à 29. divers</span></li>
+    </ol>
+    <div class="actions"><button class="b principal">+ Ajouter un genre</button><span class="doux">Il se place juste après le genre surligné.</span></div>
+    <div class="encadre ambre"><p><b>Aperçu avant de valider :</b> « policier espionnage » descend d'une place. <b>1 037 livres</b> (fantastique S-F) vont changer de numéro. Vous pourrez défaire.</p></div>
+    <div class="actions"><button class="b principal">Valider ce changement</button><button class="b">Annuler</button></div>
+    <p class="doux">Pas de « glisser-déposer » : des boutons Monter / Descendre, plus faciles à la souris. Un genre qui contient des livres ne peut pas être supprimé, seulement renommé ou fusionné.</p>
+  </main>
+
+  <!-- 7. SAUVEGARDES ET HISTORIQUE -->
+  <main class="contenu ecran" id="e-sauvegardes">
+    <div class="colonnes-2">
+      <div>
+        <h2 style="margin:.2rem 0;color:var(--vert-fonce)">Sauvegardes</h2>
+        <div class="encadre"><p>✓ <b>Dernière sauvegarde : ce matin à 9 h 02</b></p><p>Elles se font toutes seules : à la fermeture du logiciel et une fois par jour.</p><p class="doux">Rangées dans : OneDrive › Ma bibliothèque › Sauvegardes</p></div>
+        <div class="actions"><button class="b principal">Sauvegarder maintenant</button><button class="b">Exporter vers un tableur (LibreOffice)</button></div>
+        <h3>Les dernières sauvegardes</h3>
+        <table>
+          <tbody>
+            <tr><td>Aujourd'hui, 9 h 02</td><td class="doux">9 764 livres</td><td><button class="b petit">Revenir à celle-ci…</button></td></tr>
+            <tr><td>Hier, 18 h 41</td><td class="doux">9 756 livres</td><td><button class="b petit">Revenir à celle-ci…</button></td></tr>
+            <tr><td>Lundi 7 décembre, 17 h 15</td><td class="doux">9 756 livres</td><td><button class="b petit">Revenir à celle-ci…</button></td></tr>
+          </tbody>
+        </table>
+        <div class="encadre rouge"><p><b>Revenir à la sauvegarde d'hier, 18 h 41 ?</b> Les 8 livres ajoutés depuis seront retirés. (Une sauvegarde d'aujourd'hui est faite avant, au cas où.)</p>
+          <div class="actions"><button class="b danger">Oui, revenir à hier 18 h 41</button><button class="b">Non</button></div></div>
+      </div>
+      <div>
+        <h2 style="margin:.2rem 0;color:var(--vert-fonce)">Dernières actions</h2>
+        <p class="doux">Pour revenir en arrière une action à la fois.</p>
+        <table>
+          <tbody>
+            <tr><td>14 h 05</td><td>Ajout : « Germinal »</td><td><button class="b petit">↶ Défaire</button></td></tr>
+            <tr><td>14 h 04</td><td>Ajout : « Le Père Goriot »</td><td></td></tr>
+            <tr><td>14 h 02</td><td>Acheté : « Le Signe des quatre » (liste d'envies → étagère)</td><td></td></tr>
+            <tr><td>11 h 30</td><td>Supprimé : « Pot-Bouille »</td><td></td></tr>
+          </tbody>
+        </table>
+        <p class="doux">On défait toujours en partant de la plus récente.</p>
+        <h3>Pour le dépannage</h3>
+        <button class="b">Préparer un rapport pour [toi]</button>
+        <p class="doux">Crée un petit fichier (version, dernières erreurs) à t'envoyer par mail. Aucun envoi automatique.</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- 8. IMPORT -->
+  <main class="contenu ecran" id="e-import">
+    <h2 style="margin:.2rem 0;color:var(--vert-fonce)">Importer votre fichier tableur</h2>
+    <p><span class="etape">Chiffres réels</span> Fichier lu : <b>son tableur</b> · feuilles « biblio idéale alpha » et « auteurs alpha ».</p>
+    <div class="colonnes-2">
+      <div>
+        <div class="encadre"><p>✓ <b>9 764 livres lus</b> : 7 937 papier (X) · 789 numériques (N) · 1 038 à acheter (O)</p><p>✓ <b>environ 4 100 auteurs lus</b>, avec leurs dates et lieux</p></div>
+        <h3>À rapprocher (vous validez chaque ligne)</h3>
+        <table>
+          <thead><tr><th>Trouvé dans le fichier</th><th>Proposition</th><th>Livres</th></tr></thead>
+          <tbody>
+            <tr><td>GENRE « policier » et « espionnage »</td><td>→ policier espionnage</td><td class="num">1 435 + 65</td></tr>
+            <tr><td>GENRE « S-F » et « fantastique »</td><td>→ fantastique S-F</td><td class="num">798 + 239</td></tr>
+            <tr><td>CONTINENT « EUROPE CONTINENTALE »</td><td>→ Europe occidentale ?</td><td class="num">2 298</td></tr>
+            <tr><td>CONTINENT « DOM TOM – OCEANIE – ILES » (autre tiret)</td><td>→ DOM-TOM, Océanie, îles</td><td class="num">4</td></tr>
+            <tr><td>CONTINENT « '- »</td><td>→ Divers pays / sans nationalité ?</td><td class="num">4</td></tr>
+            <tr><td>Période « 20e-21e »</td><td>→ 20-21e</td><td class="num">18</td></tr>
+          </tbody>
+        </table>
+        <p class="doux">Les nombres de cette page viennent de l'analyse de son fichier (09/12/2026). La liste complète sera faite par l'import.</p>
+      </div>
+      <div>
+        <h3>Contrôle avec vos feuilles « récap »</h3>
+        <div class="encadre"><p>✓ Les totaux par genre et par pays sont identiques pour <b>« récap livres papier »</b>.</p></div>
+        <div class="encadre ambre"><p>⚠ <b>2 écarts</b> avec « récap idéale » : fantastique S-F × U.S.A. (376 dans la feuille, 375 trouvés)… <a class="lien">Voir les livres concernés</a></p><p class="doux">(exemple d'écart, inventé)</p></div>
+        <h3>Sauvegardes</h3>
+        <div class="faux-input">OneDrive › Ma bibliothèque › Sauvegardes</div>
+        <div class="actions"><button class="b principal">Terminer l'import</button><button class="b">Annuler (rien n'est modifié)</button></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+  const NOTES = {
+    liste: "<b>Écran 1, Ma liste</b> (elle) : la liste dans l'ordre de son classement, la recherche, et un « Aller à » pour 9 760 livres. Le bouton Défaire est fixé en bas à gauche, et l'ajout d'une pile est mis en avant.",
+    pile1: "<b>Écran 2, Pile : ce qui est commun</b> (elle, au retour de brocante) : on remplit une seule fois le type, la date et le prix.",
+    pile2: "<b>Écran 3, Pile : un livre</b> (elle) : 4 cases, la place affichée avant de ranger, la pile visible à droite.",
+    pile3: "<b>Écran 4, Pile : fin</b> (elle) : les livres dans l'ordre des étagères, pour les ranger d'un seul passage.",
+    auteur: "<b>Écran 5, Fiche auteur</b> (elle) : les dates, les lieux et la nationalité, qui décide du pays de rangement, avec ses livres.",
+    classement: "<b>Écran 6, Mon classement</b> (elle, rarement) : genres, zones et pays modifiables, avec un aperçu de l'effet avant de valider.",
+    sauvegardes: "<b>Écran 7, Sauvegardes et historique</b> (elle, ta proche, toi) : la sauvegarde rassure, l'historique permet de revenir en arrière.",
+    import: "<b>Écran 8, Import</b> (toi, une seule fois) : un rapport, des valeurs à rapprocher, un contrôle avec ses feuilles récap.",
+  };
+  function montrer(e) {
+    document.querySelectorAll(".ecran").forEach(x => x.classList.toggle("actif", x.id === "e-" + e));
+    document.querySelectorAll(".maquette-barre button").forEach(b => b.setAttribute("aria-current", String(b.dataset.e === e)));
+    document.querySelectorAll("nav.menu .onglet").forEach(b => b.classList.toggle("actif", b.dataset.e === e && b.textContent !== "Par auteur"));
+    document.getElementById("note").innerHTML = NOTES[e];
+    window.scrollTo(0, 0);
+  }
+  document.addEventListener("click", ev => { const t = ev.target.closest("[data-e]"); if (t) montrer(t.dataset.e); });
+  montrer("liste");
+</script>
+</body>
+</html>

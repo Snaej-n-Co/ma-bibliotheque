@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Maquettes : Mes statistiques (à valider)</title>
+<style>
+  :root {
+    --reliure: #1F3A32; --reliure-texte: #EEF3EF; --reliure-doux: #B4C6BC;
+    --papier: #F5F6F2; --feuille: #FFFFFF; --encre: #1B201D; --doux: #4D5651;
+    --trait: #DADDD5; --rayure: #EEF1EA;
+    --vert: #1E5A45; --vert-clair: #E3EFE8; --barre: #2E8B62;
+    --laiton-clair: #F4E9CF; --laiton-texte: #6B4A12;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #C9CCC4; font: 19px/1.45 "Segoe UI", system-ui, sans-serif; color: var(--encre); }
+  .explication { max-width: 1366px; margin: 24px auto 8px; padding: 0 8px; font-size: 17px; color: #2a2f2c; }
+  .explication h1 { font-size: 24px; margin: 0 0 6px; }
+  .explication p { margin: 4px 0; }
+  .ecran-titre { max-width: 1366px; margin: 28px auto 6px; padding: 0 8px; font-weight: 700; font-size: 18px; }
+  .ecran { width: 1366px; min-height: 768px; margin: 0 auto; display: flex; background: var(--papier); box-shadow: 0 2px 12px rgba(0,0,0,.18); }
+
+  /* Le menu à gauche (celui de la refonte) */
+  nav { width: 250px; flex: none; background: var(--reliure); color: var(--reliure-texte); display: flex; flex-direction: column; padding: 18px 0 14px; }
+  nav .nom { font-weight: 700; font-size: 21px; padding: 0 20px 16px; }
+  nav a { color: var(--reliure-texte); text-decoration: none; padding: 9px 20px; display: block; }
+  nav a.actif { background: var(--vert-clair); color: var(--reliure); font-weight: 700; border-left: 5px solid #7FC4A0; padding-left: 15px; }
+  nav a.nouveau::after { content: "nouveau"; font-size: 13px; background: var(--laiton-clair); color: var(--laiton-texte); border-radius: 4px; padding: 1px 6px; margin-left: 8px; font-weight: 600; }
+  nav .discret a { color: var(--reliure-doux); font-size: 17px; padding: 6px 20px; }
+  nav hr { border: 0; border-top: 1px solid #34574B; margin: 10px 20px; }
+  nav .bas { margin-top: auto; padding: 0 20px; font-size: 16px; color: var(--reliure-doux); }
+  nav .bas .defaire { display: block; background: var(--feuille); color: var(--vert); font-weight: 700; border-radius: 6px; padding: 8px 12px; margin-bottom: 8px; font-size: 18px; }
+
+  main { flex: 1; padding: 0 30px 30px; min-width: 0; }
+  .barre-haut { display: flex; gap: 12px; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--trait); }
+  .barre-haut .chercher { flex: 1; border: 1px solid #8A9188; border-radius: 6px; padding: 9px 14px; color: var(--doux); background: var(--feuille); }
+  .bouton { background: var(--vert); color: #fff; border-radius: 6px; padding: 9px 18px; font-weight: 700; white-space: nowrap; }
+  .bouton.leger { background: var(--feuille); color: var(--vert); border: 1px solid var(--vert); font-weight: 600; padding: 6px 14px; font-size: 17px; display: inline-block; margin-top: 8px; }
+
+  .entete { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; margin: 20px 0 4px; }
+  .entete h2 { margin: 0; font-size: 28px; }
+  .periode { font-size: 18px; }
+  .periode span.choix { border: 1px solid #8A9188; border-radius: 6px; padding: 6px 12px; background: var(--feuille); font-weight: 600; margin-left: 6px; }
+  .sous-titre { color: var(--doux); font-size: 16px; margin-bottom: 16px; }
+
+  /* Les 4 cases */
+  .cases { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 22px; }
+  .case { background: var(--feuille); border: 1px solid var(--trait); border-radius: 8px; padding: 14px 16px; }
+  .case .quoi { font-size: 17px; color: var(--doux); }
+  .case .chiffre { font-size: 34px; font-weight: 700; line-height: 1.15; margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
+  .case .chiffre small { font-size: 20px; font-weight: 600; }
+  .case .detail { font-size: 16px; color: var(--doux); }
+
+  .colonnes { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  section.bloc { background: var(--feuille); border: 1px solid var(--trait); border-radius: 8px; padding: 14px 18px 16px; margin-bottom: 22px; }
+  section.bloc h3 { margin: 0 0 10px; font-size: 21px; }
+  .note { font-size: 15px; color: var(--doux); margin-top: 8px; }
+
+  /* Les barres : le nombre est toujours écrit ; la barre aide seulement à comparer */
+  .rangs { display: grid; grid-template-columns: max-content 1fr max-content; column-gap: 12px; row-gap: 6px; align-items: center; }
+  .rangs .nom { font-size: 17px; }
+  .rangs .piste { height: 18px; }
+  .rangs .barre { height: 18px; background: var(--barre); border-radius: 0 4px 4px 0; min-width: 2px; }
+  .rangs .val { font-size: 17px; text-align: right; font-variant-numeric: tabular-nums; }
+  .rangs .val b { font-weight: 700; }
+  .rangs .autres .barre { background: #A9B3AC; }
+  .rangs .vide { color: var(--doux); font-style: italic; }
+
+  .auteurs { margin: 0; padding-left: 0; list-style: none; }
+  .auteurs li { display: flex; justify-content: space-between; border-bottom: 1px solid var(--rayure); padding: 5px 0; font-size: 18px; }
+  .auteurs li:last-child { border-bottom: 0; }
+  .auteurs .nb { font-variant-numeric: tabular-nums; color: var(--doux); }
+  .curiosites { margin: 0; padding-left: 20px; font-size: 18px; }
+  .curiosites li { margin: 4px 0; }
+  .femmes { font-size: 18px; }
+  .femmes .grand { font-size: 30px; font-weight: 700; }
+
+  /* ---- « Le saviez-vous ? » et les duels (proposés le 10/12/2026, pour la 1.1) ---- */
+  .bleu-match { --equipe-a: #1F7FA8; --equipe-b: #C0612B; }
+  .saviez { background: var(--feuille); border: 1px solid var(--trait); border-left: 6px solid #D2B57A; border-radius: 8px; padding: 16px 20px 14px; margin: 18px 0 22px; }
+  .saviez .etiquette { font-size: 15px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--laiton-texte); }
+  .saviez .phrase { font-size: 24px; line-height: 1.35; margin: 6px 0 10px; font-family: "Sitka Text", Georgia, serif; }
+  .saviez .phrase b { font-family: "Segoe UI", system-ui, sans-serif; }
+  .saviez .pied { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 17px; }
+  .saviez .pied .compte { color: var(--doux); margin-right: auto; }
+  .saviez .pied .lien { color: var(--vert); text-decoration: underline; }
+  .bouton.leger.petit { margin-top: 0; }
+
+  .duel { text-align: center; }
+  .duel .titre-match { font-size: 15px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--laiton-texte); }
+  .duel h4 { margin: 2px 0 12px; font-size: 26px; font-family: "Sitka Heading", Georgia, serif; }
+  .duel .joueurs { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 14px; }
+  .duel .joueur { display: flex; flex-direction: column; align-items: center; }
+  .duel .icone { font-size: 52px; line-height: 1; }
+  .duel .nom { font-size: 19px; font-weight: 600; margin-top: 4px; }
+  .duel .score { font-size: 44px; font-weight: 800; line-height: 1.05; font-variant-numeric: tabular-nums; }
+  .duel .a .score { color: var(--equipe-a); }
+  .duel .b .score { color: var(--equipe-b); }
+  .duel .contre { font-size: 18px; color: var(--doux); font-style: italic; }
+  .duel .gagnant .nom::after { content: " 🏆"; }
+  /* La corde : elle part du milieu et glisse vers le gagnant (une seule fois ; rien si elle a demandé moins d'animations à Windows) */
+  .corde { position: relative; display: flex; gap: 3px; height: 22px; margin: 14px 0 6px; }
+  .corde span { display: block; height: 100%; }
+  .corde .ca { background: var(--equipe-a); border-radius: 11px 0 0 11px; width: var(--a); animation: tirer-a 1.4s ease-out both; }
+  .corde .cb { background: var(--equipe-b); border-radius: 0 11px 11px 0; flex: 1; }
+  .corde::after { content: ""; position: absolute; left: 50%; top: -6px; bottom: -6px; border-left: 2px dashed #8A9188; }
+  @keyframes tirer-a { from { width: 50%; } to { width: var(--a); } }
+  @media (prefers-reduced-motion: reduce) { .corde .ca { animation: none; } }
+  .duel .verdict { font-size: 20px; margin: 10px 0 2px; }
+  .duel .photo { display: inline-block; background: #FBEBCD; color: #6F4300; border-radius: 6px; padding: 2px 10px; font-weight: 700; font-size: 16px; margin-bottom: 4px; }
+  .galerie { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .galerie .saviez { margin: 0; padding: 14px 14px 12px; }
+  .galerie .duel h4 { font-size: 21px; }
+  .galerie .duel .icone { font-size: 38px; }
+  .galerie .duel .score { font-size: 32px; }
+  .galerie .duel .verdict { font-size: 17px; }
+</style>
+</head>
+<body>
+<!-- Version publiée : les personnes et le contenu de la bibliothèque d'origine ont été remplacés par des exemples (œuvres du domaine public). -->
+
+<div class="explication">
+  <h1>Maquettes : la page « Mes statistiques » (à valider)</h1>
+  <p>Proposé le 10/12/2026. Les chiffres sont <b>les siens</b>, calculés sur une copie de son fichier du 09/12/2026. Les écrans reprennent le menu à gauche de la refonte. Écran de 1366 × 768, texte normal (A).</p>
+  <p>Les nombres sont toujours écrits en clair. La barre aide seulement à comparer. Rien n'est enregistré : tout est recalculé à l'ouverture de la page.</p>
+</div>
+
+<!-- ============ ÉCRAN 1 ============ -->
+<div class="ecran-titre">Écran 1 : « Mes statistiques », pour toute sa bibliothèque</div>
+<div class="ecran">
+  <nav>
+    <div class="nom">Ma bibliothèque</div>
+    <a>Mes livres</a>
+    <a>Par auteur</a>
+    <a>Récapitulatifs</a>
+    <a class="actif nouveau">Mes statistiques</a>
+    <a>Fiches des auteurs</a>
+    <a>Protège-livres</a>
+    <hr>
+    <div class="discret"><a>Mon classement</a><a>Sauvegardes</a><a>Réglages</a><a>Aide</a></div>
+    <div class="bas">
+      <span class="defaire">↶ Défaire</span>
+      ✓ Sauvegardé à 14 h 32<br>Taille du texte : A A+ A++
+    </div>
+  </nav>
+  <main>
+    <div class="barre-haut"><span class="chercher">Chercher un titre ou un auteur…</span><span class="bouton">+ Ajouter un livre</span></div>
+
+    <div class="entete">
+      <h2>Mes statistiques</h2>
+      <div class="periode">Pour : <span class="choix">Toute ma bibliothèque ▾</span></div>
+    </div>
+    <div class="sous-titre">Calculées à l'instant, sur vos 9 764 livres.</div>
+
+    <div class="cases">
+      <div class="case">
+        <div class="quoi">Ma collection</div>
+        <div class="chiffre">8 726 <small>livres</small></div>
+        <div class="detail">7 937 papier · 789 numériques</div>
+      </div>
+      <div class="case">
+        <div class="quoi">Il me reste à acheter</div>
+        <div class="chiffre">1 038 <small>livres</small></div>
+        <div class="detail">sur ma liste d'envies</div>
+        <span class="bouton leger">Voir la liste</span>
+      </div>
+      <div class="case">
+        <div class="quoi">Ce que j'ai dépensé</div>
+        <div class="chiffre">24 000 €</div>
+        <div class="detail">pour les 6 294 livres dont le prix est noté</div>
+      </div>
+      <div class="case">
+        <div class="quoi">Mon panier moyen</div>
+        <div class="chiffre">39,47 €</div>
+        <div class="detail">pour 10,8 livres par jour d'achat<br>un livre : 3,80 € en moyenne</div>
+      </div>
+    </div>
+
+    <section class="bloc">
+      <h3>Mes achats, année par année</h3>
+      <div class="rangs">
+        <span class="nom">2026</span><span class="piste"><span class="barre" style="width:38.2%;display:block"></span></span><span class="val"><b>232 livres</b> · 977 € <span style="color:var(--doux)">(jusqu'au 8 novembre)</span></span>
+        <span class="nom">2025</span><span class="piste"><span class="barre" style="width:73.6%;display:block"></span></span><span class="val"><b>447 livres</b> · 992 €</span>
+        <span class="nom">2024</span><span class="piste"><span class="barre" style="width:96.5%;display:block"></span></span><span class="val"><b>586 livres</b> · 1 354 €</span>
+        <span class="nom">2023</span><span class="piste"><span class="barre" style="width:68.0%;display:block"></span></span><span class="val"><b>413 livres</b> · 1 427 €</span>
+        <span class="nom">2022</span><span class="piste"><span class="barre" style="width:100%;display:block"></span></span><span class="val"><b>607 livres</b> · 2 141 €</span>
+        <span class="nom">2021</span><span class="piste"><span class="barre" style="width:78.4%;display:block"></span></span><span class="val"><b>476 livres</b> · 1 118 €</span>
+        <span class="nom">2020</span><span class="piste"><span class="barre" style="width:71.2%;display:block"></span></span><span class="val"><b>432 livres</b> · 937 €</span>
+        <span class="nom">2019</span><span class="piste"><span class="barre" style="width:99.8%;display:block"></span></span><span class="val"><b>606 livres</b> · 793 €</span>
+      </div>
+      <span class="bouton leger">Voir les années d'avant (depuis 2000)</span>
+      <div class="note">La barre montre le nombre de livres achetés (papier et numériques). Les euros sont ceux des livres dont le prix est noté.</div>
+    </section>
+
+    <div class="colonnes">
+      <section class="bloc">
+        <h3>Mes genres</h3>
+        <div class="rangs">
+          <span class="nom">littér. générale</span><span class="piste"><span class="barre" style="width:100%;display:block"></span></span><span class="val"><b>4 158</b></span>
+          <span class="nom">policier – espionnage</span><span class="piste"><span class="barre" style="width:32.3%;display:block"></span></span><span class="val"><b>1 344</b></span>
+          <span class="nom">fantastique – S-F</span><span class="piste"><span class="barre" style="width:21.2%;display:block"></span></span><span class="val"><b>881</b></span>
+          <span class="nom">théâtre</span><span class="piste"><span class="barre" style="width:14.5%;display:block"></span></span><span class="val"><b>604</b></span>
+          <span class="nom">bande dessinée</span><span class="piste"><span class="barre" style="width:14.0%;display:block"></span></span><span class="val"><b>581</b></span>
+          <span class="nom">les 20 autres genres</span><span class="piste autres"><span class="barre" style="width:27.8%;display:block;background:#A9B3AC"></span></span><span class="val"><b>1 158</b></span>
+        </div>
+      </section>
+      <section class="bloc">
+        <h3>D'où viennent mes auteurs</h3>
+        <div class="rangs">
+          <span class="nom">France</span><span class="piste"><span class="barre" style="width:100%;display:block"></span></span><span class="val"><b>3 954</b></span>
+          <span class="nom">Europe occidentale</span><span class="piste"><span class="barre" style="width:50.7%;display:block"></span></span><span class="val"><b>2 004</b></span>
+          <span class="nom">Amérique du Nord</span><span class="piste"><span class="barre" style="width:26.2%;display:block"></span></span><span class="val"><b>1 037</b></span>
+          <span class="nom">Europe de l'Est</span><span class="piste"><span class="barre" style="width:10.7%;display:block"></span></span><span class="val"><b>422</b></span>
+          <span class="nom">Asie</span><span class="piste"><span class="barre" style="width:7.1%;display:block"></span></span><span class="val"><b>281</b></span>
+          <span class="nom">les 6 autres zones</span><span class="piste"><span class="barre" style="width:26.0%;display:block;background:#A9B3AC"></span></span><span class="val"><b>1 028</b></span>
+        </div>
+      </section>
+    </div>
+
+    <div class="colonnes">
+      <section class="bloc">
+        <h3>Mes auteurs les plus présents</h3>
+        <ul class="auteurs">
+          <li><span>BALZAC Honoré de</span><span class="nb">100 livres</span></li>
+          <li><span>DUMAS Alexandre</span><span class="nb">96 livres</span></li>
+          <li><span>ZOLA Émile</span><span class="nb">89 livres</span></li>
+          <li><span>HUGO Victor</span><span class="nb">77 livres</span></li>
+          <li><span>VERNE Jules</span><span class="nb">46 livres</span></li>
+        </ul>
+        <div class="note">Sans compter les 115 ouvrages collectifs.</div>
+      </section>
+      <section class="bloc">
+        <h3>Auteures et auteurs</h3>
+        <div class="femmes"><span class="grand">1 616</span> livres écrits par des femmes, soit <b>19 %</b><br>
+        6 981 par des hommes · 129 ouvrages collectifs</div>
+        <h3 style="margin-top:16px">Quelques curiosités</h3>
+        <ul class="curiosites">
+          <li>La moitié de vos livres ont coûté <b>moins de 2,98 €</b>.</li>
+          <li>Le plus cher : <i>Les Misérables</i> (HUGO, édition illustrée), <b>35 €</b>.</li>
+          <li><b>433 livres</b> notés à 0 €.</li>
+          <li>Votre premier achat noté : le <b>4 janvier 2000</b>.</li>
+        </ul>
+      </section>
+    </div>
+    <div class="note">1 643 livres papier n'ont pas de prix et 1 636 n'ont pas de date : ils comptent dans votre collection, mais pas dans les euros.</div>
+  </main>
+</div>
+
+<!-- ============ ÉCRAN 2 ============ -->
+<div class="ecran-titre">Écran 2 : « Pour : 2025 », une seule année, mois par mois</div>
+<div class="ecran">
+  <nav>
+    <div class="nom">Ma bibliothèque</div>
+    <a>Mes livres</a>
+    <a>Par auteur</a>
+    <a>Récapitulatifs</a>
+    <a class="actif nouveau">Mes statistiques</a>
+    <a>Fiches des auteurs</a>
+    <a>Protège-livres</a>
+    <hr>
+    <div class="discret"><a>Mon classement</a><a>Sauvegardes</a><a>Réglages</a><a>Aide</a></div>
+    <div class="bas">
+      <span class="defaire">↶ Défaire</span>
+      ✓ Sauvegardé à 14 h 32<br>Taille du texte : A A+ A++
+    </div>
+  </nav>
+  <main>
+    <div class="barre-haut"><span class="chercher">Chercher un titre ou un auteur…</span><span class="bouton">+ Ajouter un livre</span></div>
+
+    <div class="entete">
+      <h2>Mes statistiques</h2>
+      <div class="periode">Pour : <span class="choix">2025 ▾</span></div>
+    </div>
+    <div class="sous-titre">Les livres achetés en 2025 (d'après la date d'achat notée).</div>
+
+    <div class="cases">
+      <div class="case">
+        <div class="quoi">Achetés en 2025</div>
+        <div class="chiffre">447 <small>livres</small></div>
+        <div class="detail">277 papier · 170 numériques</div>
+      </div>
+      <div class="case">
+        <div class="quoi">Il me reste à acheter</div>
+        <div class="chiffre">1 038 <small>livres</small></div>
+        <div class="detail">aujourd'hui, sur ma liste d'envies</div>
+        <span class="bouton leger">Voir la liste</span>
+      </div>
+      <div class="case">
+        <div class="quoi">Ce que j'ai dépensé en 2025</div>
+        <div class="chiffre">992 €</div>
+        <div class="detail">pour les livres dont le prix est noté</div>
+      </div>
+      <div class="case">
+        <div class="quoi">Mon panier moyen en 2025</div>
+        <div class="chiffre">70,84 €</div>
+        <div class="detail">pour 19,7 livres par jour d'achat<br>un livre : 3,59 € en moyenne</div>
+      </div>
+    </div>
+
+    <section class="bloc">
+      <h3>Mes achats de 2025, mois par mois</h3>
+      <div class="rangs">
+        <span class="nom">janvier</span><span class="piste"></span><span class="val vide">aucun achat noté</span>
+        <span class="nom">février</span><span class="piste"></span><span class="val vide">aucun achat noté</span>
+        <span class="nom">mars</span><span class="piste"><span class="barre" style="width:50.9%;display:block"></span></span><span class="val"><b>55 livres</b> · 103 €</span>
+        <span class="nom">avril</span><span class="piste"><span class="barre" style="width:100%;display:block"></span></span><span class="val"><b>108 livres</b> · 113 €</span>
+        <span class="nom">mai</span><span class="piste"><span class="barre" style="width:42.6%;display:block"></span></span><span class="val"><b>46 livres</b> · 216 €</span>
+        <span class="nom">juin</span><span class="piste"><span class="barre" style="width:0.9%;display:block"></span></span><span class="val"><b>1 livre</b> · 10 €</span>
+        <span class="nom">juillet</span><span class="piste"><span class="barre" style="width:22.2%;display:block"></span></span><span class="val"><b>24 livres</b> · 102 €</span>
+        <span class="nom">août</span><span class="piste"><span class="barre" style="width:22.2%;display:block"></span></span><span class="val"><b>24 livres</b> · 99 €</span>
+        <span class="nom">septembre</span><span class="piste"><span class="barre" style="width:26.9%;display:block"></span></span><span class="val"><b>29 livres</b> · 160 €</span>
+        <span class="nom">octobre</span><span class="piste"><span class="barre" style="width:78.7%;display:block"></span></span><span class="val"><b>85 livres</b> · 0 €</span>
+        <span class="nom">novembre</span><span class="piste"><span class="barre" style="width:42.6%;display:block"></span></span><span class="val"><b>46 livres</b> · 112 €</span>
+        <span class="nom">décembre</span><span class="piste"><span class="barre" style="width:26.9%;display:block"></span></span><span class="val"><b>29 livres</b> · 76 €</span>
+      </div>
+      <div class="note">En dessous, comme pour toute la bibliothèque : les genres, les zones et les auteurs de cette année-là.</div>
+    </section>
+  </main>
+</div>
+
+<!-- ============ ÉCRANS 3 ET 4 (proposés le 10/12/2026, pour la 1.1) ============ -->
+<div class="ecran-titre">Écran 3 (mise à jour 1.1) : « Le saviez-vous ? » en haut de « Mes statistiques », avec un duel mis en scène</div>
+<div class="ecran bleu-match">
+  <nav>
+    <div class="nom">Ma bibliothèque</div>
+    <a>Mes livres</a><a>Par auteur</a><a>Récapitulatifs</a><a class="actif">Mes statistiques</a><a>Fiches des auteurs</a><a>Protège-livres</a>
+    <hr>
+    <div class="discret"><a>Mon classement</a><a>Sauvegardes</a><a>Réglages</a><a>Aide</a></div>
+    <div class="bas"><span class="defaire">↶ Défaire</span>✓ Sauvegardé à 14 h 32<br>Taille du texte : A A+ A++</div>
+  </nav>
+  <main>
+    <div class="barre-haut"><span class="chercher">Chercher un titre ou un auteur…</span><span class="bouton">+ Ajouter un livre</span></div>
+    <div class="entete">
+      <h2>Mes statistiques</h2>
+      <div class="periode">Pour : <span class="choix">Toute ma bibliothèque ▾</span></div>
+    </div>
+
+    <section class="saviez duel" aria-label="Le saviez-vous ?">
+      <div class="titre-match">Le grand match de vos titres</div>
+      <h4>Chats contre chiens</h4>
+      <div class="joueurs">
+        <div class="joueur a gagnant"><span class="icone" aria-hidden="true">🐱</span><span class="nom">Les chats</span><span class="score">98</span></div>
+        <span class="contre">contre</span>
+        <div class="joueur b"><span class="icone" aria-hidden="true">🐶</span><span class="nom">Les chiens</span><span class="score">39</span></div>
+      </div>
+      <div class="corde" style="--a:71.5%" aria-hidden="true"><span class="ca"></span><span class="cb"></span></div>
+      <p class="verdict"><b>Les chats gagnent haut la patte</b> : 98 de vos titres parlent d'un chat, 39 d'un chien.</p>
+      <div class="pied">
+        <span class="compte">Bêtise 7 sur 40 · une autre à chaque visite</span>
+        <span class="lien">Comment c'est calculé ?</span>
+        <span class="bouton leger petit">← La précédente</span>
+        <span class="bouton leger petit">La suivante →</span>
+      </div>
+    </section>
+
+    <div class="cases">
+      <div class="case"><div class="quoi">Ma collection</div><div class="chiffre">8 726 <small>livres</small></div><div class="detail">7 937 papier · 789 numériques</div></div>
+      <div class="case"><div class="quoi">Il me reste à acheter</div><div class="chiffre">1 038 <small>livres</small></div><div class="detail">sur ma liste d'envies</div></div>
+      <div class="case"><div class="quoi">Ce que j'ai dépensé</div><div class="chiffre">24 000 €</div><div class="detail">pour les 6 294 livres papier dont le prix est noté</div></div>
+      <div class="case"><div class="quoi">Mon panier moyen</div><div class="chiffre">39,47 €</div><div class="detail">ce que vous dépensez en moyenne un jour d'achat</div></div>
+    </div>
+    <div class="note">… puis le reste de la page, sans changement.</div>
+  </main>
+</div>
+
+<div class="ecran-titre">Écran 4 (mise à jour 1.1) : les autres duels, et une bêtise simple (la carte change à chaque visite, « La suivante → » les fait défiler)</div>
+<div style="max-width:1366px;margin:0 auto;background:var(--papier);padding:22px 30px;box-shadow:0 2px 12px rgba(0,0,0,.18)" class="bleu-match">
+  <div class="galerie">
+    <section class="saviez duel">
+      <div class="titre-match">Le grand match de vos titres</div>
+      <h4>Le noir contre le rouge</h4>
+      <span class="photo">📸 Photo-finish !</span>
+      <div class="joueurs">
+        <div class="joueur a gagnant"><span class="icone" aria-hidden="true">⚫</span><span class="nom">Le noir</span><span class="score">73</span></div>
+        <span class="contre">contre</span>
+        <div class="joueur b"><span class="icone" aria-hidden="true">🔴</span><span class="nom">Le rouge</span><span class="score">72</span></div>
+      </div>
+      <div class="corde" style="--a:50.3%" aria-hidden="true"><span class="ca"></span><span class="cb"></span></div>
+      <p class="verdict"><b>Le noir l'emporte d'un cheveu</b>, par un seul titre !</p>
+    </section>
+    <section class="saviez duel">
+      <div class="titre-match">Le grand match de vos titres</div>
+      <h4>La nuit contre le jour</h4>
+      <div class="joueurs">
+        <div class="joueur a gagnant"><span class="icone" aria-hidden="true">🌙</span><span class="nom">La nuit</span><span class="score">116</span></div>
+        <span class="contre">contre</span>
+        <div class="joueur b"><span class="icone" aria-hidden="true">☀️</span><span class="nom">Le jour</span><span class="score">67</span></div>
+      </div>
+      <div class="corde" style="--a:63.4%" aria-hidden="true"><span class="ca"></span><span class="cb"></span></div>
+      <p class="verdict"><b>La nuit tombe sur le jour</b> : 116 titres contre 67.</p>
+    </section>
+    <section class="saviez duel">
+      <div class="titre-match">Le grand dîner de vos auteurs</div>
+      <h4>Pierre contre Jean</h4>
+      <div class="joueurs">
+        <div class="joueur a gagnant"><span class="icone" aria-hidden="true">🍷</span><span class="nom">Les Pierre</span><span class="score">73</span></div>
+        <span class="contre">contre</span>
+        <div class="joueur b"><span class="icone" aria-hidden="true">🥖</span><span class="nom">Les Jean</span><span class="score">64</span></div>
+      </div>
+      <div class="corde" style="--a:53.3%" aria-hidden="true"><span class="ca"></span><span class="cb"></span></div>
+      <p class="verdict"><b>Pierre gagne le dîner</b> : 73 auteurs contre 64.</p>
+    </section>
+    <section class="saviez duel">
+      <div class="titre-match">Le grand match de vos titres</div>
+      <h4>L'amour contre la mort</h4>
+      <div class="joueurs">
+        <div class="joueur a"><span class="icone" aria-hidden="true">❤️</span><span class="nom">L'amour</span><span class="score">123</span></div>
+        <span class="contre">contre</span>
+        <div class="joueur b gagnant"><span class="icone" aria-hidden="true">🕯️</span><span class="nom">La mort</span><span class="score">137</span></div>
+      </div>
+      <div class="corde" style="--a:47.3%" aria-hidden="true"><span class="ca"></span><span class="cb"></span></div>
+      <p class="verdict"><b>La mort gagne… mais la vie (163) les bat tous les deux !</b></p>
+    </section>
+    <section class="saviez duel">
+      <div class="titre-match">Le grand match de vos étagères</div>
+      <h4>Les poches contre les grands formats</h4>
+      <div class="joueurs">
+        <div class="joueur a gagnant"><span class="icone" aria-hidden="true">📕</span><span class="nom">Les poches</span><span class="score">4 970</span></div>
+        <span class="contre">contre</span>
+        <div class="joueur b"><span class="icone" aria-hidden="true">📘</span><span class="nom">Grands formats</span><span class="score">1 068</span></div>
+      </div>
+      <div class="corde" style="--a:82.3%" aria-hidden="true"><span class="ca"></span><span class="cb"></span></div>
+      <p class="verdict"><b>Les poches écrasent tout</b> : 4 fois plus nombreux.</p>
+    </section>
+    <section class="saviez">
+      <div class="etiquette">Le saviez-vous ?</div>
+      <p class="phrase">🎂 Aujourd'hui <b>10 décembre</b>, <b>7 de vos auteurs</b> fêteraient leur anniversaire, dont <b>Emily Dickinson</b> (196 ans), <b>Ada Lovelace</b> et <b>Melvil Dewey</b>.</p>
+      <div class="pied"><span class="compte">Bêtise 12 sur 40</span><span class="lien">Comment c'est calculé ?</span></div>
+    </section>
+  </div>
+</div>
+
+<div class="explication" style="margin-bottom:40px">
+  <p><b>À regarder surtout :</b> le panier moyen (par jour d'achat : 39,47 € ; en 2025 : 70,84 € sur seulement 14 jours, ce qui laisse penser qu'elle note ses livres par paquets) et le « reste à acheter », sans euros, car sa liste d'envies n'a pas de prix.</p>
+</div>
+</body>
+</html>

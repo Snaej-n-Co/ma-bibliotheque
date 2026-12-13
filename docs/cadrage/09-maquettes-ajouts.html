@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ma bibliothèque · maquettes des ajouts (fiches, Internet, protège-livres)</title>
+<!-- Maquettes du cadrage des ajouts (09/12/2026). Écrans statiques et cliquables pour se mettre d'accord AVANT le code.
+     Les livres de l'exemple sont inventés ou du domaine public. Les infos de la BnF (Les Misérables, Folio n° 2, 1971, 191 p., 18 cm) et la liste
+     des œuvres de Jules Verne sont des exemples, d'après les essais du 09/12/2026 (catalogue de la BnF et data.bnf.fr). -->
+<style>
+  :root { --fond:#f4efe4; --carte:#fffdf8; --texte:#1c1a15; --doux:#555041; --bord:#d3c9b4; --ligne:#e8e0cf;
+          --vert:#1d5b46; --vert-fonce:#13402f; --vert-clair:#e1eee6; --bleu:#24497a; --bleu-clair:#e3ebf6;
+          --ambre:#6f4300; --ambre-clair:#fbebcd; --rouge:#9b1c2e; --rouge-clair:#fbe4e7; --surligne:#fff0a0; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:#3a352c; font-family:"Segoe UI",system-ui,sans-serif; color:var(--texte); line-height:1.5; font-size:17px; }
+  h1,h2,h3 { font-family:Georgia,serif; line-height:1.2; }
+  .maquette-barre { background:#222; color:#eee; padding:.6rem 1rem; display:flex; flex-wrap:wrap; gap:.4rem; align-items:center; font-size:.9rem; position:sticky; top:0; z-index:20; }
+  .maquette-barre strong { margin-right:.6rem; color:#ffd77a; }
+  .maquette-barre button { font:inherit; background:#444; color:#fff; border:1px solid #666; border-radius:.4rem; padding:.25rem .6rem; cursor:pointer; }
+  .maquette-barre button[aria-current="true"] { background:#ffd77a; color:#222; font-weight:700; }
+  .note { max-width:1240px; margin:.8rem auto 0; color:#e9e2d2; font-size:.9rem; padding:0 1rem; }
+  .note b { color:#ffd77a; }
+  .fenetre { max-width:1240px; margin:.8rem auto 2rem; background:var(--fond); border-radius:.6rem; overflow:hidden; box-shadow:0 10px 40px rgba(0,0,0,.5); }
+  .titre-fenetre { background:#e9e3d6; padding:.35rem .8rem; font-size:.85rem; color:var(--doux); display:flex; justify-content:space-between; }
+  .ecran { display:none; } .ecran.actif { display:block; }
+  header.app { display:flex; flex-wrap:wrap; gap:1rem; justify-content:space-between; align-items:center; padding:.8rem 1.2rem .4rem; }
+  header.app h1 { margin:0; font-size:1.8rem; color:var(--vert-fonce); }
+  .sous-titre { margin:.1rem 0 0; color:var(--doux); font-size:.95rem; }
+  .sauvegarde-ok { color:var(--vert-fonce); font-weight:600; font-size:.92rem; }
+  .taille button { min-width:2.8rem; }
+  button.b { font:inherit; cursor:pointer; border:2px solid var(--bord); background:var(--carte); color:var(--texte); border-radius:.5rem; padding:.35rem .85rem; min-height:2.5rem; }
+  button.b.principal { background:var(--vert); border-color:var(--vert); color:#fff; font-weight:600; }
+  button.b.vert { background:var(--vert-clair); border-color:var(--vert); color:var(--vert-fonce); font-weight:600; }
+  button.b.danger { border-color:var(--rouge); color:var(--rouge); }
+  button.b.petit { padding:.15rem .55rem; min-height:2.1rem; font-size:.88rem; }
+  button.b.actif { background:var(--vert); color:#fff; border-color:var(--vert); }
+  button.b.gris { color:#888; border-style:dashed; cursor:not-allowed; }
+  nav.menu { display:flex; flex-wrap:wrap; gap:.35rem; padding:0 1.2rem; border-bottom:2px solid var(--bord); align-items:flex-end; }
+  nav.menu .onglet { font:inherit; cursor:pointer; border:2px solid var(--bord); border-bottom:none; border-radius:.5rem .5rem 0 0; background:#e9e1d0; padding:.35rem .8rem; margin-bottom:-2px; }
+  nav.menu .onglet.actif { background:var(--carte); font-weight:700; color:var(--vert-fonce); border-bottom:2px solid var(--carte); }
+  nav.menu .onglet.nouveau::after, .nouveau-b::after { content:" ★"; color:#b07a00; }
+  nav.menu .droite { margin-left:auto; display:flex; gap:.4rem; margin-bottom:.4rem; }
+  main.contenu { background:var(--carte); border-top:none; padding:1rem 1.2rem 1.5rem; }
+  table { width:100%; border-collapse:collapse; }
+  th, td { padding:.38rem .5rem; text-align:left; vertical-align:top; border-bottom:1px solid var(--ligne); }
+  thead th { background:#ece4d3; font-size:.85rem; }
+  tr.genre th { background:var(--vert-fonce); color:#fff; font-family:Georgia,serif; font-size:1.05rem; }
+  tr.pays th { background:#eee7d8; padding-left:1rem; }
+  tr.sel td { background:var(--surligne); }
+  .doux { color:var(--doux); font-size:.88rem; }
+  td.num { text-align:right; color:var(--doux); }
+  .badge { display:inline-block; padding:0 .5rem; border-radius:1rem; font-size:.82rem; font-weight:600; }
+  .badge.p { background:var(--vert-clair); color:var(--vert-fonce); } .badge.n { background:var(--bleu-clair); color:var(--bleu); } .badge.a { background:var(--ambre-clair); color:var(--ambre); } .badge.non { background:#eee; color:#555; }
+  a.lien, .titre-lien { color:var(--vert-fonce); font-weight:600; cursor:pointer; text-decoration:underline; }
+  .encadre { border-left:6px solid var(--vert); background:var(--vert-clair); padding:.6rem .9rem; border-radius:.4rem; margin:.6rem 0; }
+  .encadre.ambre { border-color:var(--ambre); background:var(--ambre-clair); }
+  .encadre.bleu { border-color:var(--bleu); background:var(--bleu-clair); }
+  .encadre p { margin:.1rem 0; }
+  .champ label { font-weight:700; display:block; }
+  .faux-input { border:2px solid #9d937e; border-radius:.4rem; padding:.35rem .6rem; background:#fff; min-height:2.4rem; }
+  .faux-input.grand { min-height:7rem; }
+  .aide { color:var(--doux); font-size:.85rem; margin:.1rem 0 .2rem; }
+  .actions { display:flex; gap:.6rem; flex-wrap:wrap; margin-top:.8rem; align-items:center; }
+  .actions .espace { flex:1; }
+  .defaire-flottant { position:absolute; left:1rem; bottom:1rem; }
+  .relatif { position:relative; min-height:30rem; padding-bottom:4.5rem !important; }
+  .colonnes-2 { display:grid; grid-template-columns: 1fr 1fr; gap:1.5rem; }
+  .fiche { display:grid; grid-template-columns: 1.15fr 1fr; gap:1.6rem; }
+  dl.infos { display:grid; grid-template-columns: 11rem 1fr; gap:.25rem .8rem; margin:.3rem 0; }
+  dl.infos dt { font-weight:700; color:var(--doux); }
+  dl.infos dd { margin:0; }
+  .source { font-size:.82rem; color:var(--doux); font-style:italic; margin-top:.2rem; }
+  .retour { margin-bottom:.6rem; }
+  .resultats li { list-style:none; border:2px solid var(--bord); border-radius:.5rem; padding:.5rem .8rem; margin:.4rem 0; display:flex; gap:1rem; align-items:center; }
+  .resultats li.probable { border-color:var(--vert); background:var(--vert-clair); }
+  .resultats li .quoi { flex:1; }
+  .resultats { padding:0; margin:.4rem 0; }
+  .avant-apres td.nouveau { color:var(--vert-fonce); font-weight:600; }
+  .oeuvres li { list-style:none; display:flex; gap:.8rem; align-items:center; padding:.3rem .2rem; border-bottom:1px solid var(--ligne); }
+  .oeuvres { padding:0; margin:.3rem 0; }
+  .oeuvres .an { width:3.2rem; color:var(--doux); }
+  .oeuvres .t { flex:1; }
+  .formats td input { width:4.5rem; }
+  .feuille-svg { background:#fff; border:1px solid #bbb; width:100%; height:auto; display:block; }
+  .pile-cote { border:2px solid var(--bord); border-radius:.6rem; padding:.7rem .9rem; background:#fff; font-size:.92rem; }
+  .moinsplus { display:inline-flex; gap:.25rem; align-items:center; }
+  .moinsplus button { min-width:2.2rem; }
+</style>
+</head>
+<body>
+<!-- Version publiée : les personnes et le contenu de la bibliothèque d'origine ont été remplacés par des exemples (œuvres du domaine public). -->
+
+<div class="maquette-barre" role="navigation" aria-label="Écrans de la maquette">
+  <strong>Maquettes des ajouts · écran :</strong>
+  <button data-e="liste" aria-current="true">A. Ma liste</button>
+  <button data-e="fiche">B. La fiche du livre</button>
+  <button data-e="chercher">C. Chercher sur Internet</button>
+  <button data-e="garder">D. Ce qui sera rempli</button>
+  <button data-e="auteur">E. La fiche de l'auteur</button>
+  <button data-e="reglages">F. Réglages</button>
+  <button data-e="protege">G. Protège-livres</button>
+  <button data-e="etiquettes">H. Étiquettes de dos</button>
+  <button data-e="visite">I. Premier lancement</button>
+</div>
+<p class="note" id="note"></p>
+
+<div class="fenetre">
+  <div class="titre-fenetre"><span>Ma bibliothèque</span><span>— ☐ ✕</span></div>
+
+  <header class="app">
+    <div>
+      <h1>Ma bibliothèque</h1>
+      <p class="sous-titre">9 764 livres : 7 937 papier · 789 numériques · 1 038 à acheter</p>
+    </div>
+    <div style="display:flex;gap:1.2rem;align-items:center;flex-wrap:wrap">
+      <span class="sauvegarde-ok">✓ Dernière sauvegarde : ce matin à 9 h 02</span>
+      <span class="taille">Taille du texte : <button class="b actif">A</button> <button class="b">A+</button> <button class="b">A++</button></span>
+      <button class="b nouveau-b" data-e="reglages">Réglages</button>
+    </div>
+  </header>
+  <nav class="menu">
+    <button class="onglet" data-e="liste">Mes livres</button>
+    <button class="onglet">Par auteur</button>
+    <button class="onglet">Récapitulatifs</button>
+    <button class="onglet" data-e="auteur">Fiches des auteurs</button>
+    <button class="onglet">Mon classement</button>
+    <button class="onglet nouveau" data-e="protege">Protège-livres</button>
+    <button class="onglet">Dernières actions</button>
+    <button class="onglet">Sauvegardes</button>
+    <span class="droite">
+      <button class="b principal">+ Ajouter un livre</button>
+      <button class="b vert">+ Ajouter une pile de livres</button>
+    </span>
+  </nav>
+
+  <!-- A. MA LISTE : le titre devient cliquable -->
+  <main class="contenu ecran actif relatif" id="e-liste">
+    <p class="doux">Rien ne change dans la liste, sauf une chose : <b>le titre de chaque livre devient un lien</b>. Un clic (ou la touche Entrée) ouvre sa fiche.</p>
+    <table>
+      <thead><tr><th>N°</th><th>Auteur</th><th>Titre</th><th>Édition</th><th>Type</th><th></th></tr></thead>
+      <tbody>
+        <tr class="genre"><th colspan="6">littér. générale</th></tr>
+        <tr class="pays"><th colspan="6">France</th></tr>
+        <tr><td class="num">211</td><td>HUGO Victor</td><td><span class="titre-lien" data-e="fiche">Les Contemplations</span></td><td>Folio - 10 - 1972</td><td><span class="badge p">papier</span></td><td><button class="b petit">Modifier</button></td></tr>
+        <tr class="sel"><td class="num">212</td><td>HUGO Victor</td><td><span class="titre-lien" data-e="fiche">Les Misérables</span></td><td>Folio - 2 - 1971</td><td><span class="badge p">papier</span></td><td><button class="b petit">Modifier</button></td></tr>
+        <tr><td class="num">213</td><td>HUGO Victor</td><td><span class="titre-lien" data-e="fiche">Notre-Dame de Paris</span></td><td>Folio - 42 - 1972</td><td><span class="badge p">papier</span></td><td><button class="b petit">Modifier</button></td></tr>
+        <tr><td class="num">—</td><td>HUGO Victor</td><td><span class="titre-lien" data-e="fiche">Quatrevingt-treize</span></td><td></td><td><span class="badge a">à acheter</span></td><td><button class="b petit">Modifier</button> <button class="b petit vert">Je l'ai acheté</button></td></tr>
+      </tbody>
+    </table>
+    <button class="b defaire-flottant">↶ Défaire : « Le Comte de Monte-Cristo » ajouté</button>
+  </main>
+
+  <!-- B. LA FICHE DU LIVRE -->
+  <main class="contenu ecran relatif" id="e-fiche">
+    <div class="retour"><button class="b" data-e="liste">← Revenir à ma liste (au même endroit)</button></div>
+    <h2 style="margin:.2rem 0">Les Misérables</h2>
+    <p style="margin:0 0 .6rem;font-size:1.1rem">de <a class="lien" data-e="auteur">HUGO Victor</a> · <span class="badge p">papier</span></p>
+    <div class="fiche">
+      <div>
+        <div class="encadre">
+          <p><b>Sa place sur l'étagère : n° 212</b>, dans littér. générale › France</p>
+          <p class="doux">Entre « Les Contemplations » (n° 211) et « Notre-Dame de Paris » (n° 213), du même auteur.</p>
+        </div>
+        <dl class="infos">
+          <dt>Édition</dt><dd>Folio - 2 - 1971</dd>
+          <dt>Achat</dt><dd>5 mars 2021 · 1,00 €</dd>
+          <dt>1re édition</dt><dd>1862 · période 19e</dd>
+          <dt>Genre précis</dt><dd>littér. générale</dd>
+          <dt>Format</dt><dd>Poche <span class="doux">(deviné d'après « Folio »)</span></dd>
+          <dt>Protège-livre</dt><dd>imprimé le 12 février 2027</dd>
+        </dl>
+        <h3 style="margin:1rem 0 .3rem">Infos de la BnF</h3>
+        <dl class="infos">
+          <dt>Éditeur</dt><dd>Gallimard, 1971, collection Folio n° 2</dd>
+          <dt>Pages, hauteur</dt><dd>191 pages · 18 cm</dd>
+          <dt>ISBN</dt><dd>2-07-000002-0</dd>
+        </dl>
+        <p class="source">Source : catalogue de la Bibliothèque nationale de France, consulté le 10 février 2027.</p>
+        <div class="actions">
+          <button class="b vert" data-e="chercher">Chercher les infos sur Internet</button>
+          <button class="b">Ajouter à ma feuille de protège-livres</button>
+        </div>
+      </div>
+      <div>
+        <div class="champ">
+          <label>Résumé (la 4e de couverture)</label>
+          <p class="aide">Vous pouvez le recopier ou le coller vous-même. Il est gardé dès que vous quittez la case.</p>
+          <div class="faux-input grand">Jean Valjean, un forçat libéré après dix-neuf ans de bagne, … <span class="doux">(texte d'exemple)</span></div>
+          <p class="source">Recopié par vous le 10 février 2027.</p>
+        </div>
+        <div class="champ" style="margin-top:.8rem">
+          <label>Mes notes <span class="doux">(facultatif)</span></label>
+          <div class="faux-input">Relu en 2023. Offert par un ami.</div>
+        </div>
+        <div class="actions" style="margin-top:1.4rem">
+          <button class="b">Modifier ce livre</button>
+          <span class="espace"></span>
+          <button class="b danger">Supprimer ce livre…</button>
+        </div>
+      </div>
+    </div>
+    <button class="b defaire-flottant">↶ Défaire : résumé de « Les Misérables » changé</button>
+  </main>
+
+  <!-- C. CHERCHER SUR INTERNET : choisir son édition -->
+  <main class="contenu ecran relatif" id="e-chercher">
+    <div class="retour"><button class="b" data-e="fiche">← Revenir à la fiche de « Les Misérables »</button></div>
+    <h2 style="margin:.2rem 0">Chercher les infos de « Les Misérables » sur Internet</h2>
+    <p class="doux">On a demandé à la Bibliothèque nationale de France : <b>titre</b> « Les Misérables », <b>auteur</b> « Hugo ». Rien d'autre n'est envoyé.</p>
+    <p><b>Laquelle est votre édition ?</b> <span class="doux">Votre fiche dit : « Folio - 2 - 1971 ».</span></p>
+    <ul class="resultats">
+      <li class="probable"><span class="quoi"><b>Gallimard, 1971</b>, collection Folio n° 2 · 191 pages · 18 cm<br><span class="badge p">C'est sûrement la vôtre : même collection, même numéro, même année</span></span><button class="b principal" data-e="garder">C'est la mienne</button></li>
+      <li><span class="quoi"><b>Gallimard, 2007</b>, collection Folio · 183 pages · 18 cm</span><button class="b" data-e="garder">C'est la mienne</button></li>
+      <li><span class="quoi"><b>Gallimard, 1996</b>, collection Folio plus n° 10 · 173 pages · 18 cm</span><button class="b" data-e="garder">C'est la mienne</button></li>
+      <li><span class="quoi"><b>Lacroix, 1862</b> · 159 pages · in-8 <span class="doux">(l'édition originale)</span></span><button class="b" data-e="garder">C'est la mienne</button></li>
+    </ul>
+    <p class="doux">4 éditions sur 27 trouvées · <a class="lien">Voir les 23 autres</a> · <a class="lien">Aucune n'est la mienne : garder seulement le résumé de l'œuvre</a></p>
+    <div class="encadre ambre"><p><b>Sans Internet</b>, ce bouton est grisé, avec ce message : « Pas d'Internet pour le moment. Tout le reste marche. Réessayez plus tard. »</p></div>
+    <p class="source">Source : catalogue de la Bibliothèque nationale de France (données libres, Licence Ouverte). Une demande par seconde au plus.</p>
+  </main>
+
+  <!-- D. CE QUI SERA REMPLI -->
+  <main class="contenu ecran relatif" id="e-garder">
+    <div class="retour"><button class="b" data-e="chercher">← Revenir aux éditions</button></div>
+    <h2 style="margin:.2rem 0">Voici ce qui sera ajouté à la fiche de « Les Misérables »</h2>
+    <p class="doux">Vos cases à vous (titre, auteur, édition, genre, pays) <b>ne changent pas</b>. On ajoute seulement ce qui manque.</p>
+    <table class="avant-apres" style="max-width:58rem">
+      <thead><tr><th>Case</th><th>Aujourd'hui</th><th>Après</th></tr></thead>
+      <tbody>
+        <tr><td>Éditeur</td><td class="doux">—</td><td class="nouveau">Gallimard, 1971, collection Folio n° 2</td></tr>
+        <tr><td>Pages, hauteur</td><td class="doux">—</td><td class="nouveau">191 pages · 18 cm</td></tr>
+        <tr><td>ISBN</td><td class="doux">—</td><td class="nouveau">2-07-000002-0</td></tr>
+        <tr><td>Format</td><td>Poche (deviné)</td><td class="nouveau">Poche (confirmé : 18 cm)</td></tr>
+        <tr><td>Résumé</td><td class="doux">—</td><td class="nouveau">La BnF n'a pas de résumé pour cette édition.<br>
+          <span style="font-weight:400">Proposé : le début de l'article « Les Misérables » de Wikipédia : « Les Misérables est un roman de Victor Hugo, paru en 1862… » <span class="doux">(extrait réel, raccourci)</span></span><br>
+          <label style="font-weight:400"><input type="checkbox" checked> Garder ce résumé</label></td></tr>
+      </tbody>
+    </table>
+    <p class="source">Sources : BnF (catalogue général) · Wikipédia, article « Les Misérables » (texte sous licence CC BY-SA, lien gardé sur la fiche). Consultés le 10 février 2027.</p>
+    <div class="actions"><button class="b principal" data-e="fiche">Garder ces infos</button><button class="b" data-e="fiche">Ne rien changer</button></div>
+    <button class="b defaire-flottant">↶ Défaire</button>
+  </main>
+
+  <!-- E. LA FICHE DE L'AUTEUR, ENRICHIE -->
+  <main class="contenu ecran relatif" id="e-auteur">
+    <div class="retour"><button class="b" data-e="fiche">← Revenir à la fiche du livre</button></div>
+    <h2 style="margin:.2rem 0">La fiche de VERNE Jules</h2>
+    <div class="colonnes-2">
+      <div>
+        <dl class="infos">
+          <dt>Né</dt><dd>8 février 1828, Nantes</dd>
+          <dt>Mort</dt><dd>24 mars 1905, Amiens</dd>
+          <dt>Nationalité</dt><dd>France · rangé dans : France</dd>
+        </dl>
+        <p class="doux">(Les cases de sa fiche, comme aujourd'hui, avec « Modifier sa fiche ».)</p>
+        <h3 style="margin:.8rem 0 .3rem">Qui est-il ?</h3>
+        <p style="margin:.1rem 0">Romancier, dramaturge. Librettiste.</p>
+        <p class="source">Source : data.bnf.fr (BnF).</p>
+        <p style="margin:.4rem 0 .1rem">Jules Verne, né le 8 février 1828 à Nantes et mort le 24 mars 1905 à Amiens, est un écrivain français, auteur de romans d'aventures et d'anticipation.</p>
+        <p class="source">Source : Wikipédia, article « Jules Verne » (CC BY-SA). <a class="lien">Lire l'article en entier</a></p>
+        <h3 style="margin:.8rem 0 .3rem">Ses livres chez vous : 9</h3>
+        <p class="doux" style="margin:0">7 papier · 1 numérique · 1 sur la liste d'envies — <a class="lien">Les voir dans ma liste</a></p>
+      </div>
+      <div>
+        <h3 style="margin:0 0 .3rem">Ce qu'il a écrit : 18 œuvres</h3>
+        <div style="display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.3rem"><button class="b petit actif">Toutes</button><button class="b petit">Seulement celles que je n'ai pas (9)</button></div>
+        <ul class="oeuvres">
+          <li><span class="an">1863</span><span class="t">Cinq semaines en ballon</span><span class="badge p">papier · n° 430</span></li>
+          <li><span class="an">1864</span><span class="t">Voyage au centre de la Terre</span><span class="badge non">pas chez vous</span><button class="b petit">+ Liste d'envies</button></li>
+          <li><span class="an">1865</span><span class="t">De la Terre à la Lune</span><span class="badge p">papier · n° 425</span></li>
+          <li><span class="an">1868</span><span class="t">Les Enfants du capitaine Grant</span><span class="badge p">papier · n° 431</span></li>
+          <li><span class="an">1870</span><span class="t">Vingt mille lieues sous les mers</span><span class="badge n">numérique</span></li>
+          <li><span class="an">1872</span><span class="t">Le Tour du monde en quatre-vingts jours</span><span class="badge a">liste d'envies</span></li>
+          <li><span class="an">1874</span><span class="t">L'Île mystérieuse</span><span class="badge non">pas chez vous</span><button class="b petit">+ Liste d'envies</button></li>
+          <li><span class="an">1877</span><span class="t">Michel Strogoff</span><span class="badge p">papier · n° 428</span></li>
+          <li><span class="an">1879</span><span class="t">Les Tribulations d'un Chinois en Chine</span><span class="badge p">papier · n° 424</span></li>
+          <li><span class="an">…</span><span class="t doux">et 9 autres</span></li>
+        </ul>
+        <p class="source">Source : data.bnf.fr (BnF) et Wikidata, consultés le 10 février 2027 · <a class="lien">Mettre à jour</a></p>
+        <div class="encadre bleu"><p>Les infos sont <b>gardées sur l'ordinateur</b> : la fiche s'affiche ensuite même sans Internet.</p></div>
+      </div>
+    </div>
+    <button class="b defaire-flottant">↶ Défaire</button>
+  </main>
+
+  <!-- F. RÉGLAGES -->
+  <main class="contenu ecran relatif" id="e-reglages">
+    <h2 style="margin:.2rem 0 .5rem">Réglages</h2>
+    <h3 style="margin:.4rem 0">Mes formats de livres</h3>
+    <p class="aide">Les mesures d'un livre fermé, en millimètres. Le logiciel devine le format d'un livre d'après son édition (les mots de la dernière colonne).</p>
+    <table class="formats">
+      <thead><tr><th>Nom</th><th>Hauteur</th><th>Largeur</th><th>Épaisseur habituelle</th><th>Reconnu dans l'édition par</th><th></th></tr></thead>
+      <tbody>
+        <tr><td><b>Poche</b></td><td>178 mm</td><td>110 mm</td><td>18 mm</td><td>Folio, Livre de poche, Pocket, J'ai lu, 10/18, Points…</td><td><button class="b petit">Modifier</button> <button class="b petit">Monter</button> <button class="b petit">Descendre</button></td></tr>
+        <tr><td><b>Grand format</b></td><td>205 mm</td><td>140 mm</td><td>25 mm</td><td>Gallimard nrf, Seuil, Grasset, Actes Sud…</td><td><button class="b petit">Modifier</button> <button class="b petit">Monter</button> <button class="b petit">Descendre</button></td></tr>
+        <tr><td><b>Bande dessinée</b></td><td>320 mm</td><td>240 mm</td><td>12 mm</td><td>Dargaud, Casterman, Dupuis, Glénat…</td><td><button class="b petit">Modifier</button> <button class="b petit">Monter</button> <button class="b petit">Descendre</button></td></tr>
+      </tbody>
+    </table>
+    <div class="actions"><button class="b vert">+ Ajouter un format</button><span class="doux">Les mesures proposées sont à vérifier avec une règle sur ses livres.</span></div>
+
+    <div class="colonnes-2" style="margin-top:1rem">
+      <div>
+        <h3 style="margin:.4rem 0">Mon imprimante</h3>
+        <p><b>Papier :</b> <button class="b petit actif">A4</button> <button class="b petit">A3</button></p>
+        <p><b>Bord blanc non imprimé :</b> <span class="moinsplus"><button class="b petit">−</button> 5 mm <button class="b petit">+</button></span></p>
+        <p><button class="b vert">Imprimer une page d'essai</button><br><span class="aide">Elle contient un trait de 10 cm : vérifiez-le avec une règle. S'il ne mesure pas 10 cm, l'imprimante agrandit ou réduit la page.</span></p>
+      </div>
+      <div>
+        <h3 style="margin:.4rem 0">Mes protège-livres</h3>
+        <p><b>Sur la tranche, l'écriture proposée au départ :</b> <button class="b petit actif">de bas en haut</button> <button class="b petit">de haut en bas</button> <button class="b petit">à l'horizontale</button><br><span class="aide">Elle se change ensuite pour chaque protège-livre, dans l'onglet « Protège-livres ».</span></p>
+        <p><b>Sur le devant :</b> le titre et l'auteur</p>
+        <p><b>Au dos du protège-livre :</b> <button class="b petit actif">le résumé, s'il est dans la fiche</button> <button class="b petit">rien</button></p>
+        <h3 style="margin:.8rem 0 .4rem">Internet</h3>
+        <p><b>Chercher les infos des livres sur Internet :</b> <button class="b petit actif">Oui, quand je clique</button> <button class="b petit">Jamais</button></p>
+      </div>
+    </div>
+    <button class="b defaire-flottant">↶ Défaire : format « Poche » changé</button>
+  </main>
+
+  <!-- G. PROTÈGE-LIVRES -->
+  <main class="contenu ecran relatif" id="e-protege">
+    <h2 style="margin:.2rem 0 .5rem">Mes protège-livres à imprimer</h2>
+    <div style="display:grid;grid-template-columns:22rem 1fr;gap:1.2rem">
+      <div class="pile-cote">
+        <p style="margin:0 0 .4rem"><b>Ma feuille : 3 livres</b></p>
+        <div class="faux-input" style="color:#888;margin-bottom:.5rem">+ Ajouter un livre : tapez un titre…</div>
+        <ol style="padding-left:1.2rem;margin:.2rem 0">
+          <li style="font-weight:700;color:var(--vert-fonce)">Les Misérables · Poche · dos 12 mm</li>
+          <li>La Cousine Bette · Poche · dos 11 mm</li>
+          <li>Le Comte de Monte-Cristo · Grand format · <span style="color:var(--ambre)">trop large pour l'A4 → étiquette</span></li>
+        </ol>
+        <p class="aide">Aussi depuis la fiche d'un livre, et à la fin d'une pile : « Faire les protège-livres de cette pile ».</p>
+      </div>
+      <div>
+        <p style="margin:0 0 .3rem"><b>1 / 3 — Les Misérables</b> <span class="doux">(à la taille réelle une fois imprimé : feuille A4 couchée)</span></p>
+        <svg class="feuille-svg" viewBox="0 0 297 210" role="img" aria-label="Aperçu du protège-livre de Les Misérables sur une feuille A4 couchée">
+          <rect x="0" y="0" width="297" height="210" fill="#fff"/>
+          <rect x="5" y="5" width="287" height="200" fill="none" stroke="#ddd" stroke-dasharray="2 2" stroke-width=".4"/>
+          <!-- rabat 27,5 | 4e 110 | dos 12 | 1re 110 | rabat 27,5 = 287 mm -->
+          <rect x="5" y="16" width="287" height="178" fill="#fbf7ee" stroke="#333" stroke-width=".5"/>
+          <g stroke="#999" stroke-dasharray="3 2" stroke-width=".4">
+            <line x1="32.5" y1="16" x2="32.5" y2="194"/><line x1="142.5" y1="16" x2="142.5" y2="194"/>
+            <line x1="154.5" y1="16" x2="154.5" y2="194"/><line x1="264.5" y1="16" x2="264.5" y2="194"/>
+          </g>
+          <g font-family="Georgia,serif" fill="#1c1a15">
+            <text x="209.5" y="80" font-size="11" text-anchor="middle" font-weight="bold">Les Misérables</text>
+            <text x="209.5" y="96" font-size="7" text-anchor="middle">Victor Hugo</text>
+            <text transform="translate(150.6 105) rotate(-90)" font-size="6.2" text-anchor="middle">HUGO — Les Misérables</text>
+            <text x="87.5" y="40" font-size="4" text-anchor="middle" fill="#555">Résumé (s'il est dans la fiche)</text>
+            <text x="42" y="50" font-size="3.4" fill="#555">Jean Valjean, un forçat libéré après dix-neuf ans</text>
+            <text x="42" y="55" font-size="3.4" fill="#555">de bagne, …</text>
+          </g>
+          <g font-family="Segoe UI,sans-serif" font-size="3.5" fill="#999" text-anchor="middle">
+            <text x="18.7" y="200">rabat</text><text x="87.5" y="200">dos du livre (4e)</text><text x="148.5" y="200">tranche</text><text x="209.5" y="200">devant (1re)</text><text x="278.2" y="200">rabat</text>
+          </g>
+        </svg>
+        <p class="doux" style="margin:.3rem 0">Les pointillés gris montrent les plis ; les mots gris en bas ne sont pas imprimés.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:.6rem 1.4rem;align-items:center">
+          <span><b>Format :</b> Poche <a class="lien">changer</a></span>
+          <span><b>Épaisseur du dos :</b> <span class="moinsplus"><button class="b petit">−</button> 12 mm <button class="b petit">+</button></span> <span class="doux">(191 pages, d'après la BnF)</span></span>
+          <span><b>Taille du texte :</b> <span class="moinsplus"><button class="b petit">−</button> auto <button class="b petit">+</button></span></span>
+          <span><b>Sens de l'écriture sur la tranche :</b> <button class="b petit actif">de bas en haut</button> <button class="b petit">de haut en bas</button> <button class="b petit">à l'horizontale</button></span>
+        </div>
+        <div class="champ" style="margin-top:.4rem"><label>Texte de la tranche</label><div class="faux-input">HUGO — Les Misérables</div></div>
+        <div class="actions">
+          <button class="b principal">Imprimer les 3</button>
+          <button class="b">Enregistrer pour retoucher dans LibreOffice</button>
+          <span class="espace"></span>
+          <button class="b">Retirer ce livre de la feuille</button>
+        </div>
+      </div>
+    </div>
+    <button class="b defaire-flottant">↶ Défaire : « Les Misérables » ajouté à la feuille</button>
+  </main>
+
+  <!-- H. ÉTIQUETTES DE DOS -->
+  <main class="contenu ecran relatif" id="e-etiquettes">
+    <h2 style="margin:.2rem 0 .5rem">Quand le protège-livre ne tient pas sur la feuille : des étiquettes de dos</h2>
+    <div class="encadre ambre"><p><b>« Le Comte de Monte-Cristo »</b> (grand format, 140 mm de large) : le protège-livre complet mesure 34 cm. <b>Il ne tient pas sur une feuille A4</b> (29,7 cm).</p>
+      <p>Le logiciel propose : <b>la feuille A3</b> (rabats de 55 mm), ou <b>une étiquette pour la tranche</b>, à coller sur une protection en papier kraft ou en plastique.</p>
+      <p>Pour une bande dessinée, trop grande même pour l'A3 : l'étiquette seulement.</p></div>
+    <svg class="feuille-svg" viewBox="0 0 297 210" style="max-width:52rem" role="img" aria-label="Une feuille A4 d'étiquettes de dos">
+      <rect x="0" y="0" width="297" height="210" fill="#fff"/>
+      <g fill="#fbf7ee" stroke="#333" stroke-width=".4">
+        <rect x="10" y="10" width="25" height="190"/>
+        <rect x="45" y="10" width="20" height="190"/>
+        <rect x="75" y="10" width="30" height="190"/>
+      </g>
+      <g font-family="Georgia,serif" font-size="6" fill="#1c1a15" text-anchor="middle">
+        <text transform="translate(24.5 105) rotate(-90)">DUMAS — Le Comte de Monte-Cristo</text>
+        <text transform="translate(57 105) rotate(-90)">ZOLA — Germinal</text>
+        <text transform="translate(92 105) rotate(-90)">VERNE — Vingt mille lieues sous les mers</text>
+      </g>
+      <g><rect x="115" y="10" width="40" height="190" fill="#fbf7ee" stroke="#333" stroke-width=".4"/>
+        <g font-family="Georgia,serif" font-size="6" fill="#1c1a15" text-anchor="middle">
+          <text x="135" y="40">PINCHON</text><text x="135" y="52" font-size="5">Bécassine</text><text x="135" y="60" font-size="5">en voyage</text>
+        </g>
+        <text x="135" y="196" font-family="Segoe UI,sans-serif" font-size="3.5" fill="#999" text-anchor="middle">à l'horizontale</text></g>
+      <text x="225" y="105" font-family="Segoe UI,sans-serif" font-size="5" fill="#999" text-anchor="middle">… jusqu'à 8 à 10 étiquettes par feuille</text>
+    </svg>
+    <div class="actions"><button class="b principal">Imprimer les étiquettes</button><button class="b">Enregistrer pour retoucher dans LibreOffice</button></div>
+  </main>
+
+  <!-- I. PREMIER LANCEMENT : LA PETITE VISITE -->
+  <main class="contenu ecran relatif" id="e-visite">
+    <div class="encadre"><p><b>Bienvenue dans « Ma bibliothèque » !</b> Vos <b>9 764 livres</b> sont là, repris de votre tableur du 9 décembre 2026. Votre tableur n'a pas été modifié.</p></div>
+    <div class="pile-cote" style="max-width:46rem;margin:1rem auto;font-size:1rem">
+      <p class="doux" style="margin:0">La petite visite · 5 / 5</p>
+      <h3 style="margin:.3rem 0">Votre tableur a changé depuis le 9 décembre ?</h3>
+      <p>Si vous avez ajouté des livres dans votre tableur depuis le 9 décembre, reprenez-le maintenant : le logiciel le relit en entier.</p>
+      <p><b>Faites-le une seule fois, maintenant.</b> Ensuite, ajoutez vos livres ici : c'est le logiciel qui tient votre bibliothèque.</p>
+      <div class="actions"><button class="b principal">Reprendre mon tableur à jour…</button><button class="b">Non, il n'a pas changé</button><span class="espace"></span><button class="b">← Précédent</button></div>
+      <p class="aide" style="margin-top:.6rem">Les 4 écrans d'avant : vos livres dans l'ordre de vos étagères · chercher un livre · ajouter un livre ou une pile · « ↶ Défaire » et vos sauvegardes. La visite se revoit dans « Sauvegardes ».</p>
+    </div>
+    <div class="encadre ambre" style="max-width:46rem;margin:0 auto"><p><b>Plus tard</b>, si elle a déjà ajouté des livres ici : « Vous avez ajouté 12 livres ici depuis : ils seraient remplacés par votre tableur. Une sauvegarde sera faite avant. » <button class="b petit">Reprendre quand même</button> <button class="b petit">Ne rien changer</button></p></div>
+    <div class="encadre bleu" style="max-width:46rem;margin:.6rem auto"><p>Après la reprise : « 9 812 livres lus. Les totaux sont les mêmes que dans vos feuilles « récap ». 2 livres ont un genre nouveau (« polar nordique ») : ils sont dans « À classer ». » <span class="doux">(exemple inventé)</span></p></div>
+  </main>
+</div>
+
+<script>
+  const NOTES = {
+    liste: "<b>A. Ma liste</b> (elle) : rien ne change, sauf que le titre devient un lien vers la fiche du livre. « Modifier » reste sur chaque ligne.",
+    fiche: "<b>B. La fiche du livre</b> (elle) : tout ce qu'on sait du livre, sa place avec ses voisins, le résumé (la 4e de couverture, qu'elle peut recopier ou coller), ses notes. Les infos de la BnF n'apparaissent qu'après « Chercher les infos sur Internet ».",
+    chercher: "<b>C. Chercher sur Internet</b> (elle) : la BnF répond avec une liste d'éditions ; celle qui ressemble à sa case « Édition » est en tête. Elle choisit. Rien n'est rempli sans son accord.",
+    garder: "<b>D. Ce qui sera rempli</b> (elle) : avant / après, avec la source. Ses cases à elle ne sont jamais écrasées. Le résumé vient de la BnF quand elle en a un, sinon d'Open Library ou de Wikipédia ; elle peut refuser.",
+    auteur: "<b>E. La fiche de l'auteur</b> (elle) : en plus de sa fiche actuelle, « Qui est-il ? » et « Ce qu'il a écrit », avec ce qu'elle a déjà (papier avec la place, numérique, liste d'envies) et « + Liste d'envies » pour le reste. Les œuvres sont des exemples ; ce qu'elle possède est inventé.",
+    reglages: "<b>F. Réglages</b> (elle, une fois ; la proche à l'installation). Un bouton en haut à droite, pas un onglet de plus : la barre des onglets est déjà pleine en 1366 × 768. On y trouve ses formats de livres, son imprimante (avec une page d'essai et un trait de 10 cm), le sens de l'écriture proposé au départ (il se change pour chaque protège-livre), et Internet oui / non.",
+    protege: "<b>G. Protège-livres</b> (elle) : sa feuille de livres à protéger, l'aperçu à l'échelle de chaque protège-livre, et les retouches simples (format, épaisseur, texte de la tranche, et le sens de l'écriture : de bas en haut, de haut en bas ou à l'horizontale). Puis « Imprimer » ou « Enregistrer pour retoucher dans LibreOffice ».",
+    etiquettes: "<b>H. Étiquettes de dos</b> (elle) : si le livre est trop grand pour la feuille A4, le logiciel propose l'A3 ou des étiquettes de tranche, plusieurs par feuille (dans le sens d'écriture choisi, même à l'horizontale).",
+    visite: "<b>I. Premier lancement</b> (elle et la proche, le 13/12) : ses livres du 9 décembre sont déjà là ; la petite visite finit par « Reprendre mon tableur à jour », à faire une seule fois, au début.",
+  };
+  function montrer(e) {
+    document.querySelectorAll(".ecran").forEach(x => x.classList.toggle("actif", x.id === "e-" + e));
+    document.querySelectorAll(".maquette-barre button").forEach(b => b.setAttribute("aria-current", String(b.dataset.e === e)));
+    document.querySelectorAll("nav.menu .onglet, .nouveau-b").forEach(b => b.classList.toggle("actif", b.dataset.e === e));
+    document.getElementById("note").innerHTML = NOTES[e];
+    window.scrollTo(0, 0);
+  }
+  document.addEventListener("click", ev => { const t = ev.target.closest("[data-e]"); if (t) montrer(t.dataset.e); });
+  montrer("liste");
+</script>
+</body>
+</html>

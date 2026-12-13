@@ -1,0 +1,76 @@
+{
+  "name": "ma-bibliotheque",
+  "productName": "Ma bibliothèque",
+  "version": "1.1.0",
+  "description": "Ma bibliothèque : une grande bibliothèque à la maison, rangée dans votre classement. Gratuit, sans compte, dans votre langue. Écrit à 100 % par une IA (Claude Code).",
+  "main": "src/main/main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "importer": "node outils/importer.js",
+    "apercu": "node outils/apercu.js",
+    "test": "node outils/tests.js logique",
+    "test:internet": "node outils/internet.js",
+    "test:fenetre": "node outils/tests.js fenetre",
+    "test:tout": "node outils/tests.js tout",
+    "installateur": "electron-builder --win nsis",
+    "icone": "electron outils/icone.js",
+    "installateur:elle": "electron-builder --win nsis -c prive/electron-builder-elle.json"
+  },
+  "author": "Snaej-n-Co",
+  "license": "GPL-3.0-or-later",
+  "type": "commonjs",
+  "devDependencies": {
+    "electron": "45.6.2",
+    "electron-builder": "26.18.0",
+    "playwright": "1.65.2"
+  },
+  "dependencies": {
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
+  },
+  "build": {
+    "appId": "fr.ma-bibliotheque.logiciel",
+    "productName": "Ma bibliothèque",
+    "copyright": "© 2026 Snaej-n-Co — GPL-3.0-or-later",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "package.json",
+      "!src/interface/pont-apercu.js"
+    ],
+    "asar": true,
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": "always",
+      "createStartMenuShortcut": true,
+      "shortcutName": "Ma bibliothèque",
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "Ma-bibliotheque-${version}-installateur.${ext}",
+      "installerLanguages": [
+        "fr_FR"
+      ],
+      "language": "1036"
+    }
+  },
+  "homepage": "https://github.com/Snaej-n-Co/ma-bibliotheque",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Snaej-n-Co/ma-bibliotheque.git"
+  }
+}

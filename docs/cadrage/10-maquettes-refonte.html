@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Ma bibliothèque : la nouvelle interface (proposition du 10/12/2026)</title>
+<style>
+/* =====================================================================
+   Les maquettes de la refonte. Chaque écran est dessiné à la taille réelle
+   de son écran : 1366 × 768, moins la barre des tâches de Windows (48 px).
+   ===================================================================== */
+:root {
+  --reliure: #1F3A32; --reliure-2: #2B4C41; --reliure-texte: #EEF3EF; --reliure-doux: #B4C6BC;
+  --papier: #F5F6F2; --feuille: #FFFFFF; --encre: #1B201D; --doux: #4D5651;
+  --trait: #DADDD5; --trait-fort: #8A9188; --rayure: #EEF1EA;
+  --vert: #1E5A45; --vert-fonce: #143F30; --vert-clair: #E3EFE8;
+  --laiton: #9A6B22; --laiton-trait: #D2B57A; --laiton-clair: #F4E9CF; --laiton-texte: #6B4A12;
+  --rouge: #A3192C; --bleu: #24497A; --bleu-clair: #E4ECF6; --ambre: #6F4300; --ambre-clair: #FBEBCD;
+  --titre: "Sitka Heading", "Sitka Subheading", "Sitka Text", Georgia, serif;
+  --livre: "Sitka Text", "Sitka Small", Georgia, serif;
+  --ui: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #E4E6E0; color: var(--encre); font: 16px/1.55 var(--ui); }
+
+/* ---------------------------------------------------------------- la page des maquettes */
+.doc { max-width: 1366px; margin: 0 auto; padding: 40px 0 80px; }
+.doc > header h1 { font: 600 40px/1.15 var(--titre); margin: 0 0 10px; }
+.doc > header p { max-width: 62em; margin: 0 0 8px; font-size: 18px; }
+.doc h2.partie { font: 600 28px/1.2 var(--titre); margin: 64px 0 6px; }
+.doc .sous { margin: 0 0 18px; font-size: 18px; color: var(--doux); max-width: 62em; }
+.mesures { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 22px 0 10px; }
+.mesure { background: var(--feuille); border-radius: 10px; padding: 16px 18px; }
+.mesure b { display: block; font: 600 30px/1.1 var(--titre); }
+.mesure b s { color: var(--rouge); text-decoration-thickness: 2px; }
+.mesure span { display: block; margin-top: 6px; font-size: 16px; color: var(--doux); }
+.problemes { columns: 2; column-gap: 40px; font-size: 17px; margin: 18px 0 0; padding-left: 1.2em; max-width: 1200px; }
+.problemes li { margin-bottom: 8px; break-inside: avoid; }
+.change { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 36px; list-style: none; padding: 0; margin: 20px 0 0; font-size: 17px; }
+.change li { padding-left: 16px; border-left: 3px solid var(--laiton-trait); }
+.change b { display: block; }
+.regles { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 18px; }
+.regles section { background: var(--feuille); border-radius: 10px; padding: 18px 22px; font-size: 17px; }
+.regles h3 { font: 600 21px/1.2 var(--titre); margin: 0 0 8px; }
+.regles ul { margin: 0; padding-left: 1.2em; }
+.nuancier { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+.nuancier span { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; }
+.nuancier i { width: 28px; height: 28px; border-radius: 6px; border: 1px solid rgba(0,0,0,.15); }
+
+/* ---------------------------------------------------------------- la fenêtre de Windows */
+.fenetre { width: 1366px; height: 720px; background: var(--papier); border-radius: 8px; overflow: hidden;
+           box-shadow: 0 1px 0 rgba(0,0,0,.08), 0 18px 40px -12px rgba(20,30,25,.35); display: flex; flex-direction: column; }
+.barre-win { height: 32px; flex: none; display: flex; align-items: center; background: #FFFFFF; border-bottom: 1px solid #E2E2E2;
+             font: 12px var(--ui); color: #333; padding-left: 12px; }
+.barre-win .ico { width: 16px; height: 16px; border-radius: 3px; background: var(--reliure); margin-right: 10px; }
+.barre-win .ctrl { margin-left: auto; display: flex; }
+.barre-win .ctrl span { width: 46px; text-align: center; font-size: 13px; }
+
+/* ---------------------------------------------------------------- l'application */
+.app { flex: 1; min-height: 0; display: grid; grid-template-columns: 13em 1fr; font-size: 19px; line-height: 1.45; }
+.app button, .app input, .app textarea { font: inherit; color: inherit; }
+
+/* Le menu de gauche : la reliure */
+.reliure { background: var(--reliure); color: var(--reliure-texte); display: flex; flex-direction: column; min-height: 0; }
+.marque { padding: .8em 1em .7em; }
+.marque strong { display: block; font: 600 1.3em/1.1 var(--titre); color: #fff; }
+.marque span { font-size: .84em; color: var(--reliure-doux); }
+.menu { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; padding: .2em 0 .5em .5em; }
+.menu a { display: block; padding: .42em .8em; border-radius: .45em 0 0 .45em; color: var(--reliure-texte); text-decoration: none; }
+.menu a.actif { background: var(--papier); color: var(--encre); font-weight: 600; box-shadow: inset 4px 0 0 var(--laiton); }
+.menu .sep { height: 1px; background: rgba(255,255,255,.14); margin: .55em .8em .55em .3em; }
+.menu a.discret { font-size: .9em; padding: .32em .9em; color: var(--reliure-doux); }
+.menu a.discret.actif { color: var(--encre); font-size: .95em; }
+.pied { padding: .6em .8em .8em; border-top: 1px solid rgba(255,255,255,.14); }
+.sauve { margin: 0 0 .5em; font-size: .84em; color: #CDE3D6; }
+.sauve b { color: #9FE0B8; }
+.taille-txt { display: flex; align-items: center; gap: .3em; font-size: .84em; color: var(--reliure-doux); margin-bottom: .6em; }
+.taille-txt button { border: 1px solid rgba(255,255,255,.3); background: transparent; color: #fff; border-radius: .35em;
+                     min-width: 2.3em; padding: .05em .3em; }
+.taille-txt button.oui { background: #fff; color: var(--reliure); border-color: #fff; font-weight: 700; }
+.app .defaire { display: block; width: 100%; text-align: left; border: 2px solid var(--laiton-trait); background: var(--laiton-clair);
+           color: var(--laiton-texte); border-radius: .5em; padding: .4em .7em; font-weight: 700; }
+.app .defaire small { display: block; font-weight: 400; font-size: .84em; color: #5A4214; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lien-clair { display: inline-block; margin-top: .35em; font-size: .84em; color: #fff; text-decoration: underline; text-underline-offset: .2em; }
+
+/* La partie droite */
+.contenu { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.haut { flex: none; display: flex; align-items: center; gap: .6em; padding: .55em 1.1em; background: var(--feuille); border-bottom: 1px solid var(--trait); }
+.cherche { flex: 3 1 0; max-width: 32em; position: relative; }
+.cherche svg { position: absolute; left: .7em; top: 50%; transform: translateY(-50%); width: 1em; height: 1em; }
+.cherche input { width: 100%; height: 2.45em; border: 2px solid var(--trait-fort); border-radius: .45em; padding: 0 .7em 0 2.2em; background: #fff; }
+.cherche input::placeholder { color: #646C66; }
+.haut .espace { flex: 1 1 0; min-width: .5em; }
+.btn { min-height: 2.45em; padding: 0 1em; border: 2px solid var(--trait-fort); border-radius: .45em; background: #fff; font-weight: 600; white-space: nowrap; }
+.btn.principal { background: var(--vert); border-color: var(--vert); color: #fff; }
+.btn.petit { min-height: 2em; padding: 0 .6em; font-size: .88em; }
+.btn.vert-trait { border-color: var(--vert); color: var(--vert-fonce); }
+.btn.lien { border: none; background: none; padding: 0 .2em; color: var(--vert-fonce); text-decoration: underline; text-underline-offset: .2em; font-weight: 400; }
+
+.page { flex: 1; min-height: 0; overflow: hidden; padding: .8em 1.1em 0; display: flex; flex-direction: column; }
+.titre-page { display: flex; align-items: center; flex-wrap: wrap; gap: .3em 1em; margin-bottom: .55em; }
+.titre-page h2 { margin: 0; font: 600 1.45em/1.15 var(--titre); }
+.titre-page .compte { color: var(--doux); }
+.titre-page .droite { margin-left: auto; display: flex; align-items: center; gap: .5em; }
+.segments { display: inline-flex; border: 2px solid var(--trait-fort); border-radius: .5em; overflow: hidden; background: #fff; }
+.segments span { padding: .25em .75em; border-left: 1px solid var(--trait); white-space: nowrap; }
+.segments span:first-child { border-left: none; }
+.segments span.oui { background: var(--vert-clair); color: var(--vert-fonce); font-weight: 700; box-shadow: inset 0 -3px 0 var(--vert); }
+.etiquette { color: var(--doux); }
+.aller { display: flex; align-items: center; flex-wrap: wrap; gap: .4em .6em; margin-bottom: .6em; }
+.select { display: inline-flex; align-items: center; justify-content: space-between; gap: 1em; min-width: 10em; height: 2.2em;
+          padding: 0 .6em; border: 2px solid var(--trait-fort); border-radius: .4em; background: #fff; }
+.select::after { content: "▾"; color: var(--doux); }
+.aller .btn.lien { margin-left: auto; font-size: .9em; }
+
+/* La liste */
+.feuille { background: var(--feuille); border: 1px solid var(--trait); border-bottom: none; border-radius: .55em .55em 0 0; overflow: hidden; flex: 1; min-height: 0; }
+table.liste { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.liste th { background: var(--rayure); color: var(--doux); font-size: .84em; font-weight: 600; text-align: left; padding: .35em .65em; border-bottom: 1px solid var(--trait); }
+.liste td { padding: .48em .65em; border-bottom: 1px solid #E8EBE4; vertical-align: top; }
+.liste .num { text-align: right; color: var(--doux); font-variant-numeric: tabular-nums; }
+.liste .titre { font-family: var(--livre); font-size: 1.03em; }
+.liste .titre a { color: var(--encre); text-decoration: underline; text-decoration-color: #B8BEB4; text-underline-offset: .22em; }
+.liste .ed, .liste .date { color: var(--doux); font-size: .88em; }
+.liste tr.genre td { background: var(--reliure); color: #fff; font: 600 1.12em/1.2 var(--titre); padding: .45em .7em; border: none; }
+.liste tr.genre .nb, .liste tr.pays .nb { font: 400 .78em var(--ui); margin-left: .7em; }
+.liste tr.genre .nb { color: var(--reliure-doux); }
+.liste tr.pays td { background: var(--rayure); font-weight: 600; padding: .38em .7em; box-shadow: inset 4px 0 0 var(--laiton-trait); }
+.liste tr.pays .nb { color: var(--doux); font-size: .84em; }
+.liste tr.vient td { background: var(--laiton-clair); }
+.liste tr.vient td:first-child { box-shadow: inset 4px 0 0 var(--laiton); }
+.marque-rangee { display: inline-block; margin-left: .5em; font: 600 .74em var(--ui); color: var(--laiton-texte); background: #EBD9AC; border-radius: 1em; padding: .05em .6em; vertical-align: .12em; }
+.badge { display: inline-block; font-size: .8em; font-weight: 600; border-radius: 1em; padding: .05em .6em; white-space: nowrap; }
+.badge.num { background: var(--bleu-clair); color: var(--bleu); }
+.badge.envie { background: var(--ambre-clair); color: var(--ambre); }
+.auteur.f { color: #B00020; }
+.auteur.n { font-weight: 700; font-style: italic; }
+.auteur.e { color: #5E5E5E; }
+.auteur.e.f { color: #A8475F; }
+
+/* Les formulaires */
+.ligne-type { display: flex; align-items: center; gap: .7em; margin-bottom: .7em; }
+.deux { display: grid; grid-template-columns: minmax(0, 1fr) 21em; gap: 1.1em; align-items: start; }
+.carte { background: var(--feuille); border: 1px solid var(--trait); border-radius: .6em; padding: .8em 1.1em 1em; }
+.champ { margin-bottom: .55em; }
+.champ label { display: block; font-weight: 600; margin-bottom: .15em; }
+.champ .boite { height: 2.3em; border: 2px solid var(--trait-fort); border-radius: .4em; background: #fff; display: flex; align-items: center; padding: 0 .6em; }
+.champ .boite.choix { justify-content: space-between; }
+.champ .boite.choix::after { content: "▾"; color: var(--doux); }
+.champ .boite.actif { border-color: var(--vert); box-shadow: 0 0 0 3px rgba(30,90,69,.18); }
+.champ .vide { color: #646C66; }
+.aide { margin: .15em 0 0; font-size: .84em; color: var(--doux); }
+.ok { margin: .2em 0 0; font-size: .84em; color: var(--vert-fonce); font-weight: 600; }
+.grille-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 .9em; }
+.grille-3 { display: grid; grid-template-columns: 1.6fr 1fr .8fr; gap: 0 .9em; }
+.actions { display: flex; align-items: center; gap: .6em; margin-top: .7em; }
+.plus { font-size: .9em; }
+
+/* L'étagère : l'élément remarquable */
+.etagere { background: var(--feuille); border: 1px solid var(--trait); border-radius: .6em; padding: .8em 1em 1em; }
+.etagere h3 { margin: 0 0 .5em; font: 600 1.1em/1.2 var(--titre); }
+.cote { display: flex; align-items: center; gap: .9em; margin-bottom: .8em; }
+.cote .num-cote { min-width: 4.4em; text-align: center; background: var(--laiton-clair); border: 2px solid var(--laiton-trait);
+                  border-radius: .5em; padding: .25em .5em .3em; color: var(--laiton-texte); }
+.cote .num-cote small { display: block; font-size: .72em; font-weight: 600; }
+.cote .num-cote b { display: block; font: 600 1.7em/1 var(--titre); color: var(--encre); font-variant-numeric: lining-nums tabular-nums; }
+.cote .ou { line-height: 1.35; }
+.cote .ou b { display: block; }
+.cote .ou span { color: var(--doux); font-size: .9em; }
+.rayon { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--trait); }
+.rayon li { display: grid; grid-template-columns: 3.1em 1fr; gap: .4em; padding: .3em .2em .3em 0; border-bottom: 1px solid #ECEEE8; font-size: .9em; }
+.rayon li .n { text-align: right; color: var(--doux); font-variant-numeric: tabular-nums; }
+.rayon li .t { font-family: var(--livre); }
+.rayon li .t i { font-style: normal; font-family: var(--ui); font-size: .92em; color: var(--doux); margin-right: .35em; }
+.rayon li.nouveau { background: var(--laiton-clair); box-shadow: inset 4px 0 0 var(--laiton); font-weight: 600; font-size: .95em; }
+.rayon li.nouveau .n { color: var(--laiton-texte); }
+.rayon-note { margin: .5em 0 0; font-size: .84em; color: var(--doux); }
+
+/* La fiche du livre */
+.retour { margin-bottom: .4em; }
+.fiche-tete h2 { margin: 0; font: 600 1.6em/1.15 var(--livre); }
+.fiche-tete p { margin: .2em 0 0; color: var(--doux); }
+.fiche-tete p a { color: var(--encre); font-weight: 600; text-decoration: underline; text-underline-offset: .2em; }
+.fiche-grille { display: grid; grid-template-columns: 19em minmax(0, 1fr); gap: 1.1em; align-items: start; margin-top: .7em; }
+dl.infos { display: grid; grid-template-columns: auto 1fr; gap: .15em .8em; margin: .7em 0 0; font-size: .9em; }
+dl.infos dt { color: var(--doux); }
+dl.infos dd { margin: 0; }
+.source { font-size: .8em; color: var(--doux); grid-column: 1 / -1; margin-top: .1em; }
+.zone-texte { border: 2px solid var(--trait-fort); border-radius: .4em; background: #fff; padding: .45em .65em; font-family: var(--livre); line-height: 1.5; }
+.zone-texte.grand { min-height: 7.2em; }
+.zone-texte.petit { min-height: 3.2em; }
+.etat-garde { font-size: .8em; color: var(--vert-fonce); margin: .2em 0 .5em; }
+
+/* Les sauvegardes */
+.sauv-grille { display: grid; grid-template-columns: minmax(0, 1fr) 22em; gap: 1.1em; align-items: start; }
+.bloc-ok { display: flex; gap: .8em; }
+.rond-ok { flex: none; width: 2.2em; height: 2.2em; border-radius: 50%; background: var(--vert); color: #fff; display: grid; place-items: center; font-weight: 700; }
+.carte h3, .probleme h3 { margin: 0 0 .25em; font: 600 1.12em/1.2 var(--titre); }
+.carte p { margin: 0 0 .4em; }
+.carte + .carte { margin-top: .9em; }
+.probleme { border: 1px solid var(--trait); border-radius: .6em; padding: .8em 1em; background: transparent; }
+.probleme section { padding: .55em 0; border-top: 1px solid var(--trait); }
+.probleme section:first-of-type { border-top: none; padding-top: .2em; }
+.probleme p { margin: 0 0 .35em; font-size: .9em; color: var(--doux); }
+
+/* A++ : le texte très grand ; le menu s'arrête à la taille A+ */
+.app.a3 { font-size: 25px; }
+.app.a3 .reliure { font-size: 22px; }
+.app.a3 { grid-template-columns: 12.6em 1fr; }
+.app.a3 .reliure { width: 286px; }
+.app.a3 .col-ed { display: none; }
+.app.a3 .marque { padding: .55em 1em .4em; }
+.app.a3 .marque span { display: none; }
+.app.a3 .menu a { padding: .3em .8em; }
+.app.a3 .menu a.discret { padding: .2em .9em; }
+.app.a3 .menu .sep { margin: .35em .8em .35em .3em; }
+.app.a3 .pied { padding: .45em .8em .6em; }
+.app.a3 .taille-txt { margin-bottom: .4em; }
+
+.legende { margin: 14px 0 0; font-size: 17px; }
+/* Les couleurs : une palette change seulement quelques couleurs ; le reste en découle */
+.app.bordeaux { --reliure: #44202A; --reliure-doux: #D9BFC6; --papier: #F7F4F2; --vert: #7A2436; --vert-fonce: #5A1828; --vert-clair: #F3E4E7;
+                --laiton: #9A6B22; --laiton-trait: #D4B06A; --laiton-clair: #F5EBD6; }
+.app.bordeaux .menu a.actif { box-shadow: inset 4px 0 0 var(--laiton-trait); }
+.palettes { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .7em; margin: .5em 0 .9em; }
+.palette { border: 2px solid var(--trait); border-radius: .55em; background: #fff; padding: .45em .45em .4em; text-align: left; font-weight: 400; }
+.palette.oui { border-color: var(--vert); box-shadow: 0 0 0 2px var(--vert); }
+.palette .mini { display: grid; grid-template-columns: 30% 1fr; height: 3.4em; border-radius: .3em; overflow: hidden; border: 1px solid rgba(0,0,0,.12); }
+.palette .mini i { display: block; }
+.palette .mini span { display: flex; flex-direction: column; justify-content: center; gap: .25em; padding: 0 .45em; }
+.palette .mini b { display: block; height: .7em; border-radius: .2em; width: 70%; }
+.palette .mini em { display: block; height: .55em; width: 45%; border-radius: .2em; border: 1px solid; }
+.palette .nom { display: block; margin-top: .3em; font-size: .9em; font-weight: 600; }
+.palette .nom small { font-weight: 400; color: var(--vert-fonce); }
+.perso { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5em 1em; }
+.couleur { display: flex; align-items: center; gap: .55em; }
+.couleur .pastille { width: 2.3em; height: 2.3em; border-radius: .4em; border: 2px solid var(--trait-fort); flex: none; }
+.couleur .code { font-variant-numeric: tabular-nums; color: var(--doux); font-size: .88em; }
+.couleur .lisible { display: block; font-size: .8em; color: #1A5C38; font-weight: 600; }
+
+.perso2 { display: grid; grid-template-columns: 15.5em minmax(0, 1fr); gap: .8em; align-items: start; }
+.choix-couleur { display: flex; align-items: center; gap: .5em; width: 100%; text-align: left; border: 2px solid var(--trait); background: #fff;
+                 border-radius: .5em; padding: .3em .5em; margin-bottom: .35em; font-weight: 400; }
+.choix-couleur.oui { border-color: var(--vert); background: var(--vert-clair); font-weight: 600; }
+.choix-couleur .pastille { width: 1.7em; height: 1.7em; border-radius: .35em; border: 2px solid var(--trait-fort); flex: none; }
+.choix-couleur small { display: block; font-weight: 400; color: var(--doux); font-size: .8em; font-variant-numeric: tabular-nums; }
+.editeur-couleur { border: 1px solid var(--trait); border-radius: .55em; padding: .55em .8em .6em; }
+.codes { display: grid; grid-template-columns: auto 1fr; gap: .35em .7em; align-items: center; }
+.codes > span:nth-child(odd) { font-weight: 600; font-size: .9em; }
+.codes .cases { display: flex; gap: .4em; align-items: center; flex-wrap: wrap; }
+.case-code { display: inline-flex; align-items: center; gap: .25em; font-size: .9em; color: var(--doux); }
+.case-code b { display: inline-block; min-width: 3.2em; height: 1.9em; line-height: 1.75em; padding: 0 .4em; border: 2px solid var(--trait-fort);
+               border-radius: .35em; background: #fff; color: var(--encre); font-weight: 400; font-variant-numeric: tabular-nums; }
+.case-code b.large { min-width: 6em; }
+.contraste { margin: .5em 0 0; font-size: .88em; }
+.contraste strong { color: #1A5C38; }
+.reglage-plie { border-top: 1px solid var(--trait); padding: .45em 0; display: flex; justify-content: space-between; color: var(--encre); font-weight: 600; }
+.reglage-plie span { color: var(--doux); font-weight: 400; }
+
+.legende b { font-weight: 600; }
+</style>
+</head>
+<body>
+<!-- Version publiée : les personnes et le contenu de la bibliothèque d'origine ont été remplacés par des exemples (œuvres du domaine public). -->
+<div class="doc">
+
+<header>
+  <h1>Ma bibliothèque : la nouvelle interface</h1>
+  <p>Proposition du 10/12/2026, pour <strong>elle</strong> : 70 ans, une lectrice rigoureuse qui maîtrise très bien son tableur, sur son PC à l'écran de 1366 × 768. Elle revient à chaque achat de livres : l'écran doit être calme et clair au 10e usage, pas seulement le premier jour.</p>
+  <p>Chaque écran ci-dessous est dessiné <strong>à la taille réelle de son écran</strong>, barre de titre comprise. Ce que vous voyez dans le cadre, c'est ce qu'elle verra sans rien faire défiler.</p>
+</header>
+
+<!-- ============================================================ LE DIAGNOSTIC -->
+<h2 class="partie">Aujourd'hui, sur son écran</h2>
+<p class="sous">Mesuré dans l'aperçu à 1366 × 768, en texte normal. Le bas de l'écran est à 768 px ; dans la vraie fenêtre, il est encore plus haut.</p>
+<div class="mesures">
+  <div class="mesure"><b><s>0</s> livre</b><span>visible à l'ouverture : le premier commence à 827 px, sous le bas de l'écran</span></div>
+  <div class="mesure"><b>725 px</b><span>la case « Auteur » d'« Ajouter un livre », tout en bas de l'écran</span></div>
+  <div class="mesure"><b>2 écrans</b><span>à faire défiler pour voir « Où il va se ranger », ce qui la rassure le plus</span></div>
+  <div class="mesure"><b>8 + 2</b><span>onglets et gros boutons sur une même ligne, tous avec le même poids</span></div>
+</div>
+<ol class="problemes">
+  <li><b>La liste est poussée sous l'écran</b> par 12 éléments empilés au-dessus d'elle.</li>
+  <li><b>Tout a le même poids</b> : « Mes livres » (chaque semaine) à côté de « Mon classement » (presque jamais).</li>
+  <li><b>Les explications restent affichées</b> : utiles le premier jour, du bruit ensuite.</li>
+  <li><b>« Pas encore de sauvegarde » en orange</b> sous le titre : une inquiétude alors que tout va bien.</li>
+  <li><b>« Ajouter un livre » se lit sur 3 écrans</b> ; la place du livre n'apparaît qu'à la fin.</li>
+  <li><b>« ↶ Défaire » flotte sur la liste</b> et cache la colonne « Auteur ».</li>
+  <li><b>Du bruit sur chaque ligne</b> : « Modifier » 9 764 fois, « Papier » 7 937 fois.</li>
+  <li><b>Des cadres et des fonds de couleur partout</b> : rien ne ressort, tout se bat pour l'attention.</li>
+</ol>
+
+<!-- ============================================================ ÉCRAN 1 : MES LIVRES -->
+<h2 class="partie">1. Mes livres</h2>
+<p class="sous">Ses livres d'abord : la liste commence en haut, avec 7 livres visibles à l'ouverture, au lieu de 0.</p>
+
+<div class="fenetre">
+  <div class="barre-win"><span class="ico"></span>Ma bibliothèque<span class="ctrl"><span>—</span><span>☐</span><span>✕</span></span></div>
+  <div class="app">
+    <aside class="reliure">
+      <div class="marque"><strong>Ma bibliothèque</strong><span>9 764 livres</span></div>
+      <nav class="menu">
+        <a class="actif">Mes livres</a><a>Par auteur</a><a>Récapitulatifs</a><a>Fiches des auteurs</a><a>Protège-livres</a>
+        <div class="sep"></div>
+        <a class="discret">Mon classement</a><a class="discret">Sauvegardes</a><a class="discret">Réglages</a><a class="discret">Aide</a>
+      </nav>
+      <div class="pied">
+        <p class="sauve"><b>✓</b> Sauvegardé à 14 h 32</p>
+        <div class="taille-txt">Texte <button class="oui">A</button><button>A+</button><button>A++</button></div>
+        <button class="defaire">↶ Défaire<small>« La Reine des neiges »</small></button>
+        <a class="lien-clair">Mes dernières actions</a>
+      </div>
+    </aside>
+    <div class="contenu">
+      <div class="haut">
+        <label class="cherche"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6" fill="none" stroke="#4D5651" stroke-width="2.2"/><path d="M13 13l5 5" stroke="#4D5651" stroke-width="2.4" stroke-linecap="round"/></svg><input placeholder="Chercher un auteur, un titre, une édition"></label>
+        <span class="espace"></span>
+        <button class="btn principal">+ Ajouter un livre</button>
+        <button class="btn">+ Ajouter une pile</button>
+      </div>
+      <div class="page">
+        <div class="titre-page">
+          <h2>Mes livres</h2><span class="compte">9 764 livres</span>
+          <div class="droite"><span class="etiquette">Afficher</span>
+            <span class="segments"><span>Papier</span><span>Papier et numériques</span><span class="oui">✓ Tout</span><span>Liste d'envies</span></span>
+          </div>
+        </div>
+        <div class="aller">
+          <span class="etiquette">Aller à</span><span class="select">littér. générale</span><span class="select">France</span>
+          <span class="etiquette">ou à la lettre</span><span class="select" style="min-width:4em">A</span>
+          <button class="btn lien">Que veulent dire les couleurs ?</button>
+        </div>
+        <div class="feuille">
+          <table class="liste">
+            <colgroup><col style="width:3.3em"><col style="width:21%"><col><col class="col-ed" style="width:20%"><col style="width:8.6em"></colgroup>
+            <thead><tr><th class="num">N°</th><th>Auteur</th><th>Titre</th><th class="col-ed">Édition</th><th>Acheté le</th></tr></thead>
+            <tbody>
+              <tr class="genre"><td colspan="5">littér. générale<span class="nb">4 560 livres</span></td></tr>
+              <tr class="pays"><td colspan="5">France<span class="nb">1 738 livres</span></td></tr>
+              <tr><td class="num">1</td><td class="auteur">ABOUT Edmond</td><td class="titre"><a>Le roi des montagnes</a></td><td class="ed col-ed">Livre de poche - 1000</td><td class="date">03/05/2016</td></tr>
+              <tr class="vient"><td class="num">2</td><td class="auteur">ANDERSEN Hans Christian</td><td class="titre"><a>La Reine des neiges</a><span class="marque-rangee">Vient d'être rangé</span></td><td class="ed col-ed">folio - 1750</td><td class="date">10/12/2026</td></tr>
+              <tr><td class="num">3</td><td class="auteur f">AUSTEN Jane</td><td class="titre"><a>Orgueil et préjugés</a></td><td class="ed col-ed">Grasset</td><td class="date">21/08/2019</td></tr>
+              <tr><td class="num">4</td><td class="auteur">BAINVILLE Jacques</td><td class="titre"><a>Napoléon</a></td><td class="ed col-ed">folio - 1</td><td class="date">12/03/2019</td></tr>
+              <tr><td class="num">5</td><td class="auteur">BALZAC Honoré de</td><td class="titre"><a>La cousine Bette</a></td><td class="ed col-ed">Livre de poche - 757</td><td class="date">03/05/2016</td></tr>
+              <tr><td class="num">—</td><td class="auteur n">BALZAC Honoré de</td><td class="titre"><a>Eugénie Grandet</a> <span class="badge num">Numérique</span></td><td class="ed col-ed"></td><td class="date">02/01/2024</td></tr>
+              <tr><td class="num">6</td><td class="auteur">BAUDELAIRE Charles</td><td class="titre"><a>Les fleurs du mal</a></td><td class="ed col-ed">Livre de poche - 58</td><td class="date">14/06/2018</td></tr>
+              <tr><td class="num">7</td><td class="auteur f">BEECHER STOWE Harriet</td><td class="titre"><a>La Case de l'oncle Tom</a></td><td class="ed col-ed">folio - 769</td><td class="date">30/09/2020</td></tr>
+              <tr><td class="num">—</td><td class="auteur e f">BEECHER STOWE Harriet</td><td class="titre"><a>Dred</a> <span class="badge envie">À acheter</span></td><td class="ed col-ed"></td><td class="date"><button class="btn petit vert-trait">Je l'ai acheté</button></td></tr>
+              <tr><td class="num">8</td><td class="auteur">BERNARDIN DE SAINT-PIERRE</td><td class="titre"><a>Paul et Virginie</a></td><td class="ed col-ed">Livre de poche - 103</td><td class="date">14/06/2018</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<ul class="change">
+  <li><b>Un menu à gauche, en deux groupes</b>Ce qu'elle fait souvent en haut ; plus petit et plus discret, ce qu'elle fait rarement. L'écran est plus large que haut : on rend la hauteur à ses livres.</li>
+  <li><b>« Chercher » et « Ajouter » en haut de chaque écran</b>Ses deux gestes les plus fréquents, toujours au même endroit.</li>
+  <li><b>« ↶ Défaire » en bas à gauche, dans le menu</b>Toujours visible, il ne cache plus la liste. Juste au-dessus : la sauvegarde, en vert, et la taille du texte.</li>
+  <li><b>Les filtres et « Aller à » sur deux lignes fines</b>Au lieu de 6 lignes avec leurs titres et leurs explications.</li>
+  <li><b>Une liste allégée</b>Un clic sur le titre ouvre la fiche (avec « Modifier »). « Numérique » et « À acheter » sont signalés ; « Papier », le cas normal, ne l'est plus.</li>
+  <li><b>Le livre qui vient d'être rangé</b>est surligné couleur laiton, comme son étiquette : elle voit tout de suite où il est allé.</li>
+</ul>
+
+<!-- ============================================================ ÉCRAN 2 : AJOUTER UN LIVRE -->
+<h2 class="partie">2. Ajouter un livre</h2>
+<p class="sous">Tout tient sur un écran. À droite, sa place sur l'étagère se met à jour pendant qu'elle tape : elle la voit avant de cliquer sur « Ranger ce livre ».</p>
+
+<div class="fenetre">
+  <div class="barre-win"><span class="ico"></span>Ma bibliothèque<span class="ctrl"><span>—</span><span>☐</span><span>✕</span></span></div>
+  <div class="app">
+    <aside class="reliure">
+      <div class="marque"><strong>Ma bibliothèque</strong><span>9 764 livres</span></div>
+      <nav class="menu">
+        <a>Mes livres</a><a>Par auteur</a><a>Récapitulatifs</a><a>Fiches des auteurs</a><a>Protège-livres</a>
+        <div class="sep"></div>
+        <a class="discret">Mon classement</a><a class="discret">Sauvegardes</a><a class="discret">Réglages</a><a class="discret">Aide</a>
+      </nav>
+      <div class="pied">
+        <p class="sauve"><b>✓</b> Sauvegardé à 14 h 32</p>
+        <div class="taille-txt">Texte <button class="oui">A</button><button>A+</button><button>A++</button></div>
+        <button class="defaire">↶ Défaire<small>« La Reine des neiges »</small></button>
+        <a class="lien-clair">Mes dernières actions</a>
+      </div>
+    </aside>
+    <div class="contenu">
+      <div class="haut">
+        <label class="cherche"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6" fill="none" stroke="#4D5651" stroke-width="2.2"/><path d="M13 13l5 5" stroke="#4D5651" stroke-width="2.4" stroke-linecap="round"/></svg><input placeholder="Chercher un auteur, un titre, une édition"></label>
+        <span class="espace"></span>
+        <button class="btn principal">+ Ajouter un livre</button>
+        <button class="btn">+ Ajouter une pile</button>
+      </div>
+      <div class="page">
+        <div class="titre-page"><h2>Ajouter un livre</h2></div>
+        <div class="ligne-type">
+          <span class="etiquette">Ce livre :</span>
+          <span class="segments"><span class="oui">✓ Je l'ai acheté, en papier</span><span>Je l'ai acheté, en numérique</span><span>Je souhaite l'acheter</span></span>
+        </div>
+        <div class="deux">
+          <div class="carte">
+            <div class="champ">
+              <label>Auteur</label>
+              <div class="boite">VERNE Jules</div>
+              <p class="ok">✓ Auteur connu : son pays et son genre sont remplis.</p>
+            </div>
+            <div class="champ">
+              <label>Titre</label>
+              <div class="boite actif">Le Tour du monde en quatre-vingts jours</div>
+            </div>
+            <div class="grille-2">
+              <div class="champ"><label>Genre</label><div class="boite choix">littér. générale</div></div>
+              <div class="champ"><label>Pays de l'auteur</label><div class="boite choix">France</div></div>
+            </div>
+            <div class="grille-3">
+              <div class="champ"><label>Éditeur, collection, n°</label><div class="boite">Livre de poche - 3112</div></div>
+              <div class="champ"><label>Date d'achat</label><div class="boite">10/12/2026</div></div>
+              <div class="champ"><label>Prix</label><div class="boite">2,00 €</div></div>
+            </div>
+            <button class="btn lien plus">+ Plus de détails : première édition, période</button>
+            <div class="actions">
+              <button class="btn principal">Ranger ce livre</button>
+              <button class="btn">Annuler</button>
+            </div>
+          </div>
+          <aside class="etagere">
+            <h3>Il se rangera ici</h3>
+            <div class="cote">
+              <div class="num-cote"><small>n°</small><b>1 523</b></div>
+              <div class="ou"><b>littér. générale</b><span>France</span></div>
+            </div>
+            <ol class="rayon">
+              <li><span class="n">1 521</span><span class="t"><i>VERLAINE P.</i> Fêtes galantes</span></li>
+              <li><span class="n">1 522</span><span class="t"><i>VERNE J.</i> Cinq semaines en ballon</span></li>
+              <li class="nouveau"><span class="n">1 523</span><span class="t"><i>VERNE J.</i> Le Tour du monde en quatre-vingts jours</span></li>
+              <li><span class="n">1 524</span><span class="t"><i>VERNE J.</i> Voyage au centre de la Terre</span></li>
+              <li><span class="n">1 525</span><span class="t"><i>VIGNY A. de</i> Cinq-Mars</span></li>
+            </ol>
+            <p class="rayon-note">Les livres suivants avancent d'une place.</p>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<ul class="change">
+  <li><b>Sa place, à droite, tout de suite</b>L'étiquette n° et les voisins sur l'étagère se mettent à jour pendant qu'elle tape. C'est le seul élément de couleur laiton : l'œil y va tout seul.</li>
+  <li><b>La première question sur une ligne</b>« Acheté en papier, en numérique, ou souhaité » : 3 boutons côte à côte, au lieu de 3 grosses lignes.</li>
+  <li><b>Les cases rangées par 2 et par 3</b>Genre et pays côte à côte ; édition, date et prix côte à côte. « Ranger ce livre » est visible sans défiler.</li>
+  <li><b>Une aide courte, seulement quand elle sert</b>« ✓ Auteur connu… » ou « Vouliez-vous dire VERNE Jules ? » sous la case. Les exemples sont dans la case vide.</li>
+  <li><b>Les détails rares sont repliés</b>« Première édition » et « période » derrière « + Plus de détails ».</li>
+  <li><b>La pile garde le même écran</b>« Ma pile » prend la place de l'étagère quand on ajoute une pile, et l'étagère passe sous les cases.</li>
+</ul>
+
+<!-- ============================================================ ÉCRAN 3 : LA FICHE DU LIVRE -->
+<h2 class="partie">3. La fiche d'un livre</h2>
+<p class="sous">Un clic sur un titre. Ce qu'elle peut faire est en haut, sur une ligne ; sa place à gauche, son résumé et ses notes à droite.</p>
+
+<div class="fenetre">
+  <div class="barre-win"><span class="ico"></span>Ma bibliothèque<span class="ctrl"><span>—</span><span>☐</span><span>✕</span></span></div>
+  <div class="app">
+    <aside class="reliure">
+      <div class="marque"><strong>Ma bibliothèque</strong><span>9 764 livres</span></div>
+      <nav class="menu">
+        <a class="actif">Mes livres</a><a>Par auteur</a><a>Récapitulatifs</a><a>Fiches des auteurs</a><a>Protège-livres</a>
+        <div class="sep"></div>
+        <a class="discret">Mon classement</a><a class="discret">Sauvegardes</a><a class="discret">Réglages</a><a class="discret">Aide</a>
+      </nav>
+      <div class="pied">
+        <p class="sauve"><b>✓</b> Sauvegardé à 14 h 32</p>
+        <div class="taille-txt">Texte <button class="oui">A</button><button>A+</button><button>A++</button></div>
+        <button class="defaire">↶ Défaire<small>« La Reine des neiges »</small></button>
+        <a class="lien-clair">Mes dernières actions</a>
+      </div>
+    </aside>
+    <div class="contenu">
+      <div class="haut">
+        <label class="cherche"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6" fill="none" stroke="#4D5651" stroke-width="2.2"/><path d="M13 13l5 5" stroke="#4D5651" stroke-width="2.4" stroke-linecap="round"/></svg><input placeholder="Chercher un auteur, un titre, une édition"></label>
+        <span class="espace"></span>
+        <button class="btn principal">+ Ajouter un livre</button>
+        <button class="btn">+ Ajouter une pile</button>
+      </div>
+      <div class="page">
+        <div class="retour"><button class="btn lien">← Revenir à ma liste</button></div>
+        <div class="fiche-tete">
+          <h2>Germinal – 03/1885</h2>
+          <p><a>ZOLA Émile</a>, livre papier acheté le 14/06/2018 pour 1,00 €</p>
+        </div>
+        <div class="actions" style="margin-top:.6em">
+          <button class="btn">Modifier ce livre</button>
+          <button class="btn">Chercher les infos sur Internet</button>
+          <button class="btn">Faire son protège-livre</button>
+        </div>
+        <div class="fiche-grille">
+          <div>
+            <div class="etagere">
+              <div class="cote" style="margin-bottom:.6em">
+                <div class="num-cote"><small>n°</small><b>312</b></div>
+                <div class="ou"><b>littér. générale</b><span>France</span></div>
+              </div>
+              <ol class="rayon">
+                <li><span class="n">311</span><span class="t"><i>ZOLA É.</i> L'Assommoir</span></li>
+                <li class="nouveau"><span class="n">312</span><span class="t"><i>ZOLA É.</i> Germinal</span></li>
+                <li><span class="n">313</span><span class="t"><i>ZOLA É.</i> La Bête humaine</span></li>
+              </ol>
+              <dl class="infos">
+                <dt>Édition</dt><dd>Livre de poche - 2510</dd>
+                <dt>1re édition</dt><dd>1948</dd>
+                <dt>Format</dt><dd>poche, 18 cm, 512 pages</dd>
+                <dd class="source">Format : catalogue de la BnF, le 10/12/2026</dd>
+              </dl>
+            </div>
+          </div>
+          <div>
+            <div class="champ" style="margin-bottom:0">
+              <label>Résumé (la 4e de couverture)</label>
+              <div class="zone-texte grand">Dans le Nord de la France, à la fin du Second Empire, un jeune mineur se révolte avec ses camarades contre leurs conditions de travail.</div>
+              <p class="etat-garde">✓ Gardé. Recopié par vous.</p>
+            </div>
+            <div class="champ">
+              <label>Mes notes</label>
+              <div class="zone-texte petit">Lu en 2021. Le premier Zola de ma bibliothèque.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<ul class="change">
+  <li><b>Les actions en haut, sur une ligne</b>« Modifier », « Chercher les infos sur Internet » et « Faire son protège-livre ». « Supprimer » reste en bas de « Modifier », avec sa question.</li>
+  <li><b>La même étiquette de place</b>que dans « Ajouter un livre » : elle reconnaît tout de suite où il est rangé.</li>
+  <li><b>Ce qui vient d'Internet</b>garde sa source et sa date, en petit, juste en dessous.</li>
+</ul>
+
+<!-- ============================================================ ÉCRAN 4 : SAUVEGARDES -->
+<h2 class="partie">4. Sauvegardes</h2>
+<p class="sous">D'abord ce qui la rassure, puis ce qui sert de temps en temps. Ce qui sert en cas de problème est à part, à droite.</p>
+
+<div class="fenetre">
+  <div class="barre-win"><span class="ico"></span>Ma bibliothèque<span class="ctrl"><span>—</span><span>☐</span><span>✕</span></span></div>
+  <div class="app">
+    <aside class="reliure">
+      <div class="marque"><strong>Ma bibliothèque</strong><span>9 764 livres</span></div>
+      <nav class="menu">
+        <a>Mes livres</a><a>Par auteur</a><a>Récapitulatifs</a><a>Fiches des auteurs</a><a>Protège-livres</a>
+        <div class="sep"></div>
+        <a class="discret">Mon classement</a><a class="discret actif">Sauvegardes</a><a class="discret">Réglages</a><a class="discret">Aide</a>
+      </nav>
+      <div class="pied">
+        <p class="sauve"><b>✓</b> Sauvegardé à 14 h 32</p>
+        <div class="taille-txt">Texte <button class="oui">A</button><button>A+</button><button>A++</button></div>
+        <button class="defaire">↶ Défaire<small>« La Reine des neiges »</small></button>
+        <a class="lien-clair">Mes dernières actions</a>
+      </div>
+    </aside>
+    <div class="contenu">
+      <div class="haut">
+        <label class="cherche"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6" fill="none" stroke="#4D5651" stroke-width="2.2"/><path d="M13 13l5 5" stroke="#4D5651" stroke-width="2.4" stroke-linecap="round"/></svg><input placeholder="Chercher un auteur, un titre, une édition"></label>
+        <span class="espace"></span>
+        <button class="btn principal">+ Ajouter un livre</button>
+        <button class="btn">+ Ajouter une pile</button>
+      </div>
+      <div class="page">
+        <div class="titre-page"><h2>Sauvegardes</h2></div>
+        <div class="sauv-grille">
+          <div>
+            <div class="carte">
+              <div class="bloc-ok">
+                <span class="rond-ok">✓</span>
+                <div>
+                  <h3>Vos livres sont en sécurité</h3>
+                  <p>Dernière sauvegarde aujourd'hui à 14 h 32, sur cet ordinateur et dans le dossier « Ma bibliothèque (sauvegardes) » du bureau.</p>
+                  <p class="aide" style="margin-bottom:.6em">Elles se font toutes seules, à la fermeture et chaque jour. Les 30 dernières sont gardées.</p>
+                  <div class="actions" style="margin-top:0"><button class="btn principal">Sauvegarder maintenant</button><button class="btn">Choisir un autre dossier…</button></div>
+                </div>
+              </div>
+            </div>
+            <div class="carte">
+              <h3>Mettre vos livres dans un tableur</h3>
+              <p>Les mêmes colonnes que votre tableur, et vos listes « par genre et pays ». Le fichier va dans vos Documents.</p>
+              <div class="actions" style="margin-top:.2em"><button class="btn">Pour LibreOffice (.ods)</button><button class="btn">Pour Excel (.xlsx)</button></div>
+            </div>
+          </div>
+          <aside class="probleme">
+            <h3>En cas de problème</h3>
+            <section>
+              <p>Pour défaire une seule action, utilisez plutôt «&nbsp;↶&nbsp;Défaire&nbsp;», en bas à gauche.</p>
+              <button class="btn">Revenir à une sauvegarde…</button>
+            </section>
+            <section>
+              <p>Au début seulement : relire votre tableur LibreOffice s'il a changé depuis l'installation.</p>
+              <button class="btn">Reprendre mon tableur à jour…</button>
+            </section>
+            <section>
+              <p>Pour la personne qui vous aide : « Préparer un rapport » est dans « Aide ».</p>
+            </section>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<ul class="change">
+  <li><b>Le vert qui rassure d'abord</b>« Vos livres sont en sécurité », avec la date et le lieu. Plus d'alerte orange quand tout va bien : l'orange est gardé pour un vrai problème.</li>
+  <li><b>5 parties à la suite deviennent 2 blocs et un encadré</b>Ce qui sert souvent à gauche ; ce qui sert en cas de problème à droite, plus discret.</li>
+  <li><b>« Préparer un rapport » et « Revoir la petite visite »</b>vont dans « Aide », là où on les cherche quand on est bloqué.</li>
+</ul>
+
+<!-- ============================================================ ÉCRAN 5 : A++ -->
+<h2 class="partie">5. Mes livres, en texte très grand (A++)</h2>
+<p class="sous">Rien ne déborde sur le côté. Le menu ne grossit que jusqu'à la taille A+, et la colonne « Édition » se cache : 4 livres restent visibles (0 aujourd'hui).</p>
+
+<div class="fenetre">
+  <div class="barre-win"><span class="ico"></span>Ma bibliothèque<span class="ctrl"><span>—</span><span>☐</span><span>✕</span></span></div>
+  <div class="app a3">
+    <aside class="reliure">
+      <div class="marque"><strong>Ma bibliothèque</strong><span>9 764 livres</span></div>
+      <nav class="menu">
+        <a class="actif">Mes livres</a><a>Par auteur</a><a>Récapitulatifs</a><a>Fiches des auteurs</a><a>Protège-livres</a>
+        <div class="sep"></div>
+        <a class="discret">Mon classement</a><a class="discret">Sauvegardes</a><a class="discret">Réglages</a><a class="discret">Aide</a>
+      </nav>
+      <div class="pied">
+        <p class="sauve"><b>✓</b> Sauvegardé à 14 h 32</p>
+        <div class="taille-txt">Texte <button>A</button><button>A+</button><button class="oui">A++</button></div>
+        <button class="defaire">↶ Défaire<small>« La Reine des neiges »</small></button>
+        <a class="lien-clair">Mes dernières actions</a>
+      </div>
+    </aside>
+    <div class="contenu">
+      <div class="haut">
+        <label class="cherche"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6" fill="none" stroke="#4D5651" stroke-width="2.2"/><path d="M13 13l5 5" stroke="#4D5651" stroke-width="2.4" stroke-linecap="round"/></svg><input placeholder="Chercher un auteur, un titre…"></label>
+        <span class="espace"></span>
+        <button class="btn principal">+ Ajouter un livre</button>
+        <button class="btn">+ Une pile</button>
+      </div>
+      <div class="page">
+        <div class="titre-page">
+          <h2>Mes livres</h2>
+          <div class="droite"><span class="segments"><span>Papier</span><span>Papier et num.</span><span class="oui">✓ Tout</span><span>Envies</span></span></div>
+        </div>
+        <div class="aller">
+          <span class="etiquette">Aller à</span><span class="select">littér. générale</span><span class="select" style="min-width:7em">France</span>
+        </div>
+        <div class="feuille">
+          <table class="liste">
+            <colgroup><col style="width:2.8em"><col style="width:30%"><col><col style="width:6.6em"></colgroup>
+            <thead><tr><th class="num">N°</th><th>Auteur</th><th>Titre</th><th>Acheté le</th></tr></thead>
+            <tbody>
+              <tr class="genre"><td colspan="4">littér. générale<span class="nb">4 560 livres</span></td></tr>
+              <tr class="pays"><td colspan="4">France<span class="nb">1 738 livres</span></td></tr>
+              <tr><td class="num">1</td><td class="auteur">ABOUT Edmond</td><td class="titre"><a>Le roi des montagnes</a></td><td class="date">03/05/2016</td></tr>
+              <tr class="vient"><td class="num">2</td><td class="auteur">ANDERSEN Hans Christian</td><td class="titre"><a>La Reine des neiges</a></td><td class="date">10/12/2026</td></tr>
+              <tr><td class="num">3</td><td class="auteur f">AUSTEN Jane</td><td class="titre"><a>Orgueil et préjugés</a></td><td class="date">21/08/2019</td></tr>
+              <tr><td class="num">4</td><td class="auteur">BAINVILLE Jacques</td><td class="titre"><a>Napoléon</a></td><td class="date">12/03/2019</td></tr>
+              <tr><td class="num">5</td><td class="auteur">BALZAC Honoré de</td><td class="titre"><a>La cousine Bette</a></td><td class="date">03/05/2016</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ============================================================ ÉCRAN 6 : LES COULEURS -->
+<h2 class="partie">6. Réglages : les couleurs</h2>
+<p class="sous">5 palettes prêtes, et « Choisir mes propres couleurs » pour une proche qui travaille dans le graphisme. Ici, la palette « Bordeaux » est choisie : tout l'écran change aussitôt.</p>
+
+<div class="fenetre">
+  <div class="barre-win"><span class="ico" style="background:#44202A"></span>Ma bibliothèque<span class="ctrl"><span>—</span><span>☐</span><span>✕</span></span></div>
+  <div class="app bordeaux">
+    <aside class="reliure">
+      <div class="marque"><strong>Ma bibliothèque</strong><span>9 764 livres</span></div>
+      <nav class="menu">
+        <a>Mes livres</a><a>Par auteur</a><a>Récapitulatifs</a><a>Fiches des auteurs</a><a>Protège-livres</a>
+        <div class="sep"></div>
+        <a class="discret">Mon classement</a><a class="discret">Sauvegardes</a><a class="discret actif">Réglages</a><a class="discret">Aide</a>
+      </nav>
+      <div class="pied">
+        <p class="sauve"><b>✓</b> Sauvegardé à 14 h 32</p>
+        <div class="taille-txt">Texte <button class="oui">A</button><button>A+</button><button>A++</button></div>
+        <button class="defaire">↶ Défaire<small>« La Reine des neiges »</small></button>
+        <a class="lien-clair">Mes dernières actions</a>
+      </div>
+    </aside>
+    <div class="contenu">
+      <div class="haut">
+        <label class="cherche"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6" fill="none" stroke="#4D5651" stroke-width="2.2"/><path d="M13 13l5 5" stroke="#4D5651" stroke-width="2.4" stroke-linecap="round"/></svg><input placeholder="Chercher un auteur, un titre, une édition"></label>
+        <span class="espace"></span>
+        <button class="btn principal">+ Ajouter un livre</button>
+        <button class="btn">+ Ajouter une pile</button>
+      </div>
+      <div class="page">
+        <div class="titre-page"><h2>Réglages</h2></div>
+        <div class="carte">
+          <h3>Les couleurs de l'écran</h3>
+          <p class="aide" style="margin-top:0">Elles changent tout de suite. Les couleurs de vos auteurs (rouge, gris, rose) et le rouge des actions dangereuses ne changent jamais.</p>
+          <div class="palettes"><button class="palette"><span class="mini"><i style="background:#1F3A32"></i><span style="background:#F5F6F2"><b style="background:#1E5A45"></b><em style="background:#F4E9CF;border-color:#D2B57A"></em></span></span><span class="nom">Reliure verte <small>(d'origine)</small></span></button><button class="palette oui"><span class="mini"><i style="background:#44202A"></i><span style="background:#F7F4F2"><b style="background:#7A2436"></b><em style="background:#F5EBD6;border-color:#D4B06A"></em></span></span><span class="nom">✓ Bordeaux</span></button><button class="palette"><span class="mini"><i style="background:#1E3048"></i><span style="background:#F4F6F8"><b style="background:#24497A"></b><em style="background:#F7E6D3;border-color:#D9A36A"></em></span></span><span class="nom">Bleu de Prusse</span></button><button class="palette"><span class="mini"><i style="background:#2E3338"></i><span style="background:#F4F4F3"><b style="background:#3D5A6C"></b><em style="background:#F1ECDD;border-color:#C9B98F"></em></span></span><span class="nom">Ardoise</span></button><button class="palette"><span class="mini"><i style="background:#000000"></i><span style="background:#FFFFFF"><b style="background:#0B4F3A"></b><em style="background:#FFF1A8;border-color:#B58900"></em></span></span><span class="nom">Contraste fort</span></button></div>
+          <h3 style="font-size:1em;margin-top:.2em">Choisir mes propres couleurs</h3>
+          <div class="perso2">
+            <div>
+              <button class="choix-couleur"><span class="pastille" style="background:#44202A"></span><span>Le menu et les genres<small>#44202A</small></span></button>
+              <button class="choix-couleur oui"><span class="pastille" style="background:#7A2436"></span><span>Les boutons principaux<small>#7A2436</small></span></button>
+              <button class="choix-couleur"><span class="pastille" style="background:#F5EBD6;border-color:#D4B06A"></span><span>L'étiquette de place<small>#D4B06A</small></span></button>
+            </div>
+            <div class="editeur-couleur">
+              <div class="codes">
+                <span>Hexadécimal</span><span class="cases"><span class="case-code"><b class="large">#7A2436</b></span></span>
+                <span>RVB</span><span class="cases"><span class="case-code">R <b>122</b></span><span class="case-code">V <b>36</b></span><span class="case-code">B <b>54</b></span></span>
+                <span>TSL</span><span class="cases"><span class="case-code">T <b>347</b>°</span><span class="case-code">S <b>54</b>%</span><span class="case-code">L <b>31</b>%</span>
+                  <button class="btn petit" style="margin-left:auto">Choisir sur un nuancier…</button></span>
+              </div>
+              <p class="contraste"><strong>✓ Bien lisible</strong> : contraste de 9,8 pour 1 avec le texte blanc (il faut au moins 4,5 ; 7 est l'idéal).</p>
+            </div>
+          </div>
+          <div class="actions"><button class="btn">Revenir aux couleurs d'origine</button></div>
+        </div>
+        <div class="reglage-plie" style="margin-top:.8em">Mes formats de livres <span>Poche, Grand format, Moyen format…</span></div>
+        <div class="reglage-plie">Mon imprimante <span>A4 et A3</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<ul class="change">
+  <li><b>5 palettes prêtes</b>Chacune est vérifiée : le texte y reste aussi lisible qu'avec la palette d'origine. Un clic, et tout l'écran change.</li>
+  <li><b>Ses propres couleurs, avec les codes des graphistes</b>Pour chacune des 3 couleurs : l'hexadécimal, le RVB et le TSL, qui se mettent à jour ensemble, ou un nuancier. Les nuances claires et foncées s'en déduisent toutes seules.</li>
+  <li><b>Le contraste, mesuré</b>Le contraste est affiché comme le mesurent les graphistes (« 9,8 pour 1 »). En dessous de 4,5 pour 1, la couleur est refusée, avec la raison.</li>
+  <li><b>Ce qui ne change jamais</b>Le code couleur de ses auteurs (comme dans son tableur), le vert « ✓ c'est fait » et le rouge des actions dangereuses : ils ont un sens.</li>
+  <li><b>Gardé avec ses livres</b>Le choix est dans la base : il revient après une sauvegarde, et une mise à jour ne l'efface pas.</li>
+  <li><b>« Revenir aux couleurs d'origine »</b>toujours en bas, pour repartir de la palette « Reliure verte ».</li>
+</ul>
+
+<!-- ============================================================ CE QUI NE CHANGE PAS -->
+<h2 class="partie">Ce qui ne change pas, et le style</h2>
+<div class="regles">
+  <section>
+    <h3>Les règles du cadrage, toutes gardées</h3>
+    <ul>
+      <li>19 px de base et 3 tailles de texte ; rien ne déborde sur le côté.</li>
+      <li>Des boutons avec des mots, en français simple ; pas de glisser-déposer.</li>
+      <li>Son code couleur des auteurs, comme dans son tableur.</li>
+      <li>Les messages sous la ligne concernée, jamais une fenêtre qui cache la liste.</li>
+      <li>Les actions dangereuses en bas, avec une question, et défaisables.</li>
+      <li>Rien à « enregistrer » : tout est écrit dès « Ranger ».</li>
+      <li>Aucune police à télécharger, aucun paquet ajouté, 0 €.</li>
+    </ul>
+  </section>
+  <section>
+    <h3>Les couleurs et les lettres</h3>
+    <div class="nuancier">
+      <span><i style="background:#1F3A32"></i>Reliure : le menu, les genres</span>
+      <span><i style="background:#F5F6F2"></i>Papier : le fond</span>
+      <span><i style="background:#FFFFFF"></i>Feuille : la liste</span>
+      <span><i style="background:#1B201D"></i>Encre : le texte</span>
+      <span><i style="background:#1E5A45"></i>Vert : les actions</span>
+      <span><i style="background:#F4E9CF;border-color:#D2B57A"></i>Laiton : la place, rien d'autre</span>
+    </div>
+    <p class="legende"><b>Segoe UI</b>, la police de Windows qu'elle voit partout, pour l'interface. <b style="font-family:var(--livre)">Sitka</b>, une police de Windows dessinée pour la lecture, pour les titres des livres et des écrans. Rien en dessous de 16 px ; un contraste d'au moins 7 pour 1 pour le texte.</p>
+  </section>
+</div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Maquettes : ses films et sa musique, et leurs fiches détaillées (à valider)</title>
+<style>
+  :root {
+    --reliure: #1F3A32; --vert: #1E5A45; --vert-clair: #E3EFE8; --laiton-trait: #D2B57A; --laiton-clair: #F4E9CF; --laiton-texte: #6B4A12;
+    --papier: #F5F6F2; --carte: #FFFFFF; --texte: #1B201D; --doux: #4D5651; --bord: #D8DCD4; --ligne: #E6E9E2; --rayure: #EEF1EA;
+    --surligne: #FFF0A0;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #C9CCC4; font: 19px/1.45 "Segoe UI", system-ui, sans-serif; color: var(--texte); }
+  .explication { max-width: 1366px; margin: 24px auto 8px; padding: 0 8px; font-size: 17px; }
+  .explication h1 { font-size: 24px; margin: 0 0 6px; }
+  .explication p { margin: 4px 0; }
+  .ecran-titre { max-width: 1366px; margin: 28px auto 6px; padding: 0 8px; font-weight: 700; font-size: 18px; }
+  .ecran { width: 1366px; min-height: 689px; margin: 0 auto; display: flex; background: var(--papier); box-shadow: 0 2px 12px rgba(0,0,0,.18); }
+  nav { width: 247px; flex: none; background: var(--reliure); color: #fff; display: flex; flex-direction: column; padding: 14px 0 12px; }
+  nav .nom { font: 600 24px "Sitka Heading", Georgia, serif; padding: 0 18px 10px; }
+  nav a { color: #fff; padding: 6px 18px; display: block; }
+  nav a.actif { background: var(--papier); color: var(--texte); font-weight: 600; box-shadow: inset 4px 0 0 var(--laiton-trait); margin-left: 9px; padding-left: 9px; border-radius: 8px 0 0 8px; }
+  nav a.nouveau::after { content: "nouveau"; font-size: 13px; background: var(--laiton-clair); color: var(--laiton-texte); border-radius: 4px; padding: 1px 6px; margin-left: 8px; font-weight: 600; }
+  nav .discret a { color: #B4C6BC; font-size: 17px; padding: 4px 18px; }
+  nav hr { border: 0; border-top: 1px solid #34574B; margin: 6px 18px; }
+  nav .bas { margin-top: auto; padding: 0 16px; font-size: 16px; color: #B4C6BC; }
+  nav .bas .defaire { display: block; background: #fff; color: var(--vert); font-weight: 700; border-radius: 6px; padding: 6px 10px; margin-bottom: 6px; font-size: 17px; }
+  main { flex: 1; padding: 0 26px 26px; min-width: 0; }
+  .barre-haut { display: flex; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--bord); }
+  .chercher { flex: 1; border: 2px solid #858C83; border-radius: 8px; padding: 8px 14px; color: var(--doux); background: #fff; }
+  .chercher.tape { color: var(--texte); }
+  .bouton { border: 2px solid #858C83; border-radius: 8px; padding: 7px 14px; background: #fff; white-space: nowrap; display: inline-block; }
+  .bouton.principal { background: var(--vert); border-color: var(--vert); color: #fff; font-weight: 600; }
+  .bouton.petit { font-size: 17px; padding: 4px 12px; }
+  h2 { font: 600 28px "Sitka Heading", Georgia, serif; margin: 14px 0 6px; }
+  .ligne-titre { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+  .ligne-titre .resultat { color: var(--doux); }
+  .badge { font-size: 15px; border-radius: 5px; padding: 1px 7px; background: var(--rayure); color: var(--doux); font-weight: 600; white-space: nowrap; }
+  .badge.envie { background: #EEE; color: #666; }
+  .genre { background: var(--reliure); color: #fff; font: 600 19px "Sitka Heading", Georgia, serif; padding: 6px 14px; margin-top: 12px; border-radius: 6px 6px 0 0; letter-spacing: .04em; }
+  .artiste { background: var(--rayure); padding: 4px 14px; font-weight: 700; border-left: 4px solid var(--laiton-trait); }
+  table { width: 100%; border-collapse: collapse; background: #fff; }
+  td, th { padding: 6px 14px; border-bottom: 1px solid var(--ligne); text-align: left; vertical-align: top; }
+  th { font-size: 16px; color: var(--doux); font-weight: 600; background: #fff; }
+  .titre-lien { font-family: "Sitka Text", Georgia, serif; text-decoration: underline; text-underline-offset: .18em; }
+  .morceaux { background: #FBFCFA; }
+  .morceaux ol { margin: 4px 0 6px; padding-left: 28px; columns: 3; column-gap: 28px; font-size: 17px; }
+  .morceaux ol li { break-inside: avoid; }
+  mark { background: var(--surligne); padding: 0 2px; }
+  .note { font-size: 16px; color: var(--doux); margin: 6px 0; }
+  .message { background: #fff; border: 3px solid #1D5B46; border-radius: 10px; padding: 8px 14px; margin: 8px 0; }
+  .fiche { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 18px; }
+  .carte { background: #fff; border: 1px solid var(--bord); border-radius: 10px; padding: 12px 16px; margin-bottom: 14px; }
+  .carte h3 { font: 600 21px "Sitka Heading", Georgia, serif; margin: 0 0 8px; }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 0; }
+  dt { color: var(--doux); }
+  dd { margin: 0; }
+  .acteurs { margin: 0; padding: 0; list-style: none; columns: 2; }
+  .acteurs li { padding: 2px 0; }
+  .acteurs .role { color: var(--doux); font-style: italic; }
+  .source { font-size: 15px; color: var(--doux); margin-top: 6px; }
+  .question { display: flex; gap: 10px; flex-wrap: wrap; margin: 6px 0 12px; }
+  .choix { border: 2px solid #858C83; border-radius: 8px; padding: 8px 16px; background: #fff; }
+  .choix.oui { border-color: var(--vert); background: var(--vert-clair); font-weight: 700; }
+  .champ { margin: 8px 0; }
+  .champ label { display: block; font-weight: 600; font-size: 17px; }
+  .champ .case { border: 2px solid #858C83; border-radius: 6px; padding: 6px 10px; background: #fff; min-height: 40px; }
+  .deux { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+  .jaquette-carte { display: flex; gap: 16px; align-items: flex-start; }
+  .jaquette { flex: none; width: 150px; height: 150px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 15px; color: var(--doux);
+              background: repeating-linear-gradient(45deg, #F1F3EE, #F1F3EE 10px, #E6E9E2 10px, #E6E9E2 20px); border: 1px solid var(--bord); border-radius: 4px; }
+  .jaquette.affiche { width: 128px; height: 195px; }
+  .fiche-detail { display: grid; grid-template-columns: 200px minmax(0, 1.15fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+  .colonne-jaquette .jaquette.grande { width: 200px; height: 305px; }
+  .colonne-jaquette .jaquette.grande.carree { height: 200px; }
+  .colonne-jaquette p { margin: 6px 0 0; }
+  .jaquette.vide { background: #FAFBF8; border: 2px dashed #B8BEB4; font-size: 17px; }
+  .colonne-jaquette .bouton { white-space: normal; text-align: center; width: 100%; }
+  .role { color: var(--doux); font-style: italic; }
+  .livre-lie { border-left: 6px solid var(--laiton-trait); }
+  table.pistes td { padding: 3px 6px; font-size: 17px; }
+  table.pistes td.n { color: var(--doux); width: 2em; text-align: right; }
+  table.pistes td.duree { color: var(--doux); white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<!-- Version publiée : les personnes et le contenu de la bibliothèque d'origine ont été remplacés par des exemples (œuvres du domaine public). -->
+
+<div class="explication">
+  <h1>Maquettes : ses films et sa musique (à valider)</h1>
+  <p>Proposé le 10/12/2026. Les exemples sont <b>les siens</b>, pris dans ses feuilles « musique », « films » et « films animation » (copie du 09/12/2026). Écran de 1366 × 689 (son écran, fenêtre agrandie), texte normal (A).</p>
+  <p>Les mêmes gestes que pour ses livres : la liste, « Chercher », « + Ajouter », la fiche, « ↶ Défaire ». Rangés comme dans son tableur, sans place n°.</p>
+</div>
+
+<!-- ============ ÉCRAN 1 ============ -->
+<div class="ecran-titre">Écran 1 : « Ma musique », après avoir cherché « vexations » (genre → artiste → album, les morceaux dépliés)</div>
+<div class="ecran">
+  <nav>
+    <div class="nom">Ma bibliothèque</div>
+    <a>Mes livres</a><a>Par auteur</a><a class="actif nouveau">Ma musique</a><a class="nouveau">Mes films</a><a>Récapitulatifs</a><a>Mes statistiques</a><a>Fiches des auteurs</a><a>Protège-livres</a>
+    <hr>
+    <div class="discret"><a>Mon classement</a><a>Sauvegardes</a><a>Réglages</a><a>Aide</a></div>
+    <div class="bas"><span class="defaire">↶ Défaire</span>✓ Sauvegardé à 14 h 32<br>Texte : A A+ A++</div>
+  </nav>
+  <main>
+    <div class="barre-haut"><span class="chercher tape">vexations</span><span class="bouton">Effacer</span><span class="bouton principal">+ Ajouter un album</span></div>
+    <div class="ligne-titre"><h2>Ma musique</h2><span class="resultat">2 albums trouvés pour « vexations » (sur 254)</span></div>
+    <div class="genre">FRANCE</div>
+    <div class="artiste">ERIK SATIE</div>
+    <table>
+      <tr><th style="width:42%">Album</th><th>Support</th><th>Morceaux</th></tr>
+      <tr><td><span class="titre-lien">GYMNOPEDIES</span></td><td><span class="badge">Vinyle 33 tours</span></td><td>9 morceaux, dont <mark>VEXATIONS</mark></td></tr>
+      <tr class="morceaux"><td colspan="3"><ol><li>GYMNOPEDIE N° 1</li><li>GYMNOPEDIE N° 2</li><li>GYMNOPEDIE N° 3</li><li>GNOSSIENNE N° 1</li><li>GNOSSIENNE N° 2</li><li><mark>VEXATIONS</mark></li><li>GNOSSIENNE N° 3</li><li>SARABANDE N° 1</li><li>SARABANDE N° 2</li></ol></td></tr>
+      <tr><td><span class="titre-lien">OEUVRES POUR PIANO</span></td><td><span class="badge">K7</span></td><td>19 morceaux, dont <mark>VEXATIONS</mark> <span class="bouton petit">Voir les morceaux</span></td></tr>
+    </table>
+    <p class="note">« Chercher » trouve un artiste, un album ou <b>un morceau</b>. Un clic sur le titre d'un album ouvre sa fiche (modifier, chercher les morceaux sur Internet…).</p>
+  </main>
+</div>
+
+<!-- ============ ÉCRAN 2 ============ -->
+<div class="ecran-titre">Écran 2 : « Mes films » (par réalisateur, de A à Z ; puis ses films d'animation dans ses 3 groupes)</div>
+<div class="ecran">
+  <nav>
+    <div class="nom">Ma bibliothèque</div>
+    <a>Mes livres</a><a>Par auteur</a><a>Ma musique</a><a class="actif">Mes films</a><a>Récapitulatifs</a><a>Mes statistiques</a><a>Fiches des auteurs</a><a>Protège-livres</a>
+    <hr>
+    <div class="discret"><a>Mon classement</a><a>Sauvegardes</a><a>Réglages</a><a>Aide</a></div>
+    <div class="bas"><span class="defaire">↶ Défaire</span>✓ Sauvegardé à 14 h 32<br>Texte : A A+ A++</div>
+  </nav>
+  <main>
+    <div class="barre-haut"><span class="chercher">Chercher un titre, un réalisateur, un acteur</span><span class="bouton principal">+ Ajouter un film</span></div>
+    <div class="ligne-titre"><h2>Mes films</h2><span class="resultat">568 films</span>
+      <span class="bouton petit">Aller à : Films ▾</span><span class="bouton petit">Films d'animation</span></div>
+    <div class="genre">FILMS</div>
+    <table>
+      <tr><th style="width:22%">Réalisateur</th><th>Titre</th><th style="width:8%">Année</th><th style="width:14%"></th></tr>
+      <tr><td><b>Charlie CHAPLIN</b></td><td><span class="titre-lien">LE KID</span></td><td>1921</td><td></td></tr>
+      <tr><td></td><td><span class="titre-lien">LA RUEE VERS L'OR</span></td><td>1925</td><td></td></tr>
+      <tr><td><b>Buster KEATON</b></td><td><span class="titre-lien">SHERLOCK JUNIOR</span></td><td>1924</td><td><span class="badge envie">À acheter (?)</span></td></tr>
+      <tr><td></td><td><span class="titre-lien">LA CROISIERE DU NAVIGATOR</span></td><td>1924</td><td><span class="badge envie">À acheter (?)</span></td></tr>
+      <tr><td></td><td><span class="titre-lien">LE MECANO DE LA GENERAL</span></td><td>1926</td><td></td></tr>
+      <tr><td><b>Friedrich MURNAU</b></td><td><span class="titre-lien">NOSFERATU LE VAMPIRE</span></td><td>1922</td><td></td></tr>
+    </table>
+    <div class="genre">FILMS D'ANIMATION · GRANDS CLASSIQUES</div>
+    <table>
+      <tr><td style="width:22%"><b>Emile COHL</b></td><td><span class="titre-lien">FANTASMAGORIE</span></td><td style="width:8%">1908</td><td style="width:14%"></td></tr>
+      <tr><td><b>Winsor McCAY</b></td><td><span class="titre-lien">GERTIE LE DINOSAURE</span></td><td>1914</td><td><span class="badge envie">À acheter (?)</span></td></tr>
+      <tr><td><b>Lotte REINIGER</b>, Carl KOCH, Walter RUTTMANN</td><td><span class="titre-lien">LES AVENTURES DU PRINCE ACHMED</span></td><td>1926</td><td></td></tr>
+    </table>
+    <p class="note">« À acheter (?) » : ses films notés « N », si « N » veut bien dire « je ne l'ai pas encore » (à confirmer avec elle).</p>
+  </main>
+</div>
+
+<!-- ============ ÉCRAN 3 ============ -->
+<div class="ecran-titre">Écran 3 : la fiche détaillée d'un film (un clic sur son titre) : ce qu'elle a noté, puis ce qu'Internet a ajouté (vraies infos de Wikidata pour ce film)</div>
+<div class="ecran">
+  <nav>
+    <div class="nom">Ma bibliothèque</div>
+    <a>Mes livres</a><a>Par auteur</a><a>Ma musique</a><a class="actif">Mes films</a><a>Récapitulatifs</a><a>Mes statistiques</a><a>Fiches des auteurs</a><a>Protège-livres</a>
+    <hr>
+    <div class="discret"><a>Mon classement</a><a>Sauvegardes</a><a>Réglages</a><a>Aide</a></div>
+    <div class="bas"><span class="defaire">↶ Défaire</span>✓ Sauvegardé à 14 h 32<br>Texte : A A+ A++</div>
+  </nav>
+  <main>
+    <div class="barre-haut"><span class="chercher">Chercher un titre, un réalisateur, un acteur</span><span class="bouton principal">+ Ajouter un film</span></div>
+    <p style="margin:10px 0 0"><span class="bouton petit">← Revenir à ma liste</span></p>
+    <h2>NOSFERATU LE VAMPIRE</h2>
+    <div class="fiche-detail">
+      <div class="colonne-jaquette">
+        <div class="jaquette affiche grande">l'affiche du film<br><small>(255 × 389 pixels, 31 Ko)</small></div>
+        <p class="source">Wikipédia (en anglais), le 10/12/2026.<br>Gardée sur votre PC.</p>
+        <p><span class="bouton petit">Effacer l'affiche</span></p>
+        <p class="note">Changer l'image :</p>
+        <p><span class="bouton petit">Chercher sur Internet</span></p>
+        <p><span class="bouton petit">Coller une image</span></p>
+        <p><span class="bouton petit">Choisir une image sur l'ordinateur…</span></p>
+      </div>
+      <div>
+        <div class="carte"><h3>Ce que vous avez noté</h3>
+          <dl>
+            <dt>Titre original</dt><dd>Nosferatu, eine Symphonie des Grauens</dd>
+            <dt>Réalisateur</dt><dd>Friedrich MURNAU</dd>
+            <dt>Année</dt><dd>1985</dd>
+            <dt>Origine</dt><dd>du réalisateur : USA · du film : USA</dd>
+            <dt>Je l'ai</dt><dd>oui</dd>
+            <dt>Les acteurs</dt><dd>MAX SCHRECK ORLOK · Gustav von WANGENHEIM <span class="role">(HUTTER)</span> · Greta SCHRÖDER <span class="role">(ELLEN)</span> · Alexander GRANACH <span class="role">(KNOCK)</span></dd>
+          </dl>
+          <p style="margin:10px 0 0"><span class="bouton">Modifier ce film</span></p>
+        </div>
+        <div class="carte"><h3>Ce qu'Internet a ajouté</h3>
+          <dl>
+            <dt>Durée</dt><dd><b>1 h 22</b></dd>
+            <dt>Genre</dt><dd>comédie romantique, fantasy</dd>
+            <dt>Scénario</dt><dd>Henrik Galeen</dd>
+            <dt>Musique</dt><dd>Hans Erdmann</dd>
+            <dt>Récompenses</dt><dd>🏆 César du meilleur film étranger · British Academy Film Award du meilleur film · Golden Globe du meilleur scénario<br><span class="role">et une nomination à l'Oscar du meilleur scénario original</span></dd>
+          </dl>
+          <p class="source">Wikidata, consulté le 10/12/2026. <span class="bouton petit">Mettre à jour</span> <span class="bouton petit">Effacer les infos d'Internet</span></p>
+        </div>
+      </div>
+      <div>
+        <div class="carte livre-lie"><h3>📖 Adapté du livre</h3>
+          <p style="margin:0"><i>(exemple avec <b>LE VOYAGE DANS LA LUNE</b>, d'après « De la Terre à la Lune » de Jules Verne)</i></p>
+          <p style="margin:6px 0 0"><b>Vous avez ce livre !</b> Place n° … <span class="bouton petit">Voir sa fiche</span></p>
+          <p class="note" style="margin:6px 0 0">Ou : « Vous n'avez pas ce livre. » <span class="bouton petit">+ Liste d'envies</span></p>
+        </div>
+        <div class="carte"><h3>Le résumé</h3>
+          <p style="margin:0" class="note">Le début de l'article Wikipédia (en français), avec sa source.</p>
+        </div>
+        <div class="carte"><h3>Mes notes</h3><div class="champ"><div class="case" style="color:#4D5651">(ce qu'elle veut : vu au cinéma, prêté à…)</div></div></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ============ ÉCRAN 4 ============ -->
+<div class="ecran-titre">Écran 4 : « Chercher sur Internet » pour un album : elle choisit son édition, puis garde la jaquette et les morceaux</div>
+<div class="ecran">
+  <nav>
+    <div class="nom">Ma bibliothèque</div>
+    <a>Mes livres</a><a>Par auteur</a><a class="actif">Ma musique</a><a>Mes films</a><a>Récapitulatifs</a><a>Mes statistiques</a><a>Fiches des auteurs</a><a>Protège-livres</a>
+    <hr>
+    <div class="discret"><a>Mon classement</a><a>Sauvegardes</a><a>Réglages</a><a>Aide</a></div>
+    <div class="bas"><span class="defaire">↶ Défaire</span>✓ Sauvegardé à 14 h 32<br>Texte : A A+ A++</div>
+  </nav>
+  <main>
+    <div class="barre-haut"><span class="chercher">Chercher un artiste, un album, un morceau</span><span class="bouton principal">+ Ajouter un album</span></div>
+    <h2>VARIATIONS GOLDBERG <span style="font:400 19px 'Segoe UI'">· J.-S. BACH · CD</span></h2>
+    <p style="margin:0 0 8px;font-weight:600">1. Quelle est votre édition ? <span class="note" style="font-weight:400">(MusicBrainz en connaît 43 ; les CD d'abord, comme le support que vous avez noté)</span></p>
+    <table style="margin-bottom:12px">
+      <tr><th style="width:6%"></th><th>Édition</th><th>Année</th><th>Pays</th><th>Support</th></tr>
+      <tr><td>●</td><td><b>Variations Goldberg</b> (Albert Productions, Columbia)</td><td>2003</td><td>Europe</td><td>CD</td></tr>
+      <tr><td>○</td><td>Variations Goldberg (Decca)</td><td>1993</td><td>Canada</td><td>CD</td></tr>
+      <tr><td>○</td><td>Variations Goldberg (Decca)</td><td>1990</td><td>États-Unis</td><td>Vinyle</td></tr>
+      <tr><td>○</td><td>Variations Goldberg (Philips)</td><td>2003</td><td>États-Unis</td><td>Vinyle</td></tr>
+    </table>
+    <p style="margin:0 0 8px;font-weight:600">2. Voici ce qui sera gardé (cochez ce que vous voulez) :</p>
+    <div class="fiche">
+      <div class="carte jaquette-carte"><div class="jaquette">la jaquette de cette édition<br><small>(250 × 250 pixels, environ 25 Ko)</small></div>
+        <div><h3>☑ La jaquette</h3><p class="source" style="margin:0">Cover Art Archive (MusicBrainz), consulté le 10/12/2026.</p></div></div>
+      <div class="carte"><h3>☐ Les morceaux <span class="note" style="font-weight:400">(vous les avez déjà : les vôtres restent)</span></h3>
+        <p class="note" style="margin:0">ARIA · VARIATION 1 · VARIATION 2 · VARIATION 3 · VARIATION 4 · …</p></div>
+    </div>
+    <p style="margin:6px 0 0"><span class="bouton principal">Garder ce qui est coché</span> <span class="bouton">Ne rien changer</span></p>
+  </main>
+</div>
+
+<!-- ============ ÉCRAN 5 ============ -->
+<div class="ecran-titre">Écran 5 : la fiche détaillée d'un album : ses morceaux (ses titres à elle) avec leur durée (vraies infos de MusicBrainz pour cet album) ; ici, sans jaquette : elle peut coller la sienne</div>
+<div class="ecran">
+  <nav>
+    <div class="nom">Ma bibliothèque</div>
+    <a>Mes livres</a><a>Par auteur</a><a class="actif">Ma musique</a><a>Mes films</a><a>Récapitulatifs</a><a>Mes statistiques</a><a>Fiches des auteurs</a><a>Protège-livres</a>
+    <hr>
+    <div class="discret"><a>Mon classement</a><a>Sauvegardes</a><a>Réglages</a><a>Aide</a></div>
+    <div class="bas"><span class="defaire">↶ Défaire</span>✓ Sauvegardé à 14 h 32<br>Texte : A A+ A++</div>
+  </nav>
+  <main>
+    <div class="barre-haut"><span class="chercher">Chercher un artiste, un album, un morceau</span><span class="bouton principal">+ Ajouter un album</span></div>
+    <p style="margin:10px 0 0"><span class="bouton petit">← Revenir à ma liste</span></p>
+    <h2>VARIATIONS GOLDBERG <span style="font:400 20px 'Segoe UI'">· J.-S. BACH</span></h2>
+    <div class="fiche-detail">
+      <div class="colonne-jaquette">
+        <div class="jaquette grande carree vide">Pas encore de jaquette</div>
+        <p class="note">Internet n'a rien trouvé ? Mettez la vôtre :</p>
+        <p><span class="bouton petit principal">Coller une image</span></p>
+        <p class="note" style="font-size:15px">(clic droit sur une image, « Copier l'image », puis ce bouton)</p>
+        <p><span class="bouton petit">Choisir une image sur l'ordinateur…</span></p>
+        <p><span class="bouton petit">Chercher sur Internet</span></p>
+      </div>
+      <div>
+        <div class="carte"><h3>Ce que vous avez noté</h3>
+          <dl><dt>Genre</dt><dd>CLASSIQUE</dd><dt>Support</dt><dd>CD</dd><dt>Je l'ai</dt><dd>oui</dd></dl>
+          <p style="margin:10px 0 0"><span class="bouton">Modifier cet album</span></p>
+        </div>
+        <div class="carte"><h3>Ce qu'Internet a ajouté</h3>
+          <dl><dt>1re sortie</dt><dd><b>1990</b></dd><dt>C'est</dt><dd>un album (pas un live, ni une compilation)</dd><dt>Label</dt><dd>Deutsche Grammophon</dd><dt>Durée</dt><dd><b>47 min</b></dd></dl>
+          <p class="source">MusicBrainz, consulté le 10/12/2026. <span class="bouton petit">Mettre à jour</span></p>
+        </div>
+      </div>
+      <div>
+        <div class="carte"><h3>Les morceaux <span class="note" style="font-weight:400">(vos titres ; la durée vient d'Internet)</span></h3>
+          <table class="pistes"><tr><td class="n">1</td><td>ARIA</td><td class="duree">4 min 53</td></tr><tr><td class="n">2</td><td>VARIATION 1</td><td class="duree">2 min 54</td></tr><tr><td class="n">3</td><td>VARIATION 2</td><td class="duree">3 min 46</td></tr><tr><td class="n">4</td><td>VARIATION 3</td><td class="duree">4 min 22</td></tr><tr><td class="n">5</td><td>VARIATION 4</td><td class="duree">4 min 00</td></tr><tr><td class="n">6</td><td>VARIATION 5</td><td class="duree">4 min 07</td></tr><tr><td class="n">7</td><td>VARIATION 6</td><td class="duree">4 min 10</td></tr><tr><td class="n">8</td><td>VARIATION 7</td><td class="duree">4 min 30</td></tr><tr><td class="n">9</td><td>VARIATION 8</td><td class="duree">3 min 57</td></tr><tr><td class="n">10</td><td>VARIATION 9</td><td class="duree">3 min 32</td></tr><tr><td class="n">11</td><td>VARIATION 10</td><td class="duree">3 min 14</td></tr><tr><td class="n">12</td><td>VARIATION 11</td><td class="duree">3 min 08</td></tr></table>
+        </div>
+        <div class="carte"><h3>Mes notes</h3><div class="champ"><div class="case" style="color:#4D5651">(ce qu'elle veut)</div></div></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="explication" style="margin-bottom:40px">
+  <p><b>À regarder surtout :</b> le menu (2 entrées de plus), le rangement (comme ses feuilles), les morceaux d'un album, les jaquettes (gardées sur son PC), et le badge « À acheter (?) » de ses films « N » (à confirmer avec elle). Les jaquettes sont ici des emplacements : les vraies images restent sur son PC et ne vont jamais dans Git.</p>
+</div>
+</body>
+</html>

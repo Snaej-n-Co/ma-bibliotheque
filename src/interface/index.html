@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="fr" data-taille="1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Ma bibliothèque</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="cadre-app">
+
+<!-- Le menu de gauche (la « reliure ») : en haut ce qu'elle fait souvent, en bas ce qu'elle fait rarement ;
+     tout en bas, toujours visibles : la sauvegarde, la taille du texte et « ↶ Défaire » (refonte du 10/12/2026) -->
+<aside class="reliure" aria-label="Menu">
+  <div class="marque">
+    <h1>Ma bibliothèque</h1>
+    <p id="compteurs" class="compteurs">Ouverture de vos livres…</p>
+  </div>
+  <nav class="onglets" aria-label="Mes listes">
+    <button type="button" class="onglet" data-vue="classement">Mes livres</button>
+    <button type="button" class="onglet" data-vue="auteurs">Par auteur</button>
+    <button type="button" class="onglet" data-vue="musique">Ma musique</button>
+    <button type="button" class="onglet" data-vue="films">Mes films</button>
+    <button type="button" class="onglet" data-vue="chiffres">Mes chiffres</button>
+    <button type="button" class="onglet" data-vue="fiches">Fiches des auteurs</button>
+    <button type="button" class="onglet" data-vue="protege">Protège-livres</button>
+    <span class="separation" aria-hidden="true"></span>
+    <button type="button" class="onglet discret" data-vue="mon-classement">Mon classement</button>
+    <button type="button" class="onglet discret" data-vue="sauvegardes">Sauvegardes</button>
+    <button type="button" class="onglet discret" data-vue="reglages" id="btn-reglages">Réglages</button>
+    <button type="button" class="onglet discret" data-vue="aide">Aide</button>
+  </nav>
+  <div class="pied-menu">
+    <p class="ligne-sauvegarde"><button type="button" class="lien" id="ligne-sauvegarde" hidden></button></p>
+    <div class="taille" role="group" aria-label="Taille du texte">
+      <span>Texte</span>
+      <button type="button" data-taille="1" aria-pressed="true" aria-label="Texte normal">A</button>
+      <button type="button" data-taille="2" aria-pressed="false" aria-label="Texte plus grand">A+</button>
+      <button type="button" data-taille="3" aria-pressed="false" aria-label="Texte très grand">A++</button>
+    </div>
+    <!-- Toujours visible ici, tant qu'il y a quelque chose à défaire : il ne cache plus rien -->
+    <button type="button" id="btn-defaire" hidden></button>
+    <button type="button" class="onglet lien-menu" data-vue="historique">Mes dernières actions</button>
+  </div>
+</aside>
+
+<div class="contenu">
+
+<!-- Chercher et ajouter : toujours en haut, sur tous les écrans -->
+<header class="barre-haut" id="barre-haut">
+  <div class="recherche">
+    <label for="q" class="sr">Chercher un auteur, un titre ou une édition</label>
+    <div class="ligne-recherche">
+      <svg class="loupe" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="8.5" cy="8.5" r="6" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M13 13l5 5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Chercher un auteur, un titre, une édition">
+      <button type="button" id="q-effacer">Effacer</button>
+    </div>
+  </div>
+  <span class="boutons-ajout">
+    <button type="button" class="principal" id="btn-ajouter">+ Ajouter un livre</button>
+    <button type="button" id="btn-pile">+ Ajouter une pile</button>
+  </span>
+</header>
+
+<!-- La petite visite : un bandeau qui ne cache rien (premier-lancement.js) -->
+<aside id="visite" class="visite" hidden aria-labelledby="visite-titre"></aside>
+
+<main id="principal">
+  <!-- Le premier lancement chez elle : son tableur de départ est lu tout seul (premier-lancement.js) -->
+  <section id="vue-bienvenue" hidden aria-labelledby="bienvenue-titre">
+    <h2 id="bienvenue-titre" class="titre-ecran" tabindex="-1">Bienvenue dans « Ma bibliothèque »</h2>
+    <div id="bienvenue-contenu"></div>
+  </section>
+
+  <!-- La liste de ses livres -->
+  <section id="vue-liste" aria-labelledby="titre-liste">
+    <div class="titre-page">
+      <h2 id="titre-liste" class="titre-ecran" tabindex="-1">Mes livres</h2>
+      <p id="resultat" class="resultat" aria-live="polite"></p>
+      <fieldset class="filtre">
+        <legend>Afficher</legend>
+        <div class="segments">
+          <label><input type="radio" name="filtre" value="papier"> Papier</label>
+          <label><input type="radio" name="filtre" value="papiernum"> Papier et numériques</label>
+          <label><input type="radio" name="filtre" value="tout"> Tout</label>
+          <label><input type="radio" name="filtre" value="envie"> Liste d'envies</label>
+        </div>
+      </fieldset>
+    </div>
+    <div id="message-haut"></div>
+
+    <div class="cadre-liste">
+      <!-- Reste en haut de l'écran (sous la barre « Chercher ») pendant qu'on fait défiler la liste -->
+      <div class="haut-liste" id="haut-liste" hidden>
+        <div class="ligne-aller">
+          <nav class="aller-a" id="aller-a" aria-label="Aller à"></nav>
+          <details class="legende" id="legende">
+            <summary>Les couleurs des auteurs</summary>
+            <p class="legende-auteurs">Comme dans votre tableur, le nom de l'auteur :
+              <span class="auteur s-F">en rouge</span>, une femme ;
+              <span class="auteur t-numerique">en gras italique</span>, un livre numérique ;
+              <span class="auteur t-envie">en gris</span> (<span class="auteur t-envie s-F">en rose</span> pour une femme), un livre à acheter.
+              Le n° est la place du livre sur l'étagère, dans son pays.</p>
+          </details>
+        </div>
+        <table class="colonnes" id="colonnes" aria-hidden="true"></table>
+      </div>
+      <div class="liste" id="liste">
+        <div class="vide"><p>Ouverture de vos livres…</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- « Ma musique » (étape 14) : ses albums, comme sa feuille « musique » (musique.js) -->
+  <section id="vue-musique" hidden aria-labelledby="musique-titre">
+    <div class="titre-page">
+      <h2 id="musique-titre" class="titre-ecran" tabindex="-1">Ma musique</h2>
+      <p id="musique-resultat" class="resultat" aria-live="polite"></p>
+    </div>
+    <nav class="mu-aller" id="musique-aller" aria-label="Aller à un genre"></nav>
+    <div id="message-musique"></div>
+    <div id="musique-liste"></div>
+  </section>
+
+  <!-- « Mes films » (étape 15) : ses films par réalisateur, ses films d'animation dans ses groupes (films.js) -->
+  <section id="vue-films" hidden aria-labelledby="films-titre">
+    <div class="titre-page">
+      <h2 id="films-titre" class="titre-ecran" tabindex="-1">Mes films</h2>
+      <p id="films-resultat" class="resultat" aria-live="polite"></p>
+    </div>
+    <nav class="mu-aller" id="films-aller" aria-label="Aller à"></nav>
+    <div id="message-films"></div>
+    <div id="films-liste"></div>
+  </section>
+
+  <!-- La fiche détaillée d'un film ou d'un album (fiche-media.js) -->
+  <section id="vue-fiche-media" hidden aria-labelledby="fiche-media-titre">
+    <p class="fm-retour"><button type="button" data-fiche-media="revenir">← Revenir à ma liste</button></p>
+    <h2 id="fiche-media-titre" class="titre-ecran" tabindex="-1"></h2>
+    <div id="message-fiche-media"></div>
+    <div id="fiche-media-contenu"></div>
+  </section>
+
+  <!-- La fiche d'une personne : un réalisateur, un acteur, un artiste, et son œuvre dans ce qu'elle a (fiche-personne.js) -->
+  <section id="vue-fiche-personne" hidden aria-labelledby="fiche-personne-titre">
+    <p class="fm-retour"><button type="button" id="fiche-personne-retour" data-fiche-personne="revenir">← Revenir à ma liste</button></p>
+    <h2 id="fiche-personne-titre" class="titre-ecran" tabindex="-1"></h2>
+    <p class="fp-phrase" id="fiche-personne-phrase"></p>
+    <div id="message-fiche-personne"></div>
+    <div id="fiche-personne-contenu"></div>
+  </section>
+
+  <!-- Ajouter ou modifier un album ou un film (form-media.js) -->
+  <section id="vue-form-media" class="formulaire" hidden aria-labelledby="fm-form-titre">
+    <h2 id="fm-form-titre" class="titre-ecran" tabindex="-1">Ajouter un album</h2>
+    <div class="note-brouillon" id="fm-note-brouillon" hidden>
+      <p>Nous avons gardé ce que vous aviez commencé à écrire.
+        <button type="button" class="lien" data-form-media="effacer-brouillon">Tout effacer et recommencer</button></p>
+    </div>
+    <div class="erreurs" id="fm-erreurs" role="alert" hidden></div>
+    <div class="alerte" id="fm-doublon" role="status" hidden></div>
+    <form id="form-media" novalidate></form>
+  </section>
+
+  <!-- Les dernières actions, pour revenir en arrière -->
+  <section id="vue-historique" hidden aria-labelledby="historique-titre">
+    <h2 id="historique-titre" class="titre-ecran" tabindex="-1">Mes dernières actions</h2>
+    <p class="intro">De la plus récente à la plus ancienne. Pour revenir en arrière, on défait toujours la plus récente d'abord.</p>
+    <div id="message-historique"></div>
+    <div id="historique"></div>
+  </section>
+
+  <!-- Les récapitulatifs : le nombre de livres par pays et par genre, comme ses feuilles « récap » -->
+  <section id="vue-recap" hidden aria-labelledby="recap-titre">
+    <!-- « Mes chiffres » : ses statistiques et ses récapitulatifs, une seule entrée du menu (10/12/2026) -->
+    <nav class="onglets-page" aria-label="Mes chiffres"><button type="button" data-chiffres="stats">Mes statistiques</button><button type="button" data-chiffres="recap" aria-current="page">Récapitulatifs</button></nav>
+    <h2 id="recap-titre" class="titre-ecran" tabindex="-1">Récapitulatifs</h2>
+    <p class="intro">Le nombre de livres par pays et par genre, comme vos feuilles « récap ». Il se recalcule tout seul après chaque ajout.</p>
+    <div id="message-recap"></div>
+    <div class="ligne-recap">
+      <fieldset class="filtre">
+        <legend>Afficher</legend>
+        <div class="segments">
+          <label><input type="radio" name="recap-filtre" value="papier"> Papier</label>
+          <label><input type="radio" name="recap-filtre" value="papiernum"> Papier et numériques</label>
+          <label><input type="radio" name="recap-filtre" value="tout"> Tout</label>
+          <label><input type="radio" name="recap-filtre" value="envie"> Liste d'envies</label>
+        </div>
+      </fieldset>
+      <p class="aller-recap"><label for="recap-aller">Aller au pays</label> <select id="recap-aller"></select></p>
+    </div>
+    <p class="chiffres-recap" id="recap-chiffres" aria-live="polite"></p>
+    <div class="cadre-recap" id="recap-tableau" tabindex="0" role="region"
+      aria-label="Tableau du nombre de livres par pays et par genre (il défile sur le côté et vers le bas)"></div>
+  </section>
+
+  <!-- « Mes statistiques » (étape 13) : ses chiffres, recalculés à chaque ouverture (statistiques.js) -->
+  <section id="vue-stats" hidden aria-labelledby="stats-titre">
+    <!-- « Mes chiffres » : ses statistiques et ses récapitulatifs, une seule entrée du menu (10/12/2026) -->
+    <nav class="onglets-page" aria-label="Mes chiffres"><button type="button" data-chiffres="stats" aria-current="page">Mes statistiques</button><button type="button" data-chiffres="recap">Récapitulatifs</button></nav>
+    <div class="titre-page">
+      <h2 id="stats-titre" class="titre-ecran" tabindex="-1">Mes statistiques</h2>
+      <p class="stats-periode"><label for="stats-periode">Pour</label> <select id="stats-periode"></select></p>
+    </div>
+    <p class="intro" id="stats-intro"></p>
+    <div id="message-stats"></div>
+    <div id="stats-contenu"></div>
+  </section>
+
+  <!-- La fiche d'un auteur -->
+  <section id="vue-fiches" class="formulaire" hidden aria-labelledby="fiches-titre">
+    <h2 id="fiches-titre" class="titre-ecran" tabindex="-1">Fiches des auteurs</h2>
+    <p class="intro">Ses dates, ses lieux, sa nationalité et son pays de rangement. Cherchez un auteur, puis choisissez-le.</p>
+    <div id="message-fiches"></div>
+    <div class="champ">
+      <label for="fiches-q">Chercher un auteur</label>
+      <input id="fiches-q" type="search" autocomplete="off" spellcheck="false" placeholder="Par exemple : Simenon">
+    </div>
+    <div id="fiches-resultats" aria-live="polite"></div>
+    <div id="fiche" hidden>
+      <p class="fm-retour" id="fiches-revenir-p" hidden><button type="button" id="fiches-revenir">← Revenir à ma liste</button></p>
+      <h3 id="fiche-titre" class="sous-titre-ecran" tabindex="-1"></h3>
+      <div class="erreurs" id="fiche-erreurs" role="alert" hidden></div>
+      <form id="form-fiche" class="carte" novalidate>
+        <div class="grille">
+          <div class="champ">
+            <label for="fa-nom">Nom (comme dans vos listes)</label>
+            <input id="fa-nom" autocomplete="off" spellcheck="false" aria-describedby="aide-fa-nom">
+            <p class="aide" id="aide-fa-nom">Le NOM en majuscules, puis le prénom. Ses livres suivent son nom.</p>
+          </div>
+          <div class="champ">
+            <label for="fa-complet">Nom complet, autres noms, pseudonymes</label>
+            <input id="fa-complet" autocomplete="off" spellcheck="false">
+          </div>
+          <div class="champ"><label for="fa-naissance">Naissance (date)</label><input id="fa-naissance" autocomplete="off" placeholder="10/03/1920"></div>
+          <div class="champ"><label for="fa-lieu-naissance">Lieu de naissance</label><input id="fa-lieu-naissance" autocomplete="off"></div>
+          <div class="champ"><label for="fa-deces">Décès (date)</label><input id="fa-deces" autocomplete="off" placeholder="23/06/1959"></div>
+          <div class="champ"><label for="fa-lieu-deces">Lieu de décès</label><input id="fa-lieu-deces" autocomplete="off"></div>
+          <div class="champ"><label for="fa-nationalite">Nationalité</label><input id="fa-nationalite" autocomplete="off"></div>
+          <div class="champ">
+            <label for="fa-sexe">L'auteur est</label>
+            <select id="fa-sexe">
+              <option value="">(je ne sais pas)</option>
+              <option value="H">un homme</option>
+              <option value="F">une femme</option>
+              <option value="O">anonyme ou collectif</option>
+            </select>
+          </div>
+        </div>
+        <div class="champ">
+          <label for="fa-pays">Pays de rangement</label>
+          <p class="aide" id="aide-fa-pays">Il est proposé tout seul pour ses nouveaux livres.</p>
+          <select id="fa-pays" aria-describedby="aide-fa-pays"></select>
+        </div>
+        <fieldset class="type" id="fa-deplacer" hidden>
+          <legend id="fa-deplacer-titre">Et ses livres déjà rangés ?</legend>
+          <div class="radios">
+            <label><input type="radio" name="fa-deplacer" value="non" checked> Ils restent où ils sont (le nouveau pays sert pour ses prochains livres)</label>
+            <label><input type="radio" name="fa-deplacer" value="oui"> <span id="fa-deplacer-oui"></span></label>
+          </div>
+        </fieldset>
+        <div class="actions-form">
+          <button type="submit" class="principal" id="fa-valider">Valider les changements</button>
+          <button type="button" id="fa-annuler">Annuler</button>
+        </div>
+      </form>
+      <!-- Ses livres : ceux qu'elle a, ceux qu'elle veut (sa liste d'envies) -->
+      <h3 class="sous-titre-ecran" id="fiche-livres-titre"></h3>
+      <div id="fiche-livres"></div>
+      <!-- Qui est-il ? Ce qu'il a écrit (étape 10, auteur-internet.js) -->
+      <section class="auteur-internet" id="fiche-auteur-internet" aria-labelledby="ai-titre"></section>
+    </div>
+  </section>
+
+  <!-- Mon classement : genres, zones et pays, et leur ordre -->
+  <section id="vue-mon-classement" hidden aria-labelledby="classement-titre">
+    <h2 id="classement-titre" class="titre-ecran" tabindex="-1">Mon classement</h2>
+    <p class="intro">L'ordre de vos étagères : vos livres se rangent par genre, puis zone, puis pays, puis auteur et titre.
+      Changez cet ordre avec « Monter » et « Descendre ». Les n° sur l'étagère ne changent pas : ils repartent de 1 à chaque pays.
+      Chaque changement se défait avec « ↶ Défaire ».</p>
+    <div id="message-classement"></div>
+    <div class="choix-classement" role="group" aria-label="Que voulez-vous ranger ?">
+      <button type="button" class="onglet-classement" data-partie="genres" aria-pressed="true">Les genres</button>
+      <button type="button" class="onglet-classement" data-partie="zones" aria-pressed="false">Les zones et les pays</button>
+    </div>
+    <div id="classement-liste"></div>
+  </section>
+
+  <!-- Les sauvegardes : d'abord ce qui rassure, puis l'export ; ce qui sert en cas de problème est à part, en dessous -->
+  <section id="vue-sauvegardes" hidden aria-labelledby="sauvegardes-titre">
+    <h2 id="sauvegardes-titre" class="titre-ecran" tabindex="-1">Sauvegardes</h2>
+    <div id="message-sauvegardes"></div>
+    <div class="deux-cartes">
+      <div class="carte">
+        <h3 class="titre-carte">Vos sauvegardes</h3>
+        <div class="encadre-sauvegarde" id="sauv-etat"></div>
+        <div class="actions-form">
+          <button type="button" class="principal" id="sauv-maintenant">Sauvegarder maintenant</button>
+          <button type="button" id="sauv-dossier">Choisir le dossier des sauvegardes…</button>
+        </div>
+      </div>
+      <div class="carte">
+        <h3 class="titre-carte">Mettre vos livres dans un tableur</h3>
+        <p>Un fichier avec les mêmes colonnes que votre tableur, vos listes « par genre et pays », votre musique et vos films.
+          Il est rangé dans vos Documents. Vos livres restent aussi ici.</p>
+        <div class="actions-form">
+          <button type="button" id="export-ods">Créer le fichier pour LibreOffice (.ods)</button>
+          <button type="button" id="export-xlsx">Créer le fichier pour Excel (.xlsx)</button>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="sous-titre-ecran">En cas de problème</h3>
+    <div class="carte discrete">
+      <h4 class="titre-carte">Reprendre mon tableur à jour</h4>
+      <p>Si vous avez ajouté des livres dans votre tableur LibreOffice depuis l'installation, le logiciel peut le
+        relire en entier. À faire <strong>une seule fois, au début</strong> : ensuite, ajoutez vos livres ici. Votre tableur
+        n'est pas modifié, et une sauvegarde est faite avant.</p>
+      <div class="actions-form">
+        <button type="button" id="reprise-choisir">Choisir mon tableur…</button>
+      </div>
+      <div id="reprise-zone"></div>
+    </div>
+    <div class="carte discrete">
+      <h4 class="titre-carte">Revenir à une sauvegarde</h4>
+      <p>En dernier recours, si quelque chose s'est mal passé. Pour défaire une seule action, utilisez plutôt
+        «&nbsp;↶&nbsp;Défaire&nbsp;», en bas à gauche.</p>
+      <div id="sauv-liste"></div>
+    </div>
+    <p class="intro">Pour la personne qui vous aide : « Préparer un rapport » est dans « Aide ».</p>
+  </section>
+
+  <!-- L'aide : comment faire, les couleurs des auteurs, la petite visite, et le rapport pour la personne qui l'aide -->
+  <section id="vue-aide" hidden aria-labelledby="aide-titre">
+    <h2 id="aide-titre" class="titre-ecran" tabindex="-1">Aide</h2>
+    <div class="aide-grille">
+      <div class="carte">
+        <h3 class="titre-carte">Comment faire</h3>
+        <dl class="comment-faire">
+          <dt>Trouver un livre</dt>
+          <dd>Tapez quelques mots du titre ou de l'auteur dans la case « Chercher », en haut. Pas besoin d'accents ni de majuscules.</dd>
+          <dt>Ajouter un livre</dt>
+          <dd>« + Ajouter un livre », en haut à droite. Sa place sur l'étagère s'affiche à côté, avant de ranger.</dd>
+          <dt>Retour de brocante</dt>
+          <dd>« + Ajouter une pile » : ce qui est pareil pour toute la pile une seule fois, puis les livres un par un.</dd>
+          <dt>Un livre de la liste d'envies, acheté</dt>
+          <dd>« Je l'ai acheté », sur sa ligne. Il passe sur l'étagère.</dd>
+          <dt>Corriger ou supprimer un livre</dt>
+          <dd>Cliquez sur son titre, puis « Modifier ce livre ».</dd>
+          <dt>Ses disques et ses films</dt>
+          <dd>« Ma musique » et « Mes films », dans le menu : la case « Chercher » cherche alors dans vos disques ou vos films. « + Ajouter un album / un film », en haut à droite.</dd>
+          <dt>Tout ce qu'on a d'un acteur, d'un artiste</dt>
+          <dd>Cliquez sur son nom. « ← Revenir » ramène là d'où vous venez.</dd>
+          <dt>Une jaquette, un résumé</dt>
+          <dd>Sur la fiche d'un livre, d'un film ou d'un album : « Chercher les infos sur Internet ». Pour mettre votre image : « Coller une image ».</dd>
+          <dt>Ses comptes</dt>
+          <dd>« Mes chiffres » : vos achats, vos genres, et « Le saviez-vous ? ».</dd>
+          <dt>Une erreur ?</dt>
+          <dd>« ↶ Défaire », en bas à gauche, remet les choses comme avant. Plusieurs fois s'il le faut. « Mes dernières actions » montre ce qui a été fait.</dd>
+          <dt>Écrire plus gros</dt>
+          <dd>« A+ » ou « A++ », en bas à gauche.</dd>
+        </dl>
+      </div>
+      <div>
+        <div class="carte">
+          <h3 class="titre-carte">Les couleurs des auteurs</h3>
+          <p>Comme dans votre tableur, le nom de l'auteur :
+            <span class="auteur s-F">en rouge</span>, une femme ;
+            <span class="auteur t-numerique">en gras italique</span>, un livre numérique ;
+            <span class="auteur t-envie">en gris</span> (<span class="auteur t-envie s-F">en rose</span> pour une femme), un livre à acheter.</p>
+        </div>
+        <div class="carte">
+          <h3 class="titre-carte">La petite visite</h3>
+          <p>Les 5 étapes montrées le premier jour.</p>
+          <div class="actions-form"><button type="button" id="visite-revoir">Revoir la petite visite</button></div>
+        </div>
+        <div class="carte">
+          <h3 class="titre-carte">En cas de souci</h3>
+          <p>« Préparer un rapport » crée un petit fichier dans vos Documents, à envoyer à la personne qui vous aide.
+            Il contient le nombre de vos livres, vos sauvegardes et vos dernières actions (avec leurs titres). Rien n'est envoyé tout seul.</p>
+          <div class="actions-form"><button type="button" id="rapport-preparer">Préparer un rapport</button></div>
+          <div id="rapport-zone"></div>
+        </div>
+        <div class="carte" id="carte-mise-a-jour">
+          <h3 class="titre-carte">Mise à jour</h3>
+          <div id="mise-a-jour-zone" aria-live="polite"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Une pile de livres, 1 : ce qui est pareil pour toute la pile -->
+  <section id="vue-pile-debut" class="formulaire" hidden aria-labelledby="pile-titre">
+    <h2 id="pile-titre" class="titre-ecran" tabindex="-1">Ajouter une pile de livres</h2>
+    <p class="intro"><span class="etape">Étape 1 sur 2</span> Ce qui est pareil pour toute la pile : vous le remplissez une seule fois.
+      Ensuite, vous tapez les livres un par un ; chacun est rangé dès que vous cliquez sur « Ranger ».</p>
+    <div class="erreurs" id="pile-erreurs" role="alert" hidden></div>
+    <form id="form-pile" class="carte" novalidate>
+      <fieldset class="type">
+        <legend>1. Ces livres sont…</legend>
+        <div class="radios">
+          <label><input type="radio" name="pile-type" value="papier" checked> des livres papier (ils vont sur l'étagère)</label>
+          <label><input type="radio" name="pile-type" value="numerique"> des livres numériques</label>
+          <label><input type="radio" name="pile-type" value="envie"> des livres à acheter (liste d'envies)</label>
+        </div>
+      </fieldset>
+      <div class="champ" id="pile-champ-date">
+        <label for="pile-date">2. Date d'achat</label>
+        <input id="pile-date" type="date" min="1800-01-01" max="2200-12-31">
+      </div>
+      <fieldset class="type" id="pile-champ-prix">
+        <legend>3. Prix</legend>
+        <div class="radios">
+          <label><input type="radio" name="pile-prix" value="meme" checked> le même pour tous les livres de la pile</label>
+          <div class="champ sous-champ" id="pile-champ-montant">
+            <label for="pile-montant">Prix d'un livre (en euros, facultatif)</label>
+            <span class="avec-unite"><input id="pile-montant" inputmode="decimal" autocomplete="off" placeholder="1,00" aria-describedby="err-pile-montant"> <span class="unite-monnaie" translate="no">€</span></span>
+            <p class="erreur" id="err-pile-montant"></p>
+          </div>
+          <label><input type="radio" name="pile-prix" value="chacun"> différent pour chaque livre (vous le tapez à chaque fois)</label>
+        </div>
+      </fieldset>
+      <div class="champ">
+        <label for="pile-genre">4. Genre (facultatif)</label>
+        <p class="aide" id="aide-pile-genre">Si toute la pile est du même genre, il sera déjà choisi pour chaque livre (vous pourrez le changer). Sinon, laissez « au cas par cas ».</p>
+        <select id="pile-genre" aria-describedby="aide-pile-genre"></select>
+      </div>
+      <div class="actions-form">
+        <button type="submit" class="principal" id="pile-commencer">Commencer : livre 1 →</button>
+        <button type="button" id="pile-annuler">Annuler</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Une pile de livres, 3 : la fin, dans l'ordre des étagères -->
+  <section id="vue-pile-fin" hidden aria-labelledby="pile-fin-titre">
+    <h2 id="pile-fin-titre" class="titre-ecran" tabindex="-1"></h2>
+    <p class="intro" id="pile-fin-intro"></p>
+    <div id="pile-fin-liste"></div>
+    <div class="actions-form">
+      <button type="button" class="principal" id="pile-fin-retour">Revenir à mes livres</button>
+      <button type="button" id="pile-fin-autre">Ajouter une autre pile</button>
+      <button type="button" class="vert" id="pile-fin-protege" hidden>Faire les protège-livres de cette pile</button>
+      <span class="espace"></span>
+      <button type="button" class="defaire-ligne" id="pile-fin-defaire" hidden>↶ Défaire toute la pile…</button>
+    </div>
+    <div class="confirmation" id="pile-fin-confirm" role="alertdialog" aria-labelledby="pile-fin-question" hidden>
+      <p id="pile-fin-question"></p>
+      <button type="button" class="danger plein" id="pile-fin-oui">Oui, défaire toute la pile</button>
+      <button type="button" id="pile-fin-non">Non, garder ces livres</button>
+    </div>
+  </section>
+
+  <!-- La fiche d'un livre (étape 7) : un clic sur son titre (fiche-livre.js) -->
+  <section id="vue-fiche-livre" hidden aria-labelledby="fiche-livre-titre">
+    <div class="actions-form retour"><button type="button" class="lien" id="fiche-revenir">← Revenir à ma liste</button></div>
+    <h2 id="fiche-livre-titre" class="titre-ecran titre-livre-fiche" tabindex="-1"></h2>
+    <p class="fiche-livre-auteur" id="fiche-livre-auteur"></p>
+    <div class="actions-form actions-fiche">
+      <button type="button" id="fiche-modifier">Modifier ce livre</button>
+      <button type="button" class="vert" id="fiche-achete" hidden>Je l'ai acheté</button>
+    </div>
+    <div id="message-fiche-livre"></div>
+    <div class="fiche-livre">
+      <div>
+        <div class="encadre-place carte" id="fiche-place"></div>
+        <div class="carte">
+          <dl class="fiche-infos" id="fiche-infos"></dl>
+          <!-- Internet (étape 9) : les infos de l'édition, leur source, et « Chercher les infos sur Internet » -->
+          <div class="fiche-internet" id="fiche-internet">
+            <div id="fiche-internet-infos"></div>
+            <div class="actions-form">
+              <button type="button" id="fiche-internet-chercher">Chercher les infos sur Internet</button>
+              <button type="button" id="fiche-internet-effacer" hidden>Effacer les infos d'Internet</button>
+            </div>
+            <p class="aide" id="fiche-internet-etat" aria-live="polite"></p>
+          </div>
+          <div class="fiche-protege" id="fiche-protege" hidden>
+            <p id="fiche-protege-etat"></p>
+            <button type="button" id="fiche-protege-ajouter">Ajouter à ma feuille de protège-livres</button>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="champ">
+          <label for="fiche-resume">Résumé (la 4e de couverture)</label>
+          <p class="aide" id="aide-resume">Vous pouvez le recopier, ou le coller. Il est gardé tout seul, au fur et à mesure.</p>
+          <textarea id="fiche-resume" rows="9" spellcheck="true" aria-describedby="aide-resume etat-resume fiche-resume-source"></textarea>
+          <p class="etat" id="etat-resume" aria-live="polite"></p>
+          <div id="fiche-resume-source" hidden></div>
+        </div>
+        <div class="champ">
+          <label for="fiche-notes">Mes notes <span class="facultatif">(facultatif)</span></label>
+          <p class="aide" id="aide-notes">Par exemple : lu en 2023, offert par…, prêté à…</p>
+          <textarea id="fiche-notes" rows="4" spellcheck="true" aria-describedby="aide-notes etat-notes"></textarea>
+          <p class="etat" id="etat-notes" aria-live="polite"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Chercher les infos d'un livre sur Internet (étape 9) : ses éditions, puis « avant / après » (internet.js) -->
+  <section id="vue-internet" hidden aria-labelledby="internet-titre">
+    <div class="actions-form retour"><button type="button" class="lien" id="internet-revenir">← Revenir à la fiche du livre</button></div>
+    <h2 id="internet-titre" class="titre-ecran" tabindex="-1"></h2>
+    <div id="message-internet"></div>
+    <div id="internet-contenu"></div>
+  </section>
+
+  <!-- Les protège-livres (étape 8) : sa feuille, l'aperçu à l'échelle, les retouches, l'impression (protege-livres.js) -->
+  <section id="vue-protege" hidden aria-labelledby="protege-titre">
+    <h2 id="protege-titre" class="titre-ecran" tabindex="-1">Mes protège-livres</h2>
+    <p class="intro">Mettez vos livres sur la feuille, vérifiez l'aperçu de chacun, retouchez si besoin, puis imprimez en bas de la page.</p>
+    <div id="message-protege"></div>
+    <div id="protege-contenu"></div>
+  </section>
+
+  <!-- Les réglages : les couleurs de l'écran (couleurs.js), ses formats de livres, son imprimante, ses protège-livres (reglages.js) -->
+  <section id="vue-reglages" class="formulaire" hidden aria-labelledby="reglages-titre">
+    <h2 id="reglages-titre" class="titre-ecran" tabindex="-1">Réglages</h2>
+    <div id="message-reglages"></div>
+    <div id="reglages-langue"></div>
+    <div id="reglages-couleurs"></div>
+    <div id="reglages-contenu"></div>
+  </section>
+
+  <!-- Ajouter ou modifier un livre (et, pour une pile : l'étape 2, un livre à la fois).
+       À gauche les cases ; à droite, toujours visible : où il va se ranger (et, pour une pile, « Ma pile ») -->
+  <section id="vue-form" class="formulaire" hidden aria-labelledby="form-titre">
+    <h2 id="form-titre" class="titre-ecran" tabindex="-1">Ajouter un livre</h2>
+    <p class="pile-entete" id="pile-entete" hidden></p>
+    <div class="pile-range" id="pile-range" role="status" hidden></div>
+    <p class="intro" id="form-intro">Dites d'abord si vous l'avez acheté, puis remplissez les 4 cases. Sa place sur l'étagère s'affiche à côté.</p>
+    <div class="note-brouillon" id="note-brouillon" hidden>
+      <p>Nous avons gardé ce que vous aviez commencé à écrire.
+        <button type="button" class="lien" id="brouillon-effacer">Tout effacer et recommencer</button></p>
+    </div>
+    <div class="erreurs" id="form-erreurs" role="alert" hidden></div>
+
+    <div class="form-et-pile">
+    <form id="form-livre" novalidate>
+      <!-- La première question : acheté, ou souhaité ? (dans une pile, la réponse est dans « ce qui est commun ») -->
+      <fieldset class="type type-ligne">
+        <legend>Vous l'avez acheté, ou vous souhaitez l'acheter ?</legend>
+        <div class="radios segments">
+          <label><input type="radio" name="type" value="papier" checked> Je l'ai acheté, en papier</label>
+          <label><input type="radio" name="type" value="numerique"> Je l'ai acheté, en numérique</label>
+          <label><input type="radio" name="type" value="envie"> Je souhaite l'acheter</label>
+        </div>
+      </fieldset>
+
+      <div class="carte carte-form">
+      <div class="champ">
+        <label for="f-auteur">1. Auteur</label>
+        <input id="f-auteur" list="liste-auteurs" autocomplete="off" spellcheck="false" placeholder="NOM Prénom, par exemple : VIAN Boris" aria-describedby="aide-auteur etat-auteur err-auteur">
+        <p class="aide" id="aide-auteur">Le NOM en majuscules, puis le prénom. Sans auteur : « - » ou « anonyme ».</p>
+        <datalist id="liste-auteurs"></datalist>
+        <div class="suggestions" id="suggestions" hidden></div>
+        <p class="etat" id="etat-auteur" aria-live="polite"></p>
+        <p class="erreur" id="err-auteur"></p>
+      </div>
+
+      <div class="champ">
+        <label for="f-titre">2. Titre</label>
+        <input id="f-titre" autocomplete="off" spellcheck="false" placeholder="Pour une série : HERCULE POIROT - Mort sur le Nil" aria-describedby="err-titre">
+        <div class="alerte" id="doublon" role="status" hidden></div>
+        <p class="erreur" id="err-titre"></p>
+      </div>
+
+      <div class="grille-2">
+        <div class="champ">
+          <label for="f-genre">3. Genre</label>
+          <select id="f-genre" aria-describedby="err-genre"></select>
+          <p class="erreur" id="err-genre"></p>
+        </div>
+
+        <div class="champ">
+          <label for="f-pays">4. Pays de l'auteur</label>
+          <select id="f-pays" aria-describedby="aide-pays etat-zone err-pays"></select>
+          <p class="aide" id="aide-pays">Tapez les premières lettres du pays pour le trouver vite.</p>
+          <p class="etat" id="etat-zone"></p>
+          <p class="erreur" id="err-pays"></p>
+        </div>
+      </div>
+
+      <fieldset class="details">
+        <legend>Détails (facultatif)</legend>
+        <div class="grille-details">
+          <div class="champ champ-large">
+            <label for="f-edition">Éditeur, collection, numéro</label>
+            <input id="f-edition" autocomplete="off" spellcheck="false" placeholder="folio - 1234 - mars 1990">
+          </div>
+          <div class="champ" id="champ-date" data-achat>
+            <label for="f-date">Date d'achat</label>
+            <input id="f-date" type="date" min="1800-01-01" max="2200-12-31">
+          </div>
+          <div class="champ" id="champ-prix" data-achat>
+            <label for="f-prix">Prix (en euros)</label>
+            <input id="f-prix" inputmode="decimal" autocomplete="off" placeholder="1,50" aria-describedby="err-prix">
+            <p class="erreur" id="err-prix"></p>
+          </div>
+          <div class="champ">
+            <label for="f-premiere">Première édition (année)</label>
+            <input id="f-premiere" autocomplete="off" placeholder="1947">
+          </div>
+          <div class="champ">
+            <label for="f-periode">Période</label>
+            <input id="f-periode" list="liste-periodes" autocomplete="off" placeholder="20e">
+            <datalist id="liste-periodes"></datalist>
+          </div>
+          <div class="champ" id="champ-sexe" hidden>
+            <label for="f-sexe">Ce nouvel auteur est</label>
+            <select id="f-sexe">
+              <option value="">(je ne sais pas)</option>
+              <option value="H">un homme</option>
+              <option value="F">une femme</option>
+              <option value="O">anonyme ou collectif</option>
+            </select>
+          </div>
+        </div>
+        <p class="aide" id="note-achat" hidden>La date et le prix d'achat se rempliront quand vous cliquerez sur « Je l'ai acheté ».</p>
+      </fieldset>
+
+      <div class="actions-form">
+        <button type="submit" class="principal" id="f-valider">Ranger ce livre</button>
+        <button type="button" id="f-annuler">Annuler</button>
+        <span class="rappel-place" id="rappel-place" aria-hidden="true"></span>
+        <span class="espace"></span>
+        <button type="button" class="danger" id="f-supprimer" hidden>Supprimer ce livre…</button>
+        <!-- Pour une pile -->
+        <button type="submit" class="principal" id="p-suivant" hidden>Ranger et passer au suivant</button>
+        <button type="button" id="p-dernier" hidden>Ranger, et c'était le dernier</button>
+        <span class="espace" id="p-espace" hidden></span>
+        <button type="button" id="p-sauter" hidden>Sauter ce livre</button>
+        <button type="button" id="p-terminer" hidden>Terminer la pile</button>
+      </div>
+      <div id="confirm-suppr" role="alertdialog" aria-labelledby="confirm-texte" hidden>
+        <p id="confirm-texte"></p>
+        <button type="button" class="danger plein" id="suppr-oui">Oui, le supprimer</button>
+        <button type="button" id="suppr-non">Non, le garder</button>
+      </div>
+      </div>
+    </form>
+    <div class="cote-form">
+      <div class="apercu" id="apercu" aria-live="polite"></div>
+      <aside class="pile-cote" id="pile-cote" aria-labelledby="pile-cote-titre" hidden>
+        <h3 id="pile-cote-titre">Ma pile</h3>
+        <ol id="pile-cote-liste"></ol>
+        <p class="aide">Chaque livre est écrit dès « Ranger » : si l'ordinateur s'éteint, rien n'est perdu.</p>
+      </aside>
+    </div>
+    </div>
+  </section>
+</main>
+</div>
+</div>
+
+<button type="button" id="btn-haut" hidden>↑ Revenir en haut</button>
+<!-- Les pages à imprimer (protège-livres, étiquettes, page d'essai) : cachées à l'écran, seules à l'impression -->
+<div id="impression" aria-hidden="true"></div>
+
+<script src="langue.js"></script>
+<script src="dates.js"></script>
+<script src="outils.js"></script>
+<script src="couleurs.js"></script>
+<script src="app.js"></script>
+<script src="formulaire.js"></script>
+<script src="pile.js"></script>
+<script src="ecran-sauvegardes.js"></script>
+<script src="recap.js"></script>
+<script src="statistiques.js"></script>
+<script src="saviez.js"></script>
+<script src="musique.js"></script>
+<script src="films.js"></script>
+<script src="retours.js"></script>
+<script src="fiche-media.js"></script>
+<script src="fiche-personne.js"></script>
+<script src="form-media.js"></script>
+<script src="fiches-auteurs.js"></script>
+<script src="mon-classement.js"></script>
+<script src="modele.js"></script>
+<script src="premier-lancement.js"></script>
+<script src="fiche-livre.js"></script>
+<script src="dessin-protege.js"></script>
+<script src="protege-livres.js"></script>
+<script src="reglages.js"></script>
+<script src="langues.js"></script>
+<script src="mise-a-jour.js"></script>
+<script src="internet.js"></script>
+<script src="auteur-internet.js"></script>
+</body>
+</html>

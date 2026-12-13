@@ -1,0 +1,1006 @@
+/* Ma bibliothèque : la refonte du 10/12/2026 (docs/cadrage/10-refonte-interface.md), pour une lecture confortable à 70 ans.
+   19 px de base, 3 tailles de texte, de forts contrastes, des boutons avec des mots.
+   Un menu à gauche (la « reliure »), « Chercher » et « Ajouter » toujours en haut, la liste qui commence en haut de l'écran. */
+
+:root {
+  /* Les 4 couleurs qu'une palette change (Réglages › Les couleurs de l'écran, couleurs.js) */
+  --reliure: #1F3A32; --vert: #1E5A45; --laiton-trait: #D2B57A; --papier: #F5F6F2;
+  /* Les nuances qui en découlent toutes seules */
+  --reliure-doux: color-mix(in srgb, var(--reliure) 20%, white);
+  --vert-fonce: color-mix(in srgb, var(--vert) 72%, black);
+  --vert-clair: color-mix(in srgb, var(--vert) 12%, white);
+  --laiton-clair: color-mix(in srgb, var(--laiton-trait) 30%, white);
+  --laiton: color-mix(in srgb, var(--laiton-trait) 75%, black);
+  --laiton-texte: color-mix(in srgb, var(--laiton-trait) 35%, black);
+  --rayure: color-mix(in srgb, var(--reliure) 7%, white);
+  /* Ce qui ne change jamais : le texte, le vert « c'est fait », l'ambre « attention », le rouge « danger » */
+  --carte: #FFFFFF; --texte: #1B201D; --doux: #4D5651; --bord: #D8DCD4; --ligne: #E6E9E2; --trait-fort: #858C83;
+  --ok: #1D5B46; --ok-fonce: #13402F; --ok-clair: #E1EEE6;
+  --bleu: #24497A; --bleu-clair: #E3EBF6;
+  --ambre: #6F4300; --ambre-clair: #FBEBCD;
+  --rouge: #9B1C2E; --rouge-clair: #FBE4E7;
+  --surligne: #FFF0A0; --focus: #C2410C;
+  /* Les lettres : Segoe UI (celle de Windows) pour l'écran, Sitka (de Windows, dessinée pour la lecture) pour les titres */
+  --ui: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  --titre: "Sitka Heading", "Sitka Subheading", "Sitka Text", Georgia, "Times New Roman", serif;
+  --livre: "Sitka Text", "Sitka Small", Georgia, "Times New Roman", serif;
+}
+/* Les barres qui restent en haut (« Chercher », puis « Aller à ») ne cachent rien quand le navigateur amène quelque chose à l'écran */
+html { font-size: 19px; scroll-padding-top: calc(var(--barre-haut, 0px) + var(--haut-barre, 0px) + 6px); scroll-padding-bottom: 4.5rem; }
+html[data-taille="2"] { font-size: 22px; }
+html[data-taille="3"] { font-size: 25px; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--papier); color: var(--texte); line-height: 1.5; font-family: var(--ui); }
+h1, h2, h3, h4 { font-family: var(--titre); line-height: 1.2; font-weight: 600; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+button { font: inherit; cursor: pointer; border: 2px solid var(--trait-fort); background: var(--carte); color: var(--texte);
+         border-radius: .45rem; padding: .4rem .9rem; min-height: 2.6rem; }
+button:hover { border-color: var(--vert); }
+button.principal { background: var(--vert); border-color: var(--vert); color: #fff; font-weight: 600; }
+button.principal:hover { background: var(--vert-fonce); border-color: var(--vert-fonce); }
+button.lien { border: none; background: none; color: var(--vert-fonce); text-decoration: underline; text-underline-offset: .18em;
+              padding: .1rem .2rem; min-height: 0; text-align: left; border-radius: .25rem; }
+button.lien:hover { color: var(--texte); }
+
+/* ================================================================ la charpente : le menu à gauche, le contenu à droite */
+.cadre-app { display: grid; grid-template-columns: auto minmax(0, 1fr); min-height: 100vh; }
+
+/* ---------------------------------------------------------------- le menu (la « reliure ») : il reste en place quand on fait défiler */
+.reliure { position: sticky; top: 0; height: 100vh; width: 13em; box-sizing: border-box; display: flex; flex-direction: column;
+           background: var(--reliure); color: #fff; font-size: 1rem; z-index: 7; }
+/* En A+ et A++, le menu garde sa taille (19 px) : il doit tenir en entier dans la hauteur de son écran (768 px),
+   « ↶ Défaire » compris. C'est la liste et les formulaires qui grossissent. */
+html[data-taille="2"] .reliure, html[data-taille="3"] .reliure { font-size: 19px; }
+.reliure :focus-visible { outline-color: #FFB27A; }
+.marque { padding: .55em 1em .3em; } /* un peu resserré le 10/12/2026 : le menu doit tenir avec « Ma musique » et « Mes films » */
+.marque h1 { margin: 0; font-size: 1.3em; color: #fff; }
+/* Les compteurs sont lus par les lecteurs d'écran ; à l'écran, le nombre de livres est en haut de la liste */
+.compteurs { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: 0; }
+/* Un peu resserré le 10/12/2026 pour « Mes statistiques » (étape 13) : le menu tient toujours en entier dans 1366 × 689,
+   « ↶ Défaire » compris (test/fenetre/refonte.test.js) */
+nav.onglets { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: .04em; padding: .15em 0 .25em .5em; }
+.onglet { flex: none; text-align: left; border: none; border-radius: .45em 0 0 .45em; background: transparent; color: #fff;
+          padding: .3em .8em; min-height: 0; font-weight: 400; }
+.onglet:hover { background: rgba(255, 255, 255, .1); }
+.onglet[aria-current="page"] { background: var(--papier); color: var(--texte); font-weight: 600; box-shadow: inset 4px 0 0 var(--laiton-trait); }
+.onglet.discret { font-size: .9em; padding: .21em .9em; color: var(--reliure-doux); }
+.onglet.discret[aria-current="page"] { color: var(--texte); font-size: .95em; }
+.separation { flex: none; height: 1px; background: rgba(255, 255, 255, .16); margin: .28em .8em .28em .3em; }
+/* En bas du menu, toujours visibles : la sauvegarde, la taille du texte, « ↶ Défaire » et les dernières actions */
+.pied-menu { flex: none; display: flex; flex-direction: column; gap: .3em; padding: .45em .8em .55em; border-top: 1px solid rgba(255, 255, 255, .16); }
+.ligne-sauvegarde { margin: 0; }
+.ligne-sauvegarde button.lien { color: #CFE6D8; font-size: .84em; line-height: 1.35; text-decoration: none; padding: 0; }
+.ligne-sauvegarde button.lien:hover { color: #fff; text-decoration: underline; }
+.ligne-sauvegarde button.lien.alerte { color: #FFD38A; font-weight: 600; }
+.ligne-sauvegarde .ligne-alerte { display: block; color: #FFD38A; font-weight: 600; }
+.taille { display: flex; align-items: center; gap: .3em; font-size: .84em; color: var(--reliure-doux); }
+.taille button { min-width: 2.4em; min-height: 2em; padding: .05em .35em; border: 1px solid rgba(255, 255, 255, .4); background: transparent;
+                 color: #fff; border-radius: .35em; }
+.taille button:hover { border-color: #fff; }
+.taille button[aria-pressed="true"] { background: #fff; color: var(--reliure); border-color: #fff; font-weight: 700; }
+#btn-defaire { width: 100%; text-align: left; border: 2px solid var(--laiton-trait); background: var(--laiton-clair); color: var(--laiton-texte);
+               border-radius: .5em; padding: .4em .45em; min-height: 0; font-weight: 700; line-height: 1.3; }
+#btn-defaire:hover { background: #fff; }
+/* Deux lignes, jamais plus : sinon le menu dépasse en A++ et « Aide » est coupé */
+#btn-defaire .defaire-quoi, #btn-defaire .defaire-titre { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#btn-defaire .defaire-titre { font-weight: 400; font-size: .84em; }
+.onglet.lien-menu { align-self: flex-start; padding: .05em 0; border-radius: 0; font-size: .84em; text-decoration: underline; text-underline-offset: .2em; }
+.onglet.lien-menu:hover { background: none; }
+.onglet.lien-menu[aria-current="page"] { background: none; color: #fff; box-shadow: none; font-weight: 700; }
+
+/* ---------------------------------------------------------------- la partie droite : « Chercher » et « Ajouter », toujours en haut */
+.contenu { min-width: 0; display: flex; flex-direction: column; }
+.barre-haut { position: sticky; top: 0; z-index: 6; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem;
+              padding: .55rem 1.25rem; background: var(--carte); border-bottom: 1px solid var(--bord); }
+.recherche { flex: 1 1 18rem; max-width: 34rem; min-width: 0; }
+html[data-taille="3"] .recherche { flex-basis: 12rem; }
+@media (max-width: 1200px) { .recherche { flex-basis: 11rem; } } /* 1024 px : « Chercher » et « Ajouter » sur une ligne */
+@media (max-width: 1200px) {
+  html[data-taille="3"] .recherche { flex-basis: 8rem; }
+  html[data-taille="3"] .boutons-ajout button { font-size: .8rem; padding: .3rem .65rem; min-height: 2.3rem; }
+  html[data-taille="3"] #q { font-size: .85rem; }
+}
+.ligne-recherche { position: relative; display: flex; gap: .4rem; }
+.ligne-recherche .loupe { position: absolute; left: .7rem; top: 50%; width: 1em; height: 1em; transform: translateY(-50%); color: var(--doux); pointer-events: none; }
+#q { flex: 1; min-width: 0; font: inherit; height: 2.5em; padding: 0 .7rem 0 2.3rem; border: 2px solid var(--trait-fort); border-radius: .45rem;
+     background: #fff; color: var(--texte); box-sizing: border-box; }
+#q::placeholder { color: #646C66; }
+#q::-webkit-search-cancel-button { display: none; } /* le bouton « Effacer » suffit */
+#q:placeholder-shown + #q-effacer { display: none; } /* « Effacer » seulement quand elle a tapé quelque chose */
+.boutons-ajout { margin-left: auto; display: flex; flex-wrap: wrap; gap: .5rem; }
+.boutons-ajout button { white-space: nowrap; }
+main { flex: 1; min-width: 0; box-sizing: border-box; padding: 1rem 1.25rem 3rem; }
+.intro { margin: 0 0 .8rem; color: var(--doux); max-width: 60rem; }
+
+/* ---------------------------------------------------------------- les titres des écrans, les filtres */
+.titre-ecran { margin: .1rem 0 .5rem; font-size: 1.5rem; color: var(--texte); }
+.titre-ecran:focus { outline: none; }
+.titre-ecran:focus-visible { outline: 3px solid var(--focus); }
+.sous-titre-ecran { margin: 1.6rem 0 .5rem; font-size: 1.2rem; color: var(--texte); }
+.titre-page { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1rem; margin-bottom: .45rem; }
+.titre-page .titre-ecran { margin: 0; }
+.resultat { margin: 0; color: var(--doux); }
+.titre-page fieldset.filtre { margin-left: auto; }
+fieldset.filtre { border: none; padding: 0; margin: 0; min-width: 0; }
+fieldset.filtre legend { float: left; margin: .35rem .6rem 0 0; padding: 0; color: var(--doux); }
+/* Des boutons collés : le choix en cours est coloré, avec sa pastille cochée */
+.segments { display: inline-flex; flex-wrap: wrap; border: 2px solid var(--trait-fort); border-radius: .5rem; overflow: hidden; background: #fff; }
+.segments label { display: flex; align-items: center; gap: .4rem; margin: 0; padding: .28rem .75rem; cursor: pointer; border-left: 1px solid var(--bord); }
+.segments label:first-child { border-left: none; }
+.segments label:has(input:checked) { background: var(--vert-clair); color: var(--vert-fonce); font-weight: 700; box-shadow: inset 0 -3px 0 var(--vert); }
+.segments label:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: -3px; }
+.segments input { width: 1rem; height: 1rem; margin: 0; accent-color: var(--vert); flex: none; }
+
+/* ---------------------------------------------------------------- « Aller à » et la liste */
+/* « Aller à » et les titres des colonnes restent en haut de l'écran, sous la barre « Chercher » */
+.haut-liste { position: sticky; top: var(--barre-haut, 0px); z-index: 3; background: var(--papier); }
+.ligne-aller { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1rem; padding: .3rem 0 .45rem; }
+.aller-a { flex: 0 1 auto; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; }
+.aller-titre { color: var(--doux); font-weight: 400; }
+.aller-a select { font: inherit; max-width: 100%; min-height: 2.2em; padding: .15em .4em; border: 2px solid var(--trait-fort);
+                  border-radius: .4rem; background: #fff; color: var(--texte); cursor: pointer; }
+.aller-a #aller-genre { max-width: 17rem; }
+.aller-a #aller-pays { max-width: 15rem; }
+.aller-a .lettres { display: flex; flex-wrap: wrap; list-style: none; margin: 0; padding: 0; gap: .25em; flex: 1 1 20rem; min-width: 0; }
+.aller-a .lettres button { min-width: 2.1em; min-height: 2.1em; padding: .05em .3em; text-align: center; font-weight: 600; }
+details.legende { margin-left: auto; font-size: .88rem; }
+details.legende summary { cursor: pointer; color: var(--vert-fonce); text-decoration: underline; text-underline-offset: .2em; }
+details.legende[open] { flex-basis: 100%; margin-left: 0; }
+details.legende .legende-auteurs { margin: .25rem 0 0; color: var(--doux); }
+/* En gros texte, la barre qui reste en haut est plus petite : il faut voir assez de livres en dessous */
+html[data-taille="2"] .haut-liste { font-size: .88rem; }
+html[data-taille="3"] .haut-liste { font-size: .8rem; }
+html[data-taille="3"] .aller-a #aller-genre, html[data-taille="3"] .aller-a #aller-pays { max-width: 15rem; }
+@media (max-width: 1100px) {
+  html[data-taille="3"] .aller-a #aller-genre, html[data-taille="3"] .aller-a #aller-pays { max-width: 12rem; }
+  html[data-taille="3"] .aller-a .lettres button { min-width: 1.8em; min-height: 1.9em; }
+}
+
+/* Les colonnes : les mêmes largeurs pour tous les petits tableaux (la liste est découpée en blocs pour rester fluide) */
+table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+th, td { padding: .45rem .6rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--ligne); overflow-wrap: anywhere; }
+col.c-num { width: 3.6rem; } col.c-auteur { width: 21%; } col.c-titre { width: auto; } col.c-edition { width: 19%; }
+col.c-date { width: 8.4rem; } col.c-place { width: 30%; }
+table.colonnes { border: 1px solid var(--bord); border-bottom: none; }
+table.colonnes th { background: var(--rayure); color: var(--doux); font-size: .84em; font-weight: 600; padding-top: .3em; padding-bottom: .3em;
+                    border-bottom: 1px solid var(--bord); }
+table.colonnes th .indice { font-weight: 400; }
+.liste { background: var(--carte); border: 1px solid var(--bord); border-top: none; padding-bottom: 4rem; } /* les dernières lignes passent au-dessus de « Revenir en haut » */
+.liste > .vide { margin: 1rem; }
+/* Le genre : un bandeau couleur de la reliure ; le pays : une ligne claire avec un trait laiton */
+h2.genre, h2.lettre { margin: 0; background: var(--reliure); color: #fff; font-size: 1.12rem; padding: .45rem .7rem; }
+h3.pays { margin: 0; background: var(--rayure); font-family: var(--ui); font-size: 1rem; padding: .4rem .7rem .4rem 1rem;
+          border-bottom: 1px solid var(--bord); box-shadow: inset 4px 0 0 var(--laiton-trait); }
+.nb-titre { font-family: var(--ui); font-weight: 400; font-size: .82rem; margin-left: .7rem; }
+h2 .nb-titre { color: var(--reliure-doux); }
+h3 .nb-titre, h3 .zone { color: var(--doux); }
+h3 .zone { font-weight: 400; font-size: .9rem; }
+h2:focus-visible, h3:focus-visible { outline-offset: -3px; }
+.bloc { content-visibility: auto; contain-intrinsic-block-size: auto 260em; }
+/* Une estimation de la hauteur d'un bloc avant qu'il soit dessiné (environ 2,6 lignes de texte par livre) */
+.bloc.l1 { contain-intrinsic-block-size: auto 26em; } .bloc.l2 { contain-intrinsic-block-size: auto 52em; }
+.bloc.l3 { contain-intrinsic-block-size: auto 78em; } .bloc.l4 { contain-intrinsic-block-size: auto 104em; }
+.bloc.l5 { contain-intrinsic-block-size: auto 130em; } .bloc.l6 { contain-intrinsic-block-size: auto 156em; }
+.bloc.l7 { contain-intrinsic-block-size: auto 182em; } .bloc.l8 { contain-intrinsic-block-size: auto 208em; }
+.bloc.l9 { contain-intrinsic-block-size: auto 234em; }
+td.num { color: var(--doux); font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
+th.num { text-align: right; }
+td.c-titre { font-family: var(--livre); font-size: 1.02em; }
+/* Le nom de l'auteur suit le code de son tableur (sa feuille « classement et légendes ») :
+   normal = un homme, livre papier ; rouge = une femme ; gras italique = livre numérique ;
+   gris = livre à acheter (rose pour une femme). Couleurs foncées pour rester bien lisibles. Elles ne changent jamais. */
+.auteur { font-weight: 400; }
+.auteur.s-F { color: #c00000; }
+.auteur.t-numerique { font-weight: 700; font-style: italic; }
+.auteur.t-envie { color: #666666; }
+.auteur.t-envie.s-F { color: #b0506a; }
+td.edition, td.place { color: var(--doux); font-size: .88rem; }
+td.date { white-space: nowrap; font-size: .9rem; color: var(--doux); }
+td.place .n { color: var(--texte); font-weight: 600; white-space: nowrap; }
+.badge { display: inline-block; padding: .02rem .55rem; border-radius: 1rem; font-family: var(--ui); font-size: .78rem; font-weight: 600;
+         white-space: nowrap; vertical-align: .08em; }
+.c-titre .badge { margin-left: .3rem; }
+.badge.papier { background: var(--ok-clair); color: var(--ok-fonce); }
+.badge.numerique { background: var(--bleu-clair); color: var(--bleu); }
+.badge.envie { background: var(--ambre-clair); color: var(--ambre); }
+mark { background: var(--surligne); color: inherit; padding: 0 .05em; }
+.vide { padding: 1.5rem; border: 2px dashed var(--bord); border-radius: .6rem; text-align: center; background: var(--carte); }
+.vide p { margin: 0 0 1rem; }
+.vide p:last-child { margin-bottom: 0; }
+
+/* ---------------------------------------------------------------- petits écrans et gros texte : rien ne déborde */
+/* La colonne « Édition » laisse la place au titre ; « Acheté le » reste (il porte « Je l'ai acheté ») */
+@media (max-width: 1700px) { html[data-taille="3"] .c-edition { display: none; } }
+@media (max-width: 1400px) { html[data-taille="2"] .c-edition { display: none; } }
+@media (max-width: 1150px) { .c-edition { display: none; } }
+html[data-taille="3"] col.c-auteur { width: 27%; }
+html[data-taille="3"] col.c-num { width: 3.2rem; }
+html[data-taille="3"] col.c-date { width: 7.6rem; }
+html[data-taille="3"] td.date { white-space: normal; }
+html[data-taille="3"] .badge { font-size: .74rem; padding: .02rem .4rem; }
+.sans-n { color: var(--doux); }
+td.place .sans-n { font-style: italic; }
+@media (max-width: 1100px) { .reliure { width: 11.5em; } }
+
+/* « Revenir en haut » : toujours à portée de main dans une si longue liste */
+#btn-haut { position: fixed; right: 1rem; bottom: 1rem; z-index: 5; box-shadow: 0 4px 14px rgba(0, 0, 0, .2); font-weight: 600; }
+
+/* ---------------------------------------------------------------- les cartes : un fond blanc, un trait fin */
+.carte { background: var(--carte); border: 1px solid var(--bord); border-radius: .6rem; padding: .85rem 1.1rem 1rem; margin: 0 0 1rem; min-width: 0; }
+.carte.discrete { background: transparent; }
+.carte > :last-child { margin-bottom: 0; }
+.titre-carte { margin: 0 0 .45rem; font-size: 1.15rem; }
+.carte p { margin: 0 0 .6rem; }
+.deux-cartes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1rem; }
+html[data-taille="3"] .deux-cartes { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 1150px) { .deux-cartes { grid-template-columns: minmax(0, 1fr); } }
+.aide-grille { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 0 1rem; align-items: start; max-width: 78rem; }
+html[data-taille="3"] .aide-grille { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 1150px) { .aide-grille { grid-template-columns: minmax(0, 1fr); } }
+dl.comment-faire { margin: 0; }
+dl.comment-faire dt { font-weight: 700; margin-top: .6rem; }
+dl.comment-faire dt:first-child { margin-top: 0; }
+dl.comment-faire dd { margin: .1rem 0 0; color: var(--doux); }
+
+/* ---------------------------------------------------------------- l'étiquette de place : le seul élément couleur laiton */
+.apercu { background: var(--carte); border: 1px solid var(--bord); border-radius: .6rem; padding: .8rem 1rem 1rem; }
+.apercu .apercu-titre { margin: 0 0 .55rem; font-size: 1.1rem; }
+.apercu p { margin: 0 0 .4rem; }
+.apercu-attente { color: var(--doux); }
+.etiquette-place .cote { display: flex; align-items: center; gap: .9rem; margin-bottom: .7rem; }
+.num-cote { flex: none; min-width: 4.4em; box-sizing: border-box; text-align: center; background: var(--laiton-clair); border: 2px solid var(--laiton-trait);
+            border-radius: .5rem; padding: .2em .55em .3em; color: var(--laiton-texte); }
+.num-cote small { display: block; font-size: .72rem; font-weight: 600; }
+.num-cote b { display: block; font-family: var(--titre); font-size: 1.7rem; line-height: 1.05; color: var(--texte); font-variant-numeric: lining-nums tabular-nums; }
+.num-cote.sans-place b { font-family: var(--ui); font-size: 1rem; line-height: 1.3; padding-top: .1em; }
+.etiquette-place .ou { line-height: 1.35; min-width: 0; }
+.etiquette-place .ou b { display: block; }
+.etiquette-place .ou span { color: var(--doux); font-size: .9rem; }
+ol.rayon { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--bord); }
+ol.rayon li { display: grid; grid-template-columns: 3.2em minmax(0, 1fr); gap: .45em; padding: .3em .3em .3em 0; border-bottom: 1px solid var(--ligne); font-size: .9rem; }
+ol.rayon .n { text-align: right; color: var(--doux); font-variant-numeric: tabular-nums; }
+ol.rayon .t { font-family: var(--livre); overflow-wrap: anywhere; }
+ol.rayon .qui { font-family: var(--ui); color: var(--doux); font-size: .92em; }
+ol.rayon li.ce-livre { background: var(--laiton-clair); box-shadow: inset 4px 0 0 var(--laiton); font-weight: 600; }
+ol.rayon li.ce-livre .n, ol.rayon li.ce-livre .qui { color: var(--laiton-texte); }
+
+/* ---------------------------------------------------------------- les couleurs de l'écran (Réglages, couleurs.js) */
+.reglage-couleurs h3 { margin: 0 0 .2rem; font-size: 1.15rem; }
+.reglage-couleurs h4 { margin: .9rem 0 .45rem; font-size: 1rem; }
+.reglage-couleurs h4 .choisi { font-family: var(--ui); font-weight: 600; font-size: .85rem; color: var(--vert-fonce); }
+.palettes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr)); gap: .6rem; margin: .5rem 0 0; }
+.palette { text-align: left; padding: .4rem .4rem .35rem; border: 2px solid var(--bord); border-radius: .55rem; background: #fff; font-weight: 400; min-height: 0; }
+.palette[aria-pressed="true"] { border-color: var(--vert); box-shadow: 0 0 0 2px var(--vert); }
+.palette .mini { display: grid; grid-template-columns: 30% 1fr; height: 3.2em; border-radius: .3rem; overflow: hidden; border: 1px solid rgba(0, 0, 0, .12); }
+.palette .fond-menu { display: block; background: var(--m-menu); }
+.palette .fond-papier { display: flex; flex-direction: column; justify-content: center; gap: .25em; padding: 0 .45em; background: var(--m-papier); }
+.palette .fond-action { display: block; height: .7em; width: 70%; border-radius: .2em; background: var(--m-action); }
+.palette .fond-etiquette { display: block; height: .55em; width: 45%; border-radius: .2em; border: 1px solid var(--m-etiquette);
+                           background: color-mix(in srgb, var(--m-etiquette) 30%, white); }
+.palette .nom { display: block; margin-top: .3em; font-size: .9rem; font-weight: 600; }
+.palette .nom small { font-weight: 400; color: var(--doux); }
+.perso { display: grid; grid-template-columns: minmax(13rem, 16rem) minmax(0, 1fr); gap: .8rem; align-items: start; }
+html[data-taille="3"] .perso { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 1150px) { .perso { grid-template-columns: minmax(0, 1fr); } }
+.choix-roles { display: flex; flex-direction: column; gap: .35rem; }
+.choix-couleur { display: flex; align-items: center; gap: .55rem; text-align: left; padding: .3rem .55rem; border: 2px solid var(--bord); border-radius: .5rem;
+                 background: #fff; font-weight: 400; min-height: 0; }
+.choix-couleur[aria-pressed="true"] { border-color: var(--vert); background: var(--vert-clair); font-weight: 600; }
+.choix-couleur small { display: block; font-weight: 400; font-size: .8rem; color: var(--doux); font-variant-numeric: tabular-nums; }
+.pastille { flex: none; width: 1.7em; height: 1.7em; border-radius: .35em; border: 2px solid var(--trait-fort); background: var(--pastille); }
+.editeur-couleur { border: 1px solid var(--bord); border-radius: .55rem; padding: .6rem .85rem .7rem; }
+.codes { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .45rem .8rem; align-items: center; }
+.codes > label, .codes > span:not(.cases) { font-weight: 600; font-size: .92rem; }
+.codes .cases { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; }
+.case-code { display: inline-flex; align-items: center; gap: .3rem; color: var(--doux); font-size: .92rem; }
+.reglage-couleurs .codes input { font: inherit; width: 4.2em; max-width: none; padding: .1em .35em; min-height: 2.1em; padding: .1em .35em; box-sizing: border-box; border: 2px solid var(--trait-fort); border-radius: .35rem;
+               background: #fff; color: var(--texte); font-variant-numeric: tabular-nums; }
+.reglage-couleurs .codes input.large { width: 7em; text-transform: uppercase; }
+.nuancier { margin-left: auto; position: relative; display: inline-flex; align-items: center; min-height: 2.1em; padding: .1em .7em; border: 2px solid var(--trait-fort);
+            border-radius: .45rem; background: #fff; cursor: pointer; font-size: .92rem; }
+.nuancier:hover { border-color: var(--vert); }
+.nuancier:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+.contraste { margin: .55rem 0 0; font-size: .9rem; }
+.contraste strong { color: var(--ok); }
+.contraste.refuse { color: var(--rouge); font-weight: 600; }
+.contraste.refuse strong { color: var(--rouge); }
+.reglage-couleurs > .actions-form { margin-top: .8rem; }
+
+/* ================================================================ étape 2 : ajouter, modifier, supprimer, défaire */
+
+/* ---------------------------------------------------------------- les boutons */
+button:disabled { opacity: .6; cursor: wait; }
+button.petit { padding: .15rem .55rem; min-height: 2.1rem; font-size: .88rem; }
+button.vert { border-color: var(--vert); color: var(--vert-fonce); background: var(--vert-clair); font-weight: 600; }
+button.vert:hover { background: #cfe5d8; }
+button.danger { border-color: var(--rouge); color: var(--rouge); background: var(--carte); }
+button.danger.plein { background: var(--rouge); color: #fff; }
+button.danger:hover { background: var(--rouge-clair); }
+button.danger.plein:hover { background: #7d1424; }
+
+/* ---------------------------------------------------------------- « Je l'ai acheté » dans la liste ; le livre qui vient d'être rangé */
+td.c-date button, td.c-place button { white-space: normal; text-align: left; line-height: 1.2; padding-top: .2rem; padding-bottom: .2rem; }
+html[data-taille="2"] td.c-date button, html[data-taille="3"] td.c-date button { font-size: .8rem; padding: .1rem .4rem; min-height: 1.9rem; }
+/* Le livre qui vient d'être rangé : couleur laiton, comme son étiquette */
+tr.nouveau > td { background: var(--laiton-clair); }
+tr.nouveau > td:first-child { box-shadow: inset 4px 0 0 var(--laiton); }
+.badge.marque { background: var(--laiton-texte); color: #fff; margin-left: .4rem; }
+
+/* ---------------------------------------------------------------- le message après une action : sous la ligne du livre, sans rien cacher */
+.message { background: #fff; border: 3px solid var(--ok); border-radius: .6rem; padding: .7rem 1rem; margin: .2rem 0 .8rem; max-width: 60rem; }
+.message.attention { border-color: var(--ambre); }
+.message p { margin: 0 0 .5rem; }
+.message .boutons { display: flex; flex-wrap: wrap; gap: .5rem; }
+.message:focus { outline: 3px solid var(--focus); outline-offset: 2px; }
+tr.message-ligne > td { background: var(--laiton-clair); padding: .2rem .6rem .6rem; border-bottom: 3px solid var(--ok); }
+tr.message-ligne .message { margin: 0; }
+#message-haut:empty, #message-historique:empty { display: none; }
+
+
+/* ---------------------------------------------------------------- les dernières actions */
+.table-historique { max-width: 62rem; }
+.table-historique col.h-quand { width: 14rem; }
+.table-historique col.h-bouton { width: 13rem; }
+.table-historique th { background: var(--rayure); font-size: .9em; border-bottom: 2px solid var(--bord); }
+.table-historique td.quand { color: var(--doux); }
+.table-historique tr.defait .quoi { text-decoration: line-through; color: var(--doux); }
+.etiquette { display: inline-block; font-size: .8rem; padding: 0 .45rem; border-radius: 1rem; background: #ECEEE8; color: var(--doux); }
+.defaire-ligne { border-color: var(--laiton-trait); background: var(--laiton-clair); color: var(--laiton-texte); font-weight: 600; }
+#message-historique .message { margin-bottom: 1rem; }
+
+/* ---------------------------------------------------------------- le formulaire (repris du POC 1) */
+.formulaire { max-width: 62rem; }
+#vue-form { max-width: 82rem; }
+.formulaire .champ { margin: 0 0 1.1rem; }
+.formulaire .champ > label, .formulaire fieldset legend { font-weight: 700; font-size: 1.05rem; }
+.formulaire .champ > label { display: block; }
+.formulaire .aide { margin: .15rem 0 .2rem; color: var(--doux); font-size: .84rem; }
+.formulaire input, .formulaire select { font: inherit; width: 100%; max-width: 36rem; padding: .45rem .6rem; border: 2px solid var(--trait-fort);
+                                    border-radius: .4rem; background: #fff; color: var(--texte); min-height: 2.6rem; box-sizing: border-box; }
+.formulaire [aria-invalid="true"] { border-color: var(--rouge); background: var(--rouge-clair); }
+.formulaire .erreur { color: var(--rouge); font-weight: 600; margin: .3rem 0 0; }
+.formulaire .erreur:empty, .formulaire .etat:empty { display: none; }
+.formulaire .etat { margin: .35rem 0 0; }
+.formulaire .etat.ok { color: var(--ok); font-weight: 600; }
+.suggestions { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; margin-top: .35rem; }
+.alerte { background: var(--ambre-clair); border-left: 6px solid var(--ambre); padding: .6rem .9rem; border-radius: .4rem; margin-top: .5rem; max-width: 40rem; }
+.alerte p { margin: 0 0 .4rem; }
+.alerte p:last-child { margin-bottom: 0; }
+.formulaire fieldset.type { border: 1px solid var(--bord); background: var(--carte); border-radius: .6rem; padding: .5rem 1rem .7rem; margin: 0 0 1.1rem; min-width: 0; }
+.formulaire fieldset.type legend { padding: 0 .4rem; }
+/* « Ce livre : » en une ligne de boutons collés, au-dessus des cases */
+.formulaire fieldset.type.type-ligne { border: none; background: none; padding: 0; margin: 0 0 .8rem; }
+.formulaire fieldset.type-ligne legend { margin: 0 0 .3rem; padding: 0; font-weight: 700; font-size: 1.05rem; }
+.radios.segments > label { margin: 0; max-width: none; border: none; border-left: 1px solid var(--bord); border-radius: 0; padding: .35rem .8rem; gap: .45rem; }
+.radios.segments > label:first-child { border-left: none; }
+.radios.segments > label:has(input:checked) { background: var(--vert-clair); }
+.formulaire .radios.segments input[type="radio"] { width: 1.05rem; height: 1.05rem; }
+.radios > label { display: flex; align-items: center; gap: .7rem; padding: .5rem .8rem; border: 2px solid var(--bord); border-radius: .5rem;
+                margin: .35rem 0; max-width: 34rem; cursor: pointer; font-weight: 400; }
+.radios > label:has(input:checked) { border-color: var(--vert); background: var(--vert-clair); font-weight: 600; }
+.radios > label:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+.formulaire .radios input[type="radio"] { width: 1.3rem; height: 1.3rem; min-height: 0; margin: 0; accent-color: var(--vert); flex: none; }
+.formulaire fieldset.details { border: none; border-top: 1px solid var(--bord); padding: .5rem 0 0; margin: .3rem 0 .4rem; min-width: 0; }
+.formulaire fieldset.details legend { padding: 0 .5rem 0 0; color: var(--doux); font-size: .95rem; }
+.grille-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1rem; }
+.grille-details { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, .8fr); gap: 0 1rem; }
+.formulaire .grille-details .champ { margin-bottom: .7rem; }
+.formulaire .grille-details label { font-weight: 700; display: block; }
+html[data-taille="3"] .grille-details { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+html[data-taille="3"] .grille-details .champ-large { grid-column: 1 / -1; }
+.carte-form { padding-bottom: .9rem; }
+/* La place du livre (et « Ma pile ») : à droite des cases, elle reste visible pendant qu'elle tape */
+.form-et-pile { display: grid; grid-template-columns: minmax(0, 1fr) minmax(15rem, 21rem); gap: 0 1.1rem; align-items: start; }
+.form-et-pile > form { display: contents; } /* ses morceaux se rangent dans la grille ; les événements passent toujours par le formulaire */
+.form-et-pile fieldset.type-ligne { grid-column: 1 / -1; }
+.form-et-pile .carte-form { grid-column: 1; grid-row: 2; }
+.form-et-pile .cote-form { grid-column: 2; grid-row: 2; }
+html[data-taille="2"] .form-et-pile { grid-template-columns: minmax(0, 1fr) minmax(12rem, 17rem); }
+html[data-taille="3"] .form-et-pile { grid-template-columns: minmax(0, 1fr) minmax(11rem, 14rem); }
+.cote-form { position: sticky; top: calc(var(--barre-haut, 0px) + .8rem); display: flex; flex-direction: column; gap: .9rem; min-width: 0; }
+/* Un écran étroit en gros texte : les cases s'empilent, l'étiquette reste à côté */
+@media (max-width: 1200px) {
+  html[data-taille="2"] .grille-2, html[data-taille="3"] .grille-2,
+  html[data-taille="3"] .grille-details { grid-template-columns: minmax(0, 1fr); }
+}
+/* Vraiment plus de place à côté : l'étiquette passe AU-DESSUS des cases (jamais sous « Ranger »),
+   et un rappel de la place s'affiche à côté de « Ranger ce livre » */
+@media (max-width: 900px) {
+  .form-et-pile, html[data-taille="2"] .form-et-pile, html[data-taille="3"] .form-et-pile { grid-template-columns: minmax(0, 1fr); }
+  .form-et-pile .cote-form { position: static; grid-column: 1; grid-row: 2; margin-bottom: 1rem; }
+  .form-et-pile .carte-form { grid-column: 1; grid-row: 3; }
+  .grille-2, .grille-details { grid-template-columns: minmax(0, 1fr); }
+  .rappel-place:not(:empty) { display: inline; }
+}
+.rappel-place { display: none; font-weight: 600; color: var(--laiton-texte); }
+.grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); gap: .3rem 1.2rem; }
+.formulaire .grille .champ { margin-bottom: .8rem; }
+.formulaire .grille label { font-weight: 700; display: block; }
+.actions-form { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+.carte-form .actions-form { margin-top: .4rem; }
+.actions-form .espace { flex: 1; }
+#f-valider { font-size: 1.1rem; padding: .55rem 1.4rem; }
+.erreurs { background: var(--rouge-clair); border-left: 6px solid var(--rouge); padding: .6rem 1rem; border-radius: .4rem; margin: 0 0 1rem; max-width: 44rem; }
+.erreurs p { margin: 0; font-weight: 600; }
+.erreurs ul { margin: .3rem 0 0; }
+.erreurs .suggestions { margin-top: .6rem; }
+.erreurs:focus { outline: 3px solid var(--focus); outline-offset: 2px; }
+.note-brouillon { background: var(--bleu-clair); border-left: 6px solid var(--bleu); padding: .5rem 1rem; border-radius: .4rem; margin: 0 0 1rem; max-width: 44rem; }
+.note-brouillon p { margin: 0; }
+#confirm-suppr { margin-top: 1rem; background: var(--rouge-clair); border: 2px solid var(--rouge); border-radius: .5rem; padding: .7rem 1rem; max-width: 40rem; }
+#confirm-suppr p { margin: 0 0 .6rem; font-weight: 600; }
+#confirm-suppr button { margin: .2rem .4rem .2rem 0; }
+.alerte ul, .erreurs ul { margin: .2rem 0 .5rem; padding-left: 1.4rem; }
+
+/* ================================================================ étape 3 : une pile de livres */
+.etape { display: inline-block; background: var(--vert-fonce); color: #fff; border-radius: 1rem; padding: 0 .6rem; margin-right: .4rem;
+         font-size: .85rem; font-weight: 600; }
+.formulaire .radios .sous-champ { margin: .1rem 0 .5rem 2.8rem; max-width: 24rem; }
+.avec-unite { display: inline-flex; align-items: center; gap: .4rem; font-weight: 600; }
+.formulaire .avec-unite input { width: 8em; }
+.formulaire .prix-sous-titre input { max-width: 10rem; }
+.formulaire .sous-champ label { font-weight: 600; font-size: .95rem; }
+.pile-entete { margin: 0 0 .6rem; padding: .45rem .8rem; background: var(--rayure); border-radius: .4rem; max-width: 52rem; }
+.pile-entete button.lien { margin-left: .3rem; }
+.pile-range { background: var(--ok-clair); border: 2px solid var(--ok); border-radius: .5rem; padding: .55rem .9rem; margin: 0 0 .8rem; max-width: 52rem; }
+.pile-range.attention { background: var(--ambre-clair); border-color: var(--ambre); }
+.pile-range p { margin: 0; }
+.pile-cote { border: 1px solid var(--bord); border-radius: .6rem; padding: .7rem 1rem; background: var(--carte); }
+.pile-cote h3 { margin: 0 0 .4rem; font-size: 1.1rem; }
+.pile-cote ol { margin: 0 0 .6rem; padding-left: 1.6rem; }
+.pile-cote li { margin: 0 0 .35rem; overflow-wrap: anywhere; }
+.pile-cote .n { color: var(--doux); white-space: nowrap; }
+.pile-cote .vide-pile { color: var(--doux); font-style: italic; }
+.badge.etait-envie { background: var(--ambre-clair); color: var(--ambre); white-space: normal; }
+/* La fin de la pile */
+.table-pile { max-width: 70rem; margin: .4rem 0 1rem; }
+.table-pile th { background: var(--rayure); font-size: .9em; border-bottom: 2px solid var(--bord); }
+.table-pile col.p-place { width: 6.5rem; }
+.table-pile col.p-ou { width: 30%; }
+.table-pile col.p-auteur { width: 24%; }
+.table-pile td.num { font-weight: 700; color: var(--texte); }
+.table-pile td.ou { color: var(--doux); font-size: .92rem; }
+.confirmation { margin-top: 1rem; background: var(--rouge-clair); border: 2px solid var(--rouge); border-radius: .5rem; padding: .7rem 1rem; max-width: 44rem; }
+.confirmation p { margin: 0 0 .6rem; font-weight: 600; }
+.confirmation button { margin: .2rem .4rem .2rem 0; }
+.message .boutons button.danger.plein { font-weight: 600; }
+
+/* ================================================================ étape 4 : ne jamais rien perdre */
+.encadre-sauvegarde { background: var(--ok-clair); border-left: 6px solid var(--ok); padding: .6rem 1rem; border-radius: .4rem;
+                      margin: 0 0 1rem; max-width: 56rem; }
+.encadre-sauvegarde.alerte { background: var(--ambre-clair); border-left-color: var(--ambre); }
+.encadre-sauvegarde p { margin: 0 0 .35rem; overflow-wrap: anywhere; }
+.encadre-sauvegarde p:last-child { margin-bottom: 0; }
+.alerte-texte { color: var(--ambre); font-weight: 600; }
+#message-sauvegardes .message { margin: 1rem 0; }
+.table-sauvegardes { max-width: 60rem; }
+.table-sauvegardes th { background: var(--rayure); font-size: .9em; border-bottom: 2px solid var(--bord); }
+.table-sauvegardes col.s-quand { width: 16rem; }
+.table-sauvegardes col.s-livres { width: 7rem; }
+.table-sauvegardes col.s-bouton { width: 12rem; }
+.table-sauvegardes td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.table-sauvegardes .confirm-ligne > td { background: var(--rouge-clair); }
+.table-sauvegardes .confirmation { margin: 0; }
+html[data-taille="3"] .table-sauvegardes col.s-quand { width: 10rem; }
+html[data-taille="3"] .table-sauvegardes col.s-livres { width: 5rem; }
+html[data-taille="3"] .table-sauvegardes col.s-bouton { width: 11.5rem; }
+html[data-taille="3"] .table-sauvegardes button { white-space: nowrap; }
+
+/* ================================================================ étape 5 : récapitulatifs, fiches des auteurs, mon classement */
+/* Les récapitulatifs : le tableau défile dans son cadre (sur le côté et vers le bas) ; la colonne « Pays » et la ligne
+   des genres restent visibles */
+.chiffres-recap { margin: .6rem 0; }
+.cadre-recap { overflow: auto; max-width: 100%; max-height: calc(100vh - 14rem); min-height: 12rem; border: 2px solid var(--bord); border-radius: .4rem; }
+.cadre-recap:focus-visible { outline: 3px solid var(--focus); }
+table.recap { width: auto; min-width: 100%; table-layout: auto; font-size: .92rem; }
+table.recap th, table.recap td { padding: .3rem .45rem; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--ligne); }
+table.recap thead th { position: sticky; top: 0; z-index: 2; background: var(--rayure); vertical-align: bottom; white-space: normal;
+                       min-width: 4.6rem; max-width: 7rem; font-size: .82rem; line-height: 1.2; text-align: center; }
+table.recap th[scope="row"], table.recap thead th.coin { position: sticky; left: 0; z-index: 1; background: var(--carte); text-align: left;
+                       min-width: 11rem; max-width: 14rem; white-space: normal; }
+table.recap thead th.coin { z-index: 3; background: var(--rayure); }
+table.recap tr.zone th, table.recap tr.zone td { background: var(--rayure); font-weight: 700; }
+table.recap tr.p th { padding-left: 1.3rem; font-weight: 400; }
+table.recap td.zero { color: #9AA096; }
+table.recap td.total, table.recap th.total { font-weight: 700; background: var(--rayure); }
+table.recap tfoot th, table.recap tfoot td { position: sticky; bottom: 0; background: var(--rayure); font-weight: 700; border-top: 2px solid var(--texte); }
+table.recap tfoot th { z-index: 2; }
+
+/* Les fiches des auteurs */
+.resultats-auteurs { list-style: none; padding: 0; margin: .2rem 0 1rem; columns: 2 22rem; }
+.resultats-auteurs li { margin: 0 0 .3rem; break-inside: avoid; }
+.resultats-auteurs .doux { color: var(--doux); font-size: .9rem; }
+#fiche { border-top: 2px solid var(--bord); margin-top: 1rem; padding-top: .4rem; }
+.table-fiche { max-width: 60rem; }
+.table-fiche th { background: var(--rayure); font-size: .9em; border-bottom: 2px solid var(--bord); }
+.table-fiche col.f-place { width: 4.5rem; }
+.table-fiche col.f-ou { width: 32%; }
+.table-fiche col.f-type { width: 7rem; }
+.table-fiche td.num { text-align: right; color: var(--doux); }
+.table-fiche td.ou { color: var(--doux); font-size: .92rem; }
+#message-fiches .message, #message-classement .message, #message-recap .message { margin: .6rem 0 1rem; }
+
+/* Mon classement */
+.choix-classement { display: flex; flex-wrap: wrap; gap: .4rem; margin: .4rem 0 1rem; }
+.onglet-classement[aria-pressed="true"] { background: var(--vert-clair); border-color: var(--vert); font-weight: 700; }
+.liste-classement { list-style: none; margin: 0 0 1rem; padding: 0; max-width: 62rem; }
+.liste-classement > li { border-bottom: 1px solid var(--ligne); }
+.ligne-classement { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .8rem; padding: .35rem .2rem; }
+.ligne-classement .nom { flex: 1 1 18rem; min-width: 0; overflow-wrap: anywhere; }
+.ligne-classement .doux { color: var(--doux); font-size: .9rem; }
+.boutons-classement { display: flex; flex-wrap: wrap; gap: .3rem; }
+.boutons-classement button:disabled { opacity: .45; cursor: default; }
+.liste-classement.zones > li.zone { border: 2px solid var(--bord); border-radius: .5rem; margin: 0 0 .8rem; padding: .2rem .6rem .4rem; background: var(--carte); }
+.liste-classement.zones > li.zone > .ligne-classement .nom { font-weight: 700; }
+.liste-classement.pays { margin: 0 0 .3rem 1.4rem; }
+.liste-classement.pays > li { border-bottom: 1px dashed var(--ligne); }
+.ajout-pays { margin: .2rem 0 .2rem 1.4rem; }
+.ajout-classement { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; margin: .4rem 0 1rem; padding: .6rem .8rem;
+                    border: 2px dashed var(--bord); border-radius: .5rem; max-width: 62rem; }
+.cl-input { font: inherit; padding: .35rem .5rem; border: 2px solid var(--trait-fort); border-radius: .4rem; background: #fff; color: var(--texte);
+            min-height: 2.4rem; box-sizing: border-box; max-width: 100%; }
+input.cl-input { width: 18rem; }
+.ligne-classement + .message { margin: .2rem 0 .6rem 1rem; }
+.erreur-ajout { flex-basis: 100%; margin: 0; color: var(--rouge); font-weight: 600; }
+.erreur-ajout:empty { display: none; }
+.ligne-recap { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.5rem; margin: 0 0 .4rem; }
+.aller-recap { margin: 0; }
+.aller-recap label { color: var(--doux); }
+.aller-recap select { font: inherit; padding: .2rem .4rem; border: 2px solid var(--trait-fort); border-radius: .4rem; background: #fff; max-width: 100%; }
+table.recap tr.choisi th, table.recap tr.choisi td { background: var(--surligne); }
+
+/* Un titre très long (un recueil et toutes ses nouvelles) : 3 lignes, puis « Voir tout le titre » */
+.titre-coupe { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
+.titre-coupe.ouvert { display: inline; -webkit-line-clamp: unset; line-clamp: none; overflow: visible; }
+button.voir-tout { font-size: .85rem; margin-top: .1rem; }
+
+/* ---------------------------------------------------------------- étape 6 : le premier lancement et la petite visite */
+body.premier-lancement nav.onglets,
+body.premier-lancement .pied-menu,
+body.premier-lancement .barre-haut,
+body.premier-lancement #btn-haut { display: none !important; }
+#vue-bienvenue { max-width: 60rem; }
+progress.attente { display: block; width: 100%; max-width: 28rem; height: 1.1rem; margin: .4rem 0 .2rem; accent-color: var(--vert); }
+.visite { background: #fff8e1; border: 3px solid #b77900; border-radius: .6rem; margin: .8rem 1.25rem .2rem; padding: .4rem .9rem .55rem;
+  max-width: 62rem; box-shadow: 0 4px 14px rgba(0, 0, 0, .12); }
+.visite h2 { font-size: 1.15rem; color: var(--texte); margin: .1rem 0 .2rem; }
+.visite h2:focus { outline: none; }
+.visite p { margin: 0 0 .45rem; }
+.visite .boutons { display: flex; flex-wrap: wrap; gap: .5rem; }
+.visite-entete { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .3rem 1rem; color: var(--doux); font-size: .9rem; }
+.visite-cible { outline: 4px solid #b77900 !important; outline-offset: 4px; border-radius: .3rem; }
+.message ul.a-classer { margin: .1rem 0 .5rem; padding-left: 1.4rem; }
+.message ul.a-classer li { margin: .15rem 0; }
+
+/* ---------------------------------------------------------------- étape 7 : la fiche du livre */
+/* Le titre, dans la liste : un lien discret vers la fiche du livre */
+button.lien.titre-livre { color: inherit; font: inherit; text-align: left; padding: 0; min-height: 0; white-space: normal;
+  text-decoration: underline; text-decoration-color: #8A9188; text-underline-offset: .2em; cursor: pointer; }
+button.lien.titre-livre:hover { color: var(--vert-fonce); text-decoration-color: currentColor; }
+tr.vu > td { background: var(--surligne); transition: background 1s; }
+#vue-fiche-livre { max-width: 75rem; }
+.titre-livre-fiche { font-family: var(--livre); font-size: 1.65rem; margin-bottom: .2rem; }
+#vue-fiche-livre .aide { margin: .1rem 0 .35rem; color: var(--doux); font-size: .88rem; }
+.retour { margin-bottom: .3rem; }
+.fiche-livre-auteur { margin: 0 0 .6rem; font-size: 1.05rem; color: var(--doux); }
+.actions-fiche { margin-bottom: .9rem; }
+.fiche-livre-auteur button.lien { font-weight: 600; padding: 0; min-height: 0; }
+.fiche-livre { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 1rem 1.4rem; align-items: start; }
+@media (max-width: 1150px) { .fiche-livre { grid-template-columns: minmax(0, 1fr); } }
+html[data-taille="3"] .fiche-livre { grid-template-columns: minmax(0, 1fr); }
+.encadre-place:empty { display: none; }
+.fiche-infos { display: grid; grid-template-columns: minmax(8rem, max-content) minmax(0, 1fr); gap: .35rem 1rem; margin: 0 0 1rem; }
+.fiche-infos dt { font-weight: 700; color: var(--doux); }
+.fiche-infos dd { margin: 0; overflow-wrap: anywhere; }
+#vue-fiche-livre .champ { margin-bottom: 1.2rem; }
+#vue-fiche-livre .champ > label { font-weight: 700; font-size: 1.05rem; display: block; }
+#vue-fiche-livre .facultatif { font-weight: 400; color: var(--doux); }
+#vue-fiche-livre textarea { box-sizing: border-box; width: 100%; font: inherit; line-height: 1.45; border: 2px solid var(--trait-fort); border-radius: .4rem; padding: .45rem .6rem; background: #fff; resize: vertical; }
+#vue-fiche-livre .etat { margin: .3rem 0 0; min-height: 1.4em; }
+#vue-fiche-livre .etat.ok { color: var(--ok); font-weight: 600; }
+
+
+/* ---------------------------------------------------------------- étape 8 : les protège-livres et les réglages */
+.doux { color: var(--doux); }
+.choix { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .25rem; align-items: center; }
+.choix button[aria-pressed="true"], .puce[aria-pressed="true"] { background: var(--vert); border-color: var(--vert); color: #fff; font-weight: 600; }
+.champ-ligne { display: flex; flex-wrap: wrap; gap: .35rem .6rem; align-items: center; margin-top: .25rem; }
+.champ-ligne input[type="text"] { flex: 1 1 10rem; min-width: 0; }
+.mesure { font-weight: 700; min-width: 4.4rem; text-align: center; }
+.etiquette-reglage { font-weight: 700; margin: 0; }
+.bloc-reglage { padding: .55rem 0; border-bottom: 1px solid var(--ligne); }
+.bloc-reglage:last-child { border-bottom: none; }
+.bloc-reglage > label { font-weight: 700; display: block; }
+.bloc-reglage > label.normal { font-weight: 400; margin-top: .3rem; }
+.bloc-reglage > label.case { display: flex; gap: .5rem; align-items: center; }
+.bloc-reglage .aide { color: var(--doux); font-size: .9rem; margin: .25rem 0 0; }
+#vue-protege input[type="text"], #vue-protege input[type="search"], #vue-protege select {
+  font: inherit; padding: .4rem .55rem; border: 2px solid var(--trait-fort); border-radius: .4rem; background: #fff; color: var(--texte); max-width: 100%; }
+#vue-protege input[type="checkbox"] { width: 1.3rem; height: 1.3rem; }
+/* la feuille : ses livres à gauche, l'ajout à droite */
+.feuille-haut { display: flex; flex-wrap: wrap; gap: .8rem 2rem; align-items: flex-start; margin-bottom: .8rem; }
+.feuille-livres { flex: 1 1 28rem; min-width: 0; }
+.feuille-livres h3, .bloc-impression h3, .editeur-titre { margin: .3rem 0 .5rem; }
+.puces { list-style: none; display: flex; flex-wrap: wrap; gap: .45rem; padding: 0; margin: 0; }
+.puce { text-align: left; line-height: 1.25; padding: .35rem .75rem; max-width: 19rem; display: flex; flex-direction: column; }
+.puce .puce-titre { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+.puce small { font-size: .8rem; color: var(--doux); }
+.puce[aria-pressed="true"] small { color: #e6f2ec; }
+.feuille-ajout { flex: 0 1 26rem; min-width: min(100%, 17rem); }
+.feuille-ajout label { font-weight: 700; display: block; }
+.feuille-ajout .aide { color: var(--doux); font-size: .9rem; margin: .1rem 0 .3rem; }
+.feuille-ajout input { width: 100%; box-sizing: border-box; }
+.resultats { list-style: none; padding: 0; margin: .3rem 0; max-height: 18rem; overflow: auto; border: 1px solid var(--bord); border-radius: .4rem; background: #fff; }
+.resultats:empty { display: none; }
+.resultats li { display: flex; gap: .6rem; align-items: center; justify-content: space-between; padding: .35rem .6rem; border-bottom: 1px solid var(--ligne); }
+.resultats li > span { min-width: 0; overflow-wrap: anywhere; }
+.vide-feuille { border: 2px dashed var(--bord); border-radius: .6rem; padding: 1rem; color: var(--doux); margin: 0; }
+/* l'éditeur : l'aperçu à gauche, les retouches à droite */
+.editeur-titre .doux { font-weight: 400; font-size: .85em; }
+.editeur { display: grid; grid-template-columns: minmax(0, 1fr) minmax(18rem, 27rem); gap: 1.2rem; align-items: start; }
+html[data-taille="2"] .editeur, html[data-taille="3"] .editeur { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 1100px) { .editeur { grid-template-columns: minmax(0, 1fr); } }
+.pl-apercu svg { width: 100%; height: auto; display: block; background: #fff; border: 1px solid #bbb; box-shadow: 0 2px 8px rgba(0, 0, 0, .12); }
+.pl-apercu svg.etiquette-seule { width: auto; max-width: 100%; height: 24rem; margin: 0 auto; }
+.pl-apercu > p { margin: .4rem 0; font-size: .9rem; }
+.plier { font-size: .92rem; margin: .4rem 0 0; padding-left: 1.4rem; }
+.reglages-livre { border: 2px solid var(--bord); border-radius: .6rem; padding: .4rem .9rem; background: #fff; min-width: 0; }
+.reglages-livre .message { margin: .4rem 0 0; }
+.bloc-impression { margin-top: 1.4rem; border-top: 2px solid var(--bord); padding-top: .6rem; }
+.bloc-impression .aide { color: var(--doux); font-size: .92rem; max-width: 60rem; }
+.actions-danger { margin-top: 1.6rem; }
+/* les réglages */
+.formats { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr)); gap: 1rem; margin: .6rem 0 1rem; }
+fieldset.format { border: 2px solid var(--bord); border-radius: .6rem; padding: .5rem .9rem .8rem; background: #fff; min-width: 0; }
+fieldset.format legend { font-family: var(--titre); font-size: 1.1rem; padding: 0 .3rem; }
+.grille-format { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: .2rem .8rem; }
+.grille-format .champ:first-child { grid-column: 1 / -1; }
+#vue-reglages .champ { margin: 0 0 .6rem; }
+#vue-reglages input[type="number"] { width: 5.5rem; }
+#vue-reglages textarea { font: inherit; width: 100%; box-sizing: border-box; padding: .4rem .55rem; border: 2px solid var(--trait-fort); border-radius: .4rem; resize: vertical; }
+#vue-reglages .erreur { color: var(--rouge); font-weight: 600; margin: 0 0 .4rem; }
+#vue-reglages .erreur:empty { display: none; }
+.deux-colonnes { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6rem; margin-top: 1.2rem; }
+html[data-taille="3"] .deux-colonnes { grid-template-columns: 1fr; }
+@media (max-width: 1100px) { .deux-colonnes { grid-template-columns: 1fr; } }
+.essai-apercu svg { width: 100%; max-width: 34rem; height: auto; display: block; border: 1px solid #bbb; background: #fff; margin: .4rem 0; }
+/* sur la fiche d'un livre */
+.fiche-protege { margin-top: 1rem; border-top: 1px solid var(--ligne); padding-top: .6rem; }
+.fiche-protege p { margin: 0 0 .4rem; }
+
+/* L'impression : seules les pages préparées sortent, à la taille réelle (1 unité du dessin = 1 mm) */
+#impression { display: none; }
+@page { margin: 0; }
+@page a4l { size: 297mm 210mm; margin: 0; }
+@page a3l { size: 420mm 297mm; margin: 0; }
+@page a4p { size: 210mm 297mm; margin: 0; }
+@page a3p { size: 297mm 420mm; margin: 0; }
+@media print {
+  body > *:not(#impression) { display: none !important; }
+  html, body { background: #fff; margin: 0; padding: 0; }
+  #impression { display: block; }
+  .page { break-after: page; overflow: hidden; position: relative; margin: 0; }
+  .page:last-child { break-after: auto; }
+  .page.a4l { page: a4l; width: 297mm; height: 210mm; }
+  .page.a3l { page: a3l; width: 420mm; height: 297mm; }
+  .page.a4p { page: a4p; width: 210mm; height: 297mm; }
+  .page.a3p { page: a3p; width: 297mm; height: 420mm; }
+  .page svg { display: block; width: 100%; height: 100%; }
+}
+.legende-protege { margin: .5rem 0 .2rem; }
+.titre-libreoffice { margin-top: 1.6rem !important; }
+
+/* ---------------------------------------------------------------- étape 9 : Internet */
+.fiche-internet { margin-top: 1rem; border-top: 1px solid var(--ligne); padding-top: .6rem; }
+.fiche-internet h3 { margin: .2rem 0 .4rem; font-size: 1.05rem; }
+.source-internet { color: var(--doux); font-size: .88rem; margin: .3rem 0; overflow-wrap: anywhere; }
+#vue-internet .attente { font-weight: 600; padding: 1rem 0; }
+ol.editions { list-style: none; padding: 0; margin: .5rem 0; max-width: 62rem; }
+ol.editions li { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; justify-content: space-between;
+                 border: 2px solid var(--bord); border-radius: .5rem; padding: .5rem .8rem; margin-bottom: .45rem; background: #fff; }
+ol.editions li > div { flex: 1 1 22rem; min-width: 0; overflow-wrap: anywhere; }
+ol.editions li.probable { border-color: var(--ok); background: var(--ok-clair); }
+ol.editions .sienne { margin: .2rem 0 0; color: var(--ok-fonce); font-weight: 600; }
+table.avant-apres { border-collapse: collapse; max-width: 60rem; width: 100%; margin: .6rem 0; }
+table.avant-apres th, table.avant-apres td { border-bottom: 1px solid var(--ligne); padding: .35rem .5rem; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+table.avant-apres thead th { background: var(--rayure); }
+table.avant-apres tbody th { font-weight: 600; width: 14rem; }
+blockquote.resume-trouve { margin: .5rem 0; padding: .6rem 1rem; border-left: 5px solid var(--bord); background: #fff;
+                           white-space: pre-wrap; max-width: 60rem; }
+#vue-internet label.case { display: flex; gap: .5rem; align-items: center; font-weight: 600; margin: .4rem 0; }
+#vue-internet input[type="checkbox"], #vue-protege input[type="checkbox"] { width: 1.3rem; height: 1.3rem; }
+details.adresse-source { display: inline; }
+details.adresse-source summary { display: inline; cursor: pointer; text-decoration: underline; }
+details.adresse-source[open] { display: block; overflow-wrap: anywhere; }
+.alerte-resume { background: var(--ambre-clair); border-left: 5px solid var(--ambre); padding: .35rem .6rem; margin: .3rem 0; font-size: .92rem; }
+
+/* ---------------------------------------------------------------- étape 10 : la fiche de l'auteur enrichie */
+.auteur-internet { margin: 1.4rem 0; border-top: 2px solid var(--bord); padding-top: .4rem; max-width: 62rem; }
+.auteur-internet h4 { margin: .9rem 0 .3rem; font-family: var(--titre); }
+.auteur-internet .attente { font-weight: 600; padding: .6rem 0; }
+.bio-wiki { margin: .5rem 0 .2rem; }
+ul.oeuvres { list-style: none; padding: 0; margin: .5rem 0; }
+ul.oeuvres li { display: grid; grid-template-columns: 4rem minmax(0, 1fr) auto; gap: .2rem .8rem; align-items: center;
+                padding: .3rem .4rem; border-bottom: 1px solid var(--ligne); }
+ul.oeuvres li.chez-vous { background: var(--ok-clair); }
+ul.oeuvres .annee { color: var(--doux); }
+ul.oeuvres .titre-oeuvre { overflow-wrap: anywhere; }
+ul.oeuvres .statut { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; justify-content: flex-end; }
+html[data-taille="3"] ul.oeuvres li { grid-template-columns: 3.5rem minmax(0, 1fr); }
+html[data-taille="3"] ul.oeuvres .statut { grid-column: 2; justify-content: flex-start; }
+ul.cases-auteur { list-style: none; padding: 0; margin: .3rem 0; }
+.auteur-internet label.case { display: flex; gap: .5rem; align-items: center; font-weight: 400; }
+.auteur-internet input[type="checkbox"] { width: 1.3rem; height: 1.3rem; }
+ul.oeuvres li.message-oeuvre { display: block; background: var(--ok-clair); border-left: 5px solid var(--ok); padding: .45rem .7rem; font-weight: 600; }
+.auteur-internet .message { margin: .4rem 0 .8rem; }
+
+/* ================================================================ « Mes statistiques » (étape 13, docs/cadrage/11-statistiques.md)
+   Le chiffre d'abord, en grand ; les nombres toujours écrits, la barre aide seulement à comparer. La barre suit la couleur
+   des boutons de sa palette (un peu éclaircie) ; « les autres » sont en gris. */
+.stats-periode { margin: 0 0 0 auto; display: flex; align-items: center; gap: .5rem; }
+.stats-periode select { font: inherit; min-height: 2.6rem; padding: .2rem .5rem; border: 2px solid var(--trait-fort); border-radius: .45rem; background: var(--carte); color: var(--texte); }
+.st-cases { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 1rem; }
+html[data-taille="3"] .st-cases { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 1150px) { .st-cases { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.st-case { padding: .7rem 1rem .8rem; }
+.carte h3.st-quoi { margin: 0; font-family: var(--ui); font-size: .9rem; font-weight: 400; color: var(--doux); }
+.carte p.st-chiffre { margin: .15rem 0 .1rem; font-size: 1.75rem; font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.st-chiffre small { font-size: 1rem; font-weight: 600; }
+.carte p.st-detail { margin: 0; font-size: .9rem; color: var(--doux); line-height: 1.35; }
+.st-case button { margin-top: .5rem; }
+table.st-barres { width: 100%; border-collapse: collapse; table-layout: auto; }
+table.st-barres th, table.st-barres td { padding: .16rem 0; vertical-align: middle; border: none; }
+table.st-barres th { text-align: left; font-weight: 400; white-space: nowrap; padding-right: .8rem; width: 1%; }
+table.st-barres td.st-piste { width: auto; min-width: 4rem; }
+.st-barre { display: block; height: .85rem; border-radius: 0 4px 4px 0; background: color-mix(in srgb, var(--vert) 85%, white); }
+tr.st-autres .st-barre { background: #A9B3AC; }
+tr.st-autres th { color: var(--doux); }
+table.st-barres td.st-val { white-space: nowrap; text-align: right; padding-left: .8rem; width: 1%; font-variant-numeric: tabular-nums; }
+.st-doux { color: var(--doux); }
+.carte p.st-note, p.st-note { font-size: .9rem; color: var(--doux); margin: .6rem 0 0; }
+p.st-manques { margin: 0 0 1rem; max-width: 60rem; }
+ol.st-auteurs { list-style: none; margin: 0; padding: 0; }
+ol.st-auteurs li { display: flex; justify-content: space-between; gap: 1rem; padding: .22rem 0; border-bottom: 1px solid var(--ligne); }
+ol.st-auteurs li:last-child { border-bottom: none; }
+.carte p.st-femmes { margin: 0 0 .2rem; }
+.st-grand { font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.titre-carte.st-ecart { margin-top: 1rem; }
+ul.st-curiosites { margin: 0; padding-left: 1.2rem; }
+ul.st-curiosites li { margin: .2rem 0; }
+
+/* ================================================================ « Le saviez-vous ? » (étape 13 bis) : une bêtise à la fois,
+   en haut de « Mes statistiques » ; les duels mis en scène comme un match. Les noms et les scores sont toujours écrits :
+   les couleurs des deux camps (bleu et orange, lisibles aussi par les daltoniens) ne font que décorer. */
+.saviez { border-left: 6px solid var(--laiton-trait); --equipe-a: #1F7FA8; --equipe-b: #C0612B; }
+.carte .saviez-titre, .carte .duel-match { margin: 0; font-family: var(--ui); font-size: .84rem; font-weight: 700; letter-spacing: .08em;
+                                          text-transform: uppercase; color: var(--laiton-texte); }
+.carte .saviez-phrase { display: flex; gap: .7rem; align-items: flex-start; margin: .35rem 0 .6rem; font-family: var(--livre); font-size: 1.2rem; line-height: 1.4; }
+.saviez-phrase b { font-family: var(--ui); }
+.saviez-icone { font-size: 1.8rem; line-height: 1; flex: none; }
+.saviez-pied { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1rem; }
+.saviez-compte { color: var(--doux); font-size: .9rem; }
+.saviez-comment { margin-right: auto; font-size: .9rem; }
+.saviez-comment summary { cursor: pointer; color: var(--vert-fonce); text-decoration: underline; text-underline-offset: .18em; }
+.carte .saviez-comment p { margin: .3rem 0 0; max-width: 50rem; color: var(--doux); }
+.saviez-boutons { display: flex; flex-wrap: wrap; gap: .5rem; }
+.duel .saviez-contenu { text-align: center; }
+.carte h3.duel-nom { margin: .1rem 0 .45rem; font-size: 1.4rem; }
+.carte .duel-photo { display: inline-block; margin: 0 0 .4rem; background: var(--ambre-clair); color: var(--ambre); border-radius: .35rem;
+                     padding: .05rem .6rem; font-weight: 700; font-size: .9rem; }
+.joueurs { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: .8rem; }
+.joueur { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.joueur-icone { font-size: 2.4rem; line-height: 1.1; }
+.joueur-nom { font-weight: 600; }
+.joueur-score { font-size: 2.1rem; font-weight: 800; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.joueur.a .joueur-score { color: var(--equipe-a); }
+.joueur.b .joueur-score { color: var(--equipe-b); }
+.duel-contre { color: var(--doux); font-style: italic; }
+/* La corde : elle part du milieu et glisse vers le gagnant (sa longueur : --a, donnée par saviez.js) */
+.corde { position: relative; display: flex; gap: 3px; height: 1.1rem; margin: .7rem 0 .4rem; }
+.corde-a { display: block; background: var(--equipe-a); border-radius: .55rem 0 0 .55rem; width: var(--a, 50%); animation: tirer-la-corde 1.4s ease-out both; }
+.corde-b { display: block; background: var(--equipe-b); border-radius: 0 .55rem .55rem 0; flex: 1; }
+.corde::after { content: ""; position: absolute; left: 50%; top: -.3rem; bottom: -.3rem; border-left: 2px solid var(--trait-fort); }
+@keyframes tirer-la-corde { from { width: 50%; } }
+@media (prefers-reduced-motion: reduce) { .corde-a { animation: none; } }
+.carte .duel-verdict { margin: .3rem 0 .5rem; font-size: 1.1rem; font-weight: 600; }
+
+/* ================================================================ « Ma musique » (étape 14) : genre → artiste → albums, et leurs morceaux */
+.mu-aller { display: flex; flex-wrap: wrap; gap: .2rem .7rem; align-items: baseline; margin: 0 0 .6rem; }
+.mu-aller span { color: var(--doux); }
+.mu-genre { margin: 0 0 1rem; scroll-margin-top: calc(var(--barre-haut, 0px) + .5rem); }
+h3.mu-titre-genre { margin: 0; background: var(--reliure); color: #fff; font-size: 1.12rem; padding: .45rem .7rem; border-radius: .45rem .45rem 0 0; }
+.mu-compte { font-family: var(--ui); font-size: .84rem; font-weight: 400; opacity: .85; margin-left: .4rem; }
+h4.mu-artiste { margin: 0; background: var(--rayure); font-family: var(--ui); font-size: 1rem; padding: .35rem .7rem .35rem 1rem;
+                border-left: 4px solid var(--laiton-trait); }
+table.mu-albums { width: 100%; border-collapse: collapse; background: var(--carte); table-layout: auto; }
+table.mu-albums td { padding: .35rem .7rem; border-bottom: 1px solid var(--ligne); vertical-align: top; }
+td.mu-titre { font-family: var(--livre); width: 42%; }
+td.mu-support { width: 1%; white-space: nowrap; }
+td.mu-morceaux { color: var(--doux); }
+td.mu-morceaux button.lien { margin-left: .4rem; }
+.mu-sans { color: var(--doux); font-style: italic; font-family: var(--ui); }
+tr.mu-liste-morceaux td { background: #FBFCFA; }
+tr.mu-liste-morceaux ol { margin: .2rem 0 .4rem; padding-left: 2rem; columns: 3 15rem; column-gap: 2rem; }
+tr.mu-liste-morceaux li { break-inside: avoid; padding: .05rem 0; }
+html[data-taille="3"] tr.mu-liste-morceaux ol { columns: 2 14rem; }
+td.mu-support .badge { font-size: .84rem; background: var(--rayure); color: var(--texte); }
+
+/* « Mes chiffres » : ses 2 pages (statistiques, récapitulatifs) sous une seule entrée du menu, avec 2 onglets en haut */
+.onglets-page { display: flex; flex-wrap: wrap; gap: .4rem; margin: .5rem 0 .7rem; border-bottom: 2px solid var(--bord); }
+.onglets-page button { border: 2px solid var(--bord); border-bottom: none; border-radius: .45rem .45rem 0 0; background: var(--rayure);
+                       color: var(--doux); min-height: 2.4rem; padding: .3rem 1rem; margin-bottom: -2px; }
+.onglets-page button:hover { color: var(--texte); border-color: var(--trait-fort); }
+.onglets-page button[aria-current="page"] { background: var(--papier); color: var(--texte); font-weight: 600; border-color: var(--bord);
+                                            box-shadow: inset 0 3px 0 var(--laiton-trait); }
+/* (Ma musique) les colonnes alignées d'un album à l'autre, et « Revenir en haut » */
+td.mu-support { width: 12.5em; }
+.mu-haut { margin: .3rem 0 0; text-align: right; }
+
+/* ================================================================ « Mes films » (étape 15) et la fiche d'un film ou d'un album */
+table.fi-films { width: 100%; border-collapse: collapse; background: var(--carte); table-layout: auto; }
+table.fi-films td { padding: .35rem .7rem; border-bottom: 1px solid var(--ligne); vertical-align: top; }
+td.fi-titre { font-family: var(--livre); }
+td.fi-titre .badge { margin-left: .4rem; }
+td.fi-real { width: 30%; font-weight: 600; }
+td.fi-annee { width: 4.5em; text-align: right; color: var(--doux); font-variant-numeric: tabular-nums; }
+.fi-original, .fi-avec { display: block; font-family: var(--ui); font-size: .9rem; color: var(--doux); }
+.fi-original { font-style: italic; }
+tr.fi-film.vu td, tr.mu-album.vu td { background: var(--surligne); transition: background .6s; }
+.fm-retour { margin: .5rem 0 .3rem; }
+.fm-grille { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 0 1rem; align-items: start; }
+html[data-taille="3"] .fm-grille { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 1150px) { .fm-grille { grid-template-columns: minmax(0, 1fr); } }
+dl.fm-dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .25rem 1rem; margin: 0; }
+dl.fm-dl dt { color: var(--doux); }
+dl.fm-dl dd { margin: 0; }
+ul.fm-acteurs { margin: 0; padding-left: 1.2rem; columns: 2 14rem; column-gap: 1.5rem; }
+ul.fm-acteurs li { break-inside: avoid; padding: .1rem 0; }
+.fm-role { color: var(--doux); font-style: italic; }
+.fm-vide, .fm-compte { color: var(--doux); font-style: italic; font-weight: 400; font-family: var(--ui); font-size: .9rem; }
+.carte p.fm-notes, .carte p.fm-resume { white-space: pre-wrap; margin: 0; }
+.carte p.fm-source { font-size: .9rem; color: var(--doux); margin: .5rem 0 0; }
+table.fm-pistes { width: 100%; border-collapse: collapse; table-layout: auto; }
+table.fm-pistes td { padding: .2rem .4rem; border-bottom: 1px solid var(--ligne); }
+td.fm-n { width: 2em; text-align: right; color: var(--doux); }
+td.fm-duree { width: 6em; text-align: right; color: var(--doux); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* ================================================================ (étape 16) ajouter, modifier, supprimer un album ou un film */
+.fm-actions { margin: 1.2rem 0 0; display: flex; flex-wrap: wrap; gap: .5rem; }
+.fm-danger { margin: 1.2rem 0 .5rem; padding-top: .8rem; border-top: 1px solid var(--bord); }
+#vue-form-media textarea { width: 100%; box-sizing: border-box; font: inherit; padding: .4rem .6rem; border: 2px solid var(--trait-fort); border-radius: .45rem; }
+#vue-form-media select, #vue-form-media input[type="text"], #vue-form-media input[type="number"], #vue-form-media input[type="date"] { width: 100%; box-sizing: border-box; }
+#vue-form-media fieldset.details { border: 1px solid var(--bord); border-radius: .45rem; padding: .3rem .8rem .5rem; margin: .5rem 0; }
+#fm-doublon { margin: .5rem 0; }
+
+/* Le formulaire d'un album ou d'un film : l'erreur sous la case à corriger, où l'album sera rangé */
+.erreur-champ { background: var(--rouge-clair); border-left: 6px solid var(--rouge); padding: .3rem .7rem; border-radius: .3rem; margin: .35rem 0 0; font-weight: 600; }
+.fm-rangement { margin: .2rem 0 1rem; padding: .4rem .8rem; border-left: 4px solid var(--laiton-trait); background: var(--papier); font-weight: 600; max-width: 44rem; }
+
+/* ================================================================ La fiche d'une personne (étape 16 bis) et les noms qui y mènent */
+button.lien.nom-personne { color: inherit; font: inherit; padding: 0; min-height: 0; text-align: left; white-space: normal;
+  text-decoration: underline; text-decoration-color: #8A9188; text-underline-offset: .2em; cursor: pointer; }
+button.lien.nom-personne:hover { color: var(--vert-fonce); text-decoration-color: currentColor; }
+h4.mu-artiste.vu { background: var(--surligne); transition: background .6s; }
+.fp-phrase { margin: .2rem 0 1rem; font-size: 1.05rem; max-width: 52rem; }
+table.fp-table thead th { text-align: left; font-family: var(--ui); font-size: .9rem; font-weight: 600; color: var(--doux);
+  padding: .3rem .7rem; border-bottom: 2px solid var(--ligne); }
+table.fp-table td.fp-role { font-style: italic; }
+table.fp-table td.fp-real { width: 28%; }
+table.fp-table td { overflow-wrap: normal; }
+/* En gros texte (ou fenêtre étroite) : chaque rôle sur ses lignes (le titre et l'année, puis le rôle, puis le réalisateur) */
+html[data-taille="3"] table.fp-roles thead, html[data-taille="2"] table.fp-roles thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+html[data-taille="3"] table.fp-roles tr, html[data-taille="2"] table.fp-roles tr { display: block; padding: .45rem .7rem; border-bottom: 1px solid var(--ligne); }
+html[data-taille="3"] table.fp-roles td, html[data-taille="2"] table.fp-roles td { display: block; border: none; padding: 0; width: auto; text-align: left; }
+html[data-taille="3"] table.fp-roles td.fp-role::before, html[data-taille="2"] table.fp-roles td.fp-role::before { content: "Son rôle : "; font-style: normal; color: var(--doux); }
+html[data-taille="3"] table.fp-roles td.fp-real:not(:empty)::before, html[data-taille="2"] table.fp-roles td.fp-real:not(:empty)::before { content: "Réalisé par "; color: var(--doux); }
+@media (max-width: 1100px) {
+  table.fp-roles thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  table.fp-roles tr { display: block; padding: .45rem .7rem; border-bottom: 1px solid var(--ligne); }
+  table.fp-roles td { display: block; border: none; padding: 0; width: auto; text-align: left; }
+  table.fp-roles td.fp-role::before { content: "Son rôle : "; font-style: normal; color: var(--doux); }
+  table.fp-roles td.fp-real:not(:empty)::before { content: "Réalisé par "; color: var(--doux); }
+}
+/* (Ma musique) en A++ ou dans une fenêtre étroite : le titre de l'album, puis son support et ses morceaux en dessous
+   (sinon la colonne des morceaux devient trop étroite et coupe les mots) */
+table.mu-albums td { overflow-wrap: normal; }
+html[data-taille="3"] table.mu-albums tr.mu-album { display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem .9rem; padding: .4rem .7rem; border-bottom: 1px solid var(--ligne); }
+html[data-taille="3"] table.mu-albums tr.mu-album td { display: block; border: none; padding: 0; width: auto; }
+html[data-taille="3"] table.mu-albums tr.mu-album td.mu-titre { flex: 1 1 100%; }
+@media (max-width: 1100px) {
+  table.mu-albums tr.mu-album { display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem .9rem; padding: .4rem .7rem; border-bottom: 1px solid var(--ligne); }
+  table.mu-albums tr.mu-album td { display: block; border: none; padding: 0; width: auto; }
+  table.mu-albums tr.mu-album td.mu-titre { flex: 1 1 100%; }
+}
+section.carte p.fm-actions { margin-top: 1.2rem; } /* un espace net entre « Acheté le » et « Modifier ce film » */
+
+/* ================================================================ Étape 17 : son image, et Internet sur la fiche d'un film ou d'un album */
+.badge.ok { background: var(--ok-clair); color: var(--ok-fonce); }
+.fm-image-carte .fm-image { display: flex; justify-content: flex-start; }
+.fm-image img { display: block; max-width: 100%; max-height: 260px; width: auto; height: auto; border: 1px solid var(--bord); border-radius: .3rem;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .12); background: var(--papier); }
+html[data-taille="3"] .fm-image img { max-height: 200px; }
+.fm-sans-image { margin: 0; width: 11rem; max-width: 100%; height: 8rem; display: flex; align-items: center; justify-content: center; text-align: center;
+  border: 2px dashed var(--bord); border-radius: .4rem; color: var(--doux); padding: .5rem; }
+.fm-image-boutons { margin: .7rem 0 .2rem; }
+.fm-aide-image { margin-top: .3rem; color: var(--doux); }
+.fm-aide-image summary { cursor: pointer; width: fit-content; }
+.fm-aide-image p { margin: .3rem 0 0; max-width: 40rem; }
+.fm-livre { margin: .6rem 0 0; }
+ol.fm-candidats { list-style: none; margin: .5rem 0; padding: 0; }
+ol.fm-candidats li { display: flex; flex-wrap: wrap; gap: .4rem 1rem; align-items: center; justify-content: space-between;
+  padding: .55rem .7rem; border: 1px solid var(--ligne); border-radius: .4rem; margin-bottom: .45rem; background: var(--carte); }
+ol.fm-candidats li.probable { border: 2px solid var(--ok); background: var(--ok-clair); }
+.fm-cand { flex: 1 1 18rem; min-width: 0; }
+.fm-cand strong { font-family: var(--livre); }
+.fm-cand .fi-original { display: inline; margin-left: .3rem; }
+.fm-cand-detail { display: block; color: var(--doux); font-size: .92rem; }
+.fm-cand .badge { margin-top: .2rem; }
+fieldset.fm-prop { border: 1px solid var(--bord); border-radius: .4rem; padding: .4rem .8rem .7rem; margin: 0 0 .7rem; }
+fieldset.fm-prop legend { padding: 0 .3rem; font-weight: 600; }
+fieldset.fm-prop legend label { display: inline-flex; gap: .45rem; align-items: center; cursor: pointer; }
+fieldset.fm-prop legend input { width: 1.25rem; height: 1.25rem; }
+img.fm-prop-image { display: block; max-height: 200px; max-width: 100%; border: 1px solid var(--bord); border-radius: .3rem; }
+ol.fm-prop-morceaux { margin: .3rem 0 0; padding-left: 1.6rem; columns: 2 16rem; column-gap: 1.5rem; }
+ol.fm-prop-morceaux li { break-inside: avoid; }
+.fm-net-erreur { color: var(--rouge); }
+section.carte.fm-internet { margin-top: .2rem; max-width: 60rem; }
+/* Une source ou un résumé d'Internet : un très long mot (une adresse) passe à la ligne, jamais la page ne déborde */
+.fm-source, .fm-resume, .fm-cand, fieldset.fm-prop { overflow-wrap: anywhere; min-width: 0; }
+
+/* « Mes dernières actions » en A+ et A++, ou dans une fenêtre étroite : chaque action sur ses lignes (quand, ce qui a été
+   fait, puis le bouton). Sinon la colonne du bouton, de largeur fixe, écrasait le texte (lettre par lettre en A++). */
+html[data-taille="2"] .table-historique, html[data-taille="3"] .table-historique { display: block; }
+html[data-taille="2"] .table-historique colgroup, html[data-taille="3"] .table-historique colgroup { display: none; }
+html[data-taille="2"] .table-historique thead, html[data-taille="3"] .table-historique thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+html[data-taille="2"] .table-historique tbody, html[data-taille="3"] .table-historique tbody { display: block; }
+html[data-taille="2"] .table-historique tr, html[data-taille="3"] .table-historique tr { display: block; padding: .5rem .7rem; border-bottom: 1px solid var(--ligne); }
+html[data-taille="2"] .table-historique td, html[data-taille="3"] .table-historique td { display: block; border: none; padding: .1rem 0; width: auto; overflow-wrap: normal; }
+@media (max-width: 1100px) {
+  .table-historique, .table-historique tbody { display: block; }
+  .table-historique colgroup { display: none; }
+  .table-historique thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .table-historique tr { display: block; padding: .5rem .7rem; border-bottom: 1px solid var(--ligne); }
+  .table-historique td { display: block; border: none; padding: .1rem 0; width: auto; overflow-wrap: normal; }
+}
+
+/* Le nom d'un auteur, dans ses listes : il mène à sa fiche (sa couleur de légende reste) */
+button.lien.nom-auteur { color: inherit; font: inherit; padding: 0; min-height: 0; text-align: left; white-space: normal;
+  text-decoration: underline; text-decoration-color: #8A9188; text-decoration-thickness: 1px; text-underline-offset: .2em; cursor: pointer; }
+button.lien.nom-auteur:hover { color: var(--vert-fonce); text-decoration-color: currentColor; }
+#fiches-revenir-p { scroll-margin-top: calc(var(--barre-haut, 0px) + .5rem); }
+.fa-phrase { margin: .2rem 0 .8rem; font-size: 1.05rem; }
+h4.fa-sous-titre { margin: 1rem 0 .4rem; font-size: 1.05rem; }
+h4.fa-sous-titre { scroll-margin-top: calc(var(--barre-haut, 0px) + .5rem); }
+
+/* « Réglages » → « Langue et monnaie » (version publique) */
+table.langues { width: 100%; border-collapse: collapse; margin: .2rem 0 .6rem; }
+table.langues td { padding: .45rem .6rem .45rem 0; border-bottom: 1px solid var(--ligne); vertical-align: top; }
+table.langues td:first-child { width: 28%; }
+.actions-langue { display: flex; flex-wrap: wrap; gap: .3rem .8rem; align-items: center; }
+.barre-langue { height: .55rem; background: var(--ligne); border-radius: .3rem; overflow: hidden; margin-top: .25rem; max-width: 18rem; }
+.barre-langue i { display: block; height: 100%; background: var(--vert); }
+.badge { font-size: .8em; border-radius: .3rem; padding: 0 .35rem; background: var(--laiton-clair, #F4E9CF); color: var(--laiton-texte, #6B4A12); font-weight: 600; }
+.choix-monnaie { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; margin: .3rem 0; }
+.choix-monnaie small { color: var(--doux); }
+ul.manquants { max-height: 16rem; overflow: auto; margin: .3rem 0; padding-left: 1.2rem; }
+input.court { width: 5em; }
+
+/* Une bibliothèque neuve : le premier lancement d'un nouveau venu et le modèle de tableur (version publique) */
+.choix-langue { display: flex; flex-wrap: wrap; gap: .4rem; margin: .3rem 0; }
+.gros-choix { display: block; width: 100%; text-align: left; border: 2px solid var(--trait-fort); border-radius: .6rem; padding: .7rem 1rem; background: #fff; margin: .5rem 0; cursor: pointer; }
+.gros-choix b { display: block; font-size: 1.1em; }
+.gros-choix span { display: block; color: var(--doux); font-size: .92em; }
+.gros-choix.conseille { border-color: var(--vert); box-shadow: inset .35rem 0 0 var(--vert); }
+.gros-choix, .gros-choix b { color: var(--texte); }
+.gros-choix:hover, .gros-choix:focus-visible { background: var(--vert-clair, #E3EFE8); }
+.deux-cartes { display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: 0 1rem; }
+.trois-chiffres { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 0 1rem; }
+.trois-chiffres .chiffre { display: block; font: 600 1.8em var(--titres, Georgia), serif; }
+.trois-chiffres .chiffre.ok { color: var(--ok, #1E5A45); }
+.trois-chiffres .chiffre.attention { color: var(--ambre, #8A5A00); }
+.trois-chiffres small { display: block; color: var(--doux); }
+table.tableau-refus { width: 100%; border-collapse: collapse; }
+table.tableau-refus th, table.tableau-refus td { text-align: left; padding: .3rem .5rem; border-bottom: 1px solid var(--ligne); vertical-align: top; }
+textarea.texte-ia { width: 100%; font-size: .9em; }

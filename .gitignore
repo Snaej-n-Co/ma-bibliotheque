@@ -1,0 +1,24 @@
+# Paquets et fichiers générés
+node_modules/
+dist/
+out/
+*.log
+
+# Secrets (il ne doit jamais y en avoir, mais au cas où)
+.env
+
+# Temporaire
+brouillons/
+
+# Ses vraies données : jamais dans Git
+docs/cadrage/donnees/
+*.sqlite
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+
+# Résultats des tests (captures d'écran)
+test/resultats/
+
+# Le dossier privé : les tests et les notes sur un vrai tableur, le cadrage d'origine (jamais publiés)
+prive/

@@ -1,0 +1,19 @@
+{
+  "_explication": "Ce qui change dans chaque version, affiché par « Chercher une mise à jour » (outils/mise-a-jour.js le met dans l'annonce signée). Une liste de phrases courtes par langue.",
+  "1.1.0": {
+    "fr": [
+      "Le logiciel parle aussi anglais, et chacun peut ajouter sa langue (« Réglages » → « Langue »).",
+      "Une bibliothèque neuve peut commencer vide, avec un classement d'exemple, ou à partir du modèle de tableur.",
+      "Un texte tout prêt pour qu'une IA remplisse le modèle à partir de votre propre fichier.",
+      "Les mises à jour s'installent avec un bouton (« Aide » → « Chercher une mise à jour »), après une sauvegarde.",
+      "La monnaie des prix se choisit dans « Réglages »."
+    ],
+    "en": [
+      "The software now speaks English, and anyone can add their own language (Settings → Language).",
+      "A new library can start empty, with an example shelving order, or from the spreadsheet template.",
+      "A ready-made text lets an AI fill in the template from your own file.",
+      "Updates install with one button (Help → Check for an update), after a backup.",
+      "The currency of prices is chosen in Settings."
+    ]
+  }
+}

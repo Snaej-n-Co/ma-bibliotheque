@@ -1,0 +1,241 @@
+# ============================================================================
+# Ma bibliothèque : son classement de départ, et les correspondances
+# avec les noms écrits dans son tableur.
+# ============================================================================
+#
+# Ce fichier sert une seule fois : à l'import de son tableur (.ods).
+# Ensuite, elle modifie son classement dans le logiciel (étape 5 du plan).
+#
+# Comment le lire :
+#   - une ligne qui commence par « # » est une explication ;
+#   - « [GENRES] », « [ZONES ET PAYS] », « [TYPES] » ouvrent une partie ;
+#   - « Nom affiché = nom 1, nom 2 » : le nom de gauche est celui qu'elle
+#     verra ; à droite, les autres façons de l'écrire qu'on trouve dans
+#     son tableur. Sans « = », le nom est le même partout.
+#   - Les majuscules, les accents, les espaces, les tirets et les points
+#     ne comptent pas pour reconnaître un nom (« Grande Bretagne » et
+#     « Grande-Bretagne » sont le même pays).
+#
+# D'où vient ce classement : ses feuilles « récap » et « livres … par genre
+# et pays » (ce qu'elle utilise vraiment), et sa feuille « classement et
+# légendes ». Quand elles ne disent pas la même chose, j'ai suivi les
+# feuilles « récap » ; les écarts sont notés plus bas (« À VÉRIFIER »).
+
+
+[GENRES]
+# Dans l'ordre de son classement : 25 genres, comme ses feuilles « récap ».
+
+littér. générale
+poésie
+théâtre
+policier – espionnage = policier, espionnage, policier espionnage
+fantastique – S-F = fantastique, S-F, fantastique S-F
+enfer
+humour
+bande dessinée
+romance
+jeunesse
+western
+sc. po./socio/philo
+histoire – biographie = histoire, biographie, histoire biographie
+religion
+psy
+droit
+économie
+sciences
+géographie
+art
+cuisine
+travaux manuels
+nature – jardin = nature jardin
+guides / dico / manuels = guides, dico, manuels, manuel littérature, manuel allemand, manuel anglais, manuel divers, manuel philo, manuel latin, manuel breton
+divers
+
+# À VÉRIFIER avec elle :
+#   - Sa feuille « classement et légendes » met « géographie » avant
+#     « sciences » ; ses feuilles « récap » et ses listes numérotées font
+#     l'inverse. J'ai suivi les « récap ».
+#   - « guides », « dico » et « manuels » forment un seul genre dans ses
+#     « récap » et ses listes (numérotées de 1 à 64 d'un seul tenant).
+#     Le livre garde quand même son genre précis (« dico », « manuel
+#     anglais »…), pour ne rien perdre.
+#   - « sciences, sciences humaines » et « usuels » sont dans sa légende,
+#     mais aucun livre ne les porte : ce sont sans doute des titres de
+#     regroupement. Je ne les ai pas créés.
+
+
+[ZONES ET PAYS]
+# « ZONE : » ouvre une zone géographique. Les pays qui suivent sont dans
+# l'ordre de ses étagères (l'ordre de ses feuilles « récap »).
+#
+# Un livre écrit à plusieurs pays (« Belgique – France ») va dans le
+# PREMIER pays nommé : c'est ce qu'elle fait dans ses listes.
+#
+# Un livre sans pays (« - » ou case vide) va dans « div. pays / sans
+# nationalité », au tout début, comme dans ses « récap ».
+
+ZONE : Sans pays
+div. pays / sans nationalité = -, div.pays / sans Nalité, sans nationalité, divers pays
+
+ZONE : France
+France
+
+ZONE : Europe occidentale = EUROPE CONTINENTALE
+Albanie
+Allemagne
+Autriche
+Belgique
+Espagne
+Grande-Bretagne = Gde-Bretagne, G B, Ecosse, Angleterre
+Grèce
+Irlande
+Italie = Rome
+Pays-Bas
+Portugal
+Suisse
+
+ZONE : Europe du Nord
+Danemark
+Féroé = Feroë, Féröe
+Finlande
+Islande
+Norvège
+Suède
+
+ZONE : Europe de l'Est
+Bulgarie
+Hongrie
+Lituanie / Lettonie / Estonie (pays baltes) = Lituanie, Lettonie, Estonie, Pays baltes, Lituanie – Estonie – Lettonie (Pays Baltes), Lituanie/Lettonie/Estonie (Pays Baltes)
+Moldavie
+Pologne
+Roumanie
+Russie / URSS = Russie, URSS, Russie URSS
+Tchéquie / Slovaquie / Tchécoslovaquie = Tchéquie, Slovaquie, Tchécoslovaquie
+Ukraine
+Yougoslavie / Serbie / Croatie / Bosnie = Yougoslavie, Serbie, Croatie, Bosnie, Slovénie, Monténégro, Macédoine, Kosovo, Bosnie/Croatie/Kosovo/Macédoine/Monténégro/Serbie/Slovénie/Yougoslavie
+
+ZONE : Orient, Moyen-Orient, Israël = MOYEN ORIENT, ORIENT - MOYEN ORIENT - ISRAËL
+Afghanistan
+Algérie
+Arabie saoudite
+Arménie
+Egypte
+Irak
+Iran
+Israël
+Koweït
+Liban
+Maroc
+Mauritanie
+Pakistan
+Palestine
+Syrie
+Tunisie
+Turquie
+Yémen
+
+ZONE : Amérique du Nord
+Canada
+U.S.A. = USA, Etats-Unis
+
+ZONE : Amérique du Sud
+Argentine
+Bolivie
+Brésil
+Chili
+Colombie
+Guatémala
+Guyana
+Mexique
+Nicaragua
+Paraguay
+Pérou
+Salvador
+Uruguay
+Vénézuela
+
+ZONE : Asie
+Bangladesh
+Birmanie
+Cambodge
+Chine
+Corée
+Inde
+Japon
+Malaisie
+Mongolie
+Népal
+Philippines
+Taïwan
+Thaïlande
+Tibet
+Viet Nam = Viet-Nam
+
+ZONE : Afrique noire = AFRIQUE
+divers pays d'Afrique = divers, divers pays Afrique
+Afrique du Sud
+Angola
+Bénin
+Burkina Faso
+Burundi
+Cameroun
+Cap Vert
+Centrafrique
+Congo
+Côte d'Ivoire
+Djibouti
+Gabon
+Ghana
+Guinée
+Kénya
+Lésotho
+Mali
+Mozambique
+Niger
+Nigéria
+Ouganda
+Rwanda
+Sénégal
+Somalie
+Soudan
+Tanzanie
+Tchad
+Togo
+Zimbabwe
+
+ZONE : DOM-TOM, Océanie, îles diverses = DOM TOM - OCEANIE – ILES, DOM TOM OCEANIE ÎLES DIVERSES
+Antigua-et-Barbuda = Antigua et Barbuda, Antigua & Barbuda
+Australie
+Comores
+Cuba
+Guadeloupe
+Guyanne
+Haïti
+Indonésie
+Jamaïque
+La Barbade
+Madagascar
+Martinique
+Maurice
+Mayotte
+Nelle Calédonie
+Nelle Zélande
+Polynésie
+Réunion
+Sainte Lucie
+Samoa
+Sri Lanka
+Vanuatu
+
+# À VÉRIFIER avec elle :
+#   - Les noms de pays sont ceux de sa légende, avec son orthographe
+#     (« Guyanne », « Nelle Zélande ») : elle pourra les renommer.
+#   - « Ecosse » (40 livres) et « Rome » (20 livres) sont rangés dans
+#     « Grande-Bretagne » et « Italie », comme dans ses listes.
+
+
+[TYPES]
+# La colonne sans titre de « biblio idéale alpha » (à confirmer avec elle).
+X = papier
+N = numérique
+O = liste d'envies
