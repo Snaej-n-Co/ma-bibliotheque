@@ -195,6 +195,8 @@ const RETOUCHES = {
   avecResume: v => (v === null || typeof v === 'boolean' ? v : undefined),
   papier: v => (v === null || v === 'A4' || v === 'A3' ? v : undefined),
   mode: v => (v === null || v === 'protege' || v === 'etiquette' ? v : undefined),
+  // Le texte du dos, raccourci pour ce protège-livre (étape 18 ter) ; le résumé de la fiche ne change pas
+  resumeDos: v => (v === null || (typeof v === 'string' && v.length <= 15000) ? v : undefined),
 };
 
 // Plusieurs retouches du même protège-livre, à la suite et en moins de 10 minutes : une seule ligne de l'historique

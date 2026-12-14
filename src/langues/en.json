@@ -1085,9 +1085,9 @@
  "Sauter ce livre": "Skip this book",
  "Sauvegarder maintenant": "Back up now",
  "Sauvegardes": "Backups",
- "Ses comptes": "Your totals",
+ "Vos comptes": "Your totals",
  "Ses dates, ses lieux, sa nationalité et son pays de rangement. Cherchez un auteur, puis choisissez-le.": "Dates, places, nationality and shelving country. Search for an author, then choose them.",
- "Ses disques et ses films": "Your records and films",
+ "Vos disques et vos films": "Your records and films",
  "Si toute la pile est du même genre, il sera déjà choisi pour chaque livre (vous pourrez le changer). Sinon, laissez « au cas par cas ».": "If the whole stack is the same genre, it will already be chosen for each book (you can change it). Otherwise, leave “case by case.”",
  "Si vous avez ajouté des livres dans votre tableur LibreOffice depuis l'installation, le logiciel peut le relire en entier. À faire": "If you have added books to your LibreOffice spreadsheet since installing, the software can read it again in full. Do this",
  "Supprimer ce livre…": "Delete this book…",
@@ -2348,5 +2348,249 @@
  "Internet est utilisé seulement quand vous cliquez. Une mise à jour est installée seulement si elle vient bien de l'auteur du logiciel (elle est vérifiée).": "The Internet is used only when you click. An update is installed only if it really comes from the software's author (it is checked).",
  "Le texte n'a pas pu être copié tout seul : sélectionnez-le ci-dessous, puis copiez-le (Ctrl + C).": "The text could not be copied automatically: select it below, then copy it (Ctrl + C).",
  "Le texte pour une IA": "The text for an AI",
- "Une langue, c'est <b>un fichier</b> : à gauche, chaque texte du logiciel tel qu'il est écrit dans le programme (en français) ; à droite, sa traduction. Partez du fichier anglais (<b>src/langues/en.json</b>, dans le dossier du logiciel publié sur GitHub), remplacez l'anglais de droite par votre langue, nommez le fichier avec le code de votre langue (<b>pt.json</b>, <b>de.json</b>…), puis ajoutez-le ici.": "A language is <b>one file</b>: on the left, every text of the software as it is written in the program (in French); on the right, its translation. Start from the English file (<b>src/langues/en.json</b>, in the software's folder published on GitHub), replace the English on the right with your language, name the file with your language code (<b>pt.json</b>, <b>de.json</b>…), then add it here."
+ "Une langue, c'est <b>un fichier</b> : à gauche, chaque texte du logiciel tel qu'il est écrit dans le programme (en français) ; à droite, sa traduction. Partez du fichier anglais (<b>src/langues/en.json</b>, dans le dossier du logiciel publié sur GitHub), remplacez l'anglais de droite par votre langue, nommez le fichier avec le code de votre langue (<b>pt.json</b>, <b>de.json</b>…), puis ajoutez-le ici.": "A language is <b>one file</b>: on the left, every text of the software as it is written in the program (in French); on the right, its translation. Start from the English file (<b>src/langues/en.json</b>, in the software's folder published on GitHub), replace the English on the right with your language, name the file with your language code (<b>pt.json</b>, <b>de.json</b>…), then add it here.",
+ "Défaire les 4e de couverture": "Undo the back covers",
+ "vos 4e de couverture sont retirées : les résumés sont revenus comme avant ({titre}).": "your back covers are removed: the summaries are back as before ({titre}).",
+ "<strong>{n} résumé venu de vos fichiers de 4e de couverture sera effacé</strong> : vous pourrez reprendre vos 4e de couverture juste après.|<strong>{n} résumés venus de vos fichiers de 4e de couverture seront effacés</strong> : vous pourrez reprendre vos 4e de couverture juste après.": {
+  "one": "<strong>{n} summary from your back-cover files will be erased</strong>: you can import your back covers again right after.",
+  "other": "<strong>{n} summaries from your back-cover files will be erased</strong>: you can import your back covers again right after."
+ },
+ "Si vous le changez ici, il devient le vôtre : « Reprendre mes 4e de couverture » n'y touchera plus.": "If you change it here, it becomes yours: “Import my back covers” will no longer touch it.",
+ "Dossier : <strong>{dossier}</strong>.": "Folder: <strong>{dossier}</strong>.",
+ "Reprendre mes 4e de couverture": "Import my back covers",
+ "Reprendre mes 4e de couverture…": "Import my back covers…",
+ "{lus} sur {total}": "{lus} of {total}",
+ "Lecture de vos fichiers…": "Reading your files…",
+ "Vos fichiers ne sont pas modifiés.": "Your files are not changed.",
+ "⚠ Le fichier « {nom} » n'a pas pu être lu ; les autres, si.": "⚠ The file “{nom}” could not be read; the others could.",
+ "Les fiches à vérifier et celles qui n'ont pas retrouvé leur livre sont dans un rapport.": "The entries to check and those that did not find their book are listed in a report.",
+ "Montrer le rapport": "Show the report",
+ "{fichiers}, {fiches}.": "{fichiers}, {fiches}.",
+ "✓ Rien de nouveau : vos résumés sont déjà à jour.": "✓ Nothing new: your summaries are already up to date.",
+ "Voici ce qui va se passer.": "Here is what will happen.",
+ "Une sauvegarde est faite juste avant. Tout se défait en une fois, avec « ↶ Défaire ».": "A backup is made just before. Everything can be undone at once, with “↶ Undo”.",
+ "Oui, reprendre mes 4e de couverture": "Yes, import my back covers",
+ "Une sauvegarde, puis j'écris vos résumés…": "A backup, then I write your summaries…",
+ "Écriture en cours": "Writing",
+ "✓ Rien n'a changé.": "✓ Nothing has changed.",
+ "Cliquez sur le titre d'un livre pour voir son texte.": "Click a book's title to see its text.",
+ "Dans le rapport : {liste}.": "In the report: {liste}.",
+ "Vous avez écrit de nouvelles fiches dans LibreOffice ? Revenez ici et cliquez de nouveau sur « Reprendre mes 4e de couverture » : seules les nouveautés seront reprises.": "Have you written new entries in LibreOffice? Come back here and click “Import my back covers” again: only what is new will be imported.",
+ "{n} de vos livres a déjà son texte venu de vos fichiers.|{n} de vos livres ont déjà leur texte venu de vos fichiers.": {
+  "one": "{n} of your books already has its text from your files.",
+  "other": "{n} of your books already have their text from your files."
+ },
+ "<strong>{n} résumé</strong> va être ajouté à un livre qui n'en avait pas.|<strong>{n} résumés</strong> vont être ajoutés à des livres qui n'en avaient pas.": {
+  "one": "<strong>{n} summary</strong> will be added to a book that had none.",
+  "other": "<strong>{n} summaries</strong> will be added to books that had none."
+ },
+ "<strong>{n} résumé</strong> va être mis à jour : vous avez changé son texte dans votre fichier.|<strong>{n} résumés</strong> vont être mis à jour : vous avez changé leur texte dans votre fichier.": {
+  "one": "<strong>{n} summary</strong> will be updated: you changed its text in your file.",
+  "other": "<strong>{n} summaries</strong> will be updated: you changed their text in your file."
+ },
+ "{n} résumé est déjà à jour.|{n} résumés sont déjà à jour.": {
+  "one": "{n} summary is already up to date.",
+  "other": "{n} summaries are already up to date."
+ },
+ "<strong>{n} résumé que vous avez écrit ici ne change pas.</strong>|<strong>{n} résumés que vous avez écrits ici ne changent pas.</strong>": {
+  "one": "<strong>{n} summary you wrote here does not change.</strong>",
+  "other": "<strong>{n} summaries you wrote here do not change.</strong>"
+ },
+ "{n} fiche n'a pas retrouvé son livre (un nom ou un titre écrit autrement).|{n} fiches n'ont pas retrouvé leur livre (un nom ou un titre écrit autrement).": {
+  "one": "{n} entry did not find its book (a name or a title written differently).",
+  "other": "{n} entries did not find their book (a name or a title written differently)."
+ },
+ "{n} fiche n'a pas encore de texte.|{n} fiches n'ont pas encore de texte.": {
+  "one": "{n} entry has no text yet.",
+  "other": "{n} entries have no text yet."
+ },
+ "{n} fichier lu|{n} fichiers lus": {
+  "one": "{n} file read",
+  "other": "{n} files read"
+ },
+ "{n} fiche|{n} fiches": {
+  "one": "{n} entry",
+  "other": "{n} entries"
+ },
+ "Remplacer par le vôtre le résumé trouvé sur Internet pour {n} livre|Remplacer par les vôtres les résumés trouvés sur Internet pour {n} livres": {
+  "one": "Replace with yours the summary found on the Internet for {n} book",
+  "other": "Replace with yours the summaries found on the Internet for {n} books"
+ },
+ "{n} fiche à vérifier|{n} fiches à vérifier": {
+  "one": "{n} entry to check",
+  "other": "{n} entries to check"
+ },
+ "{n} fiche qui n'a pas retrouvé son livre|{n} fiches qui n'ont pas retrouvé leur livre": {
+  "one": "{n} entry that did not find its book",
+  "other": "{n} entries that did not find their book"
+ },
+ "✓ {n} résumé est maintenant dans vos livres.|✓ {n} résumés sont maintenant dans vos livres.": {
+  "one": "✓ {n} summary is now in your books.",
+  "other": "✓ {n} summaries are now in your books."
+ },
+ "votre fichier « {fichier} », repris le {date}": "your file “{fichier}”, imported on {date}",
+ "Vos 4e de couverture : le rapport": "Your back covers: the report",
+ "Dossier : {dossier}": "Folder: {dossier}",
+ "Les fichiers qui n'ont pas pu être lus": "The files that could not be read",
+ "À vérifier ({n}) : la fiche, puis le livre trouvé": "To check ({n}): the entry, then the book found",
+ "Pas retrouvées ({n})": "Not found ({n})",
+ "(auteur pas reconnu)": "(author not recognised)",
+ "(titre pas reconnu)": "(title not recognised)",
+ "Vos fichiers sont déjà en train d'être lus : patientez un instant.": "Your files are already being read: please wait a moment.",
+ "Le dossier « {dossier} » est introuvable : choisissez-le de nouveau avec « Choisir un autre dossier… ».": "The folder “{dossier}” cannot be found: choose it again with “Choose another folder…”.",
+ "Ce dossier ne contient aucun fichier LibreOffice (.odt). Choisissez le dossier qui contient vos fichiers de 4e de couverture.": "This folder contains no LibreOffice file (.odt). Choose the folder that contains your back-cover files.",
+ "Aucune fiche « AUTEUR Prénom / titre » n'a été trouvée dans ce dossier. Est-ce bien celui de vos 4e de couverture ?": "No “AUTHOR First name / title” entry was found in this folder. Is it really the one with your back covers?",
+ "Lisez d'abord vos fichiers.": "Read your files first.",
+ "Vos 4e de couverture reprises : {n} résumé|Vos 4e de couverture reprises : {n} résumés": {
+  "one": "Your back covers imported: {n} summary",
+  "other": "Your back covers imported: {n} summaries"
+ },
+ "{n} résumé|{n} résumés": {
+  "one": "{n} summary",
+  "other": "{n} summaries"
+ },
+ "{n} résumé à ajouter|{n} résumés à ajouter": {
+  "one": "{n} summary to add",
+  "other": "{n} summaries to add"
+ },
+ "{n} résumé à mettre à jour|{n} résumés à mettre à jour": {
+  "one": "{n} summary to update",
+  "other": "{n} summaries to update"
+ },
+ "{n} résumé déjà à jour|{n} résumés déjà à jour": {
+  "one": "{n} summary already up to date",
+  "other": "{n} summaries already up to date"
+ },
+ "{n} résumé écrit par vous dans le logiciel : gardé|{n} résumés écrits par vous dans le logiciel : gardés": {
+  "one": "{n} summary written by you in the software: kept",
+  "other": "{n} summaries written by you in the software: kept"
+ },
+ "{n} résumé trouvé sur Internet|{n} résumés trouvés sur Internet": {
+  "one": "{n} summary found on the Internet",
+  "other": "{n} summaries found on the Internet"
+ },
+ "{n} fiche sans texte|{n} fiches sans texte": {
+  "one": "{n} entry without text",
+  "other": "{n} entries without text"
+ },
+ "avant de reprendre vos 4e de couverture": "before importing your back covers",
+ "Choisir le dossier de vos 4e de couverture": "Choose the folder of your back covers",
+ "Vos 4e de couverture": "Your back covers",
+ "Vos 4e de couverture écrites dans LibreOffice peuvent venir dans vos livres : chaque texte va dans la fiche de son livre, et au dos de son protège-livre.": "The back covers you wrote in LibreOffice can come into your books: each text goes into its book's page, and on the back of its book cover.",
+ "Vos fichiers ne sont pas modifiés. Les résumés que vous avez écrits ici ne changent jamais. Vous pouvez recommencer quand vous avez écrit de nouvelles fiches.": "Your files are not changed. The summaries you wrote here never change. You can do it again when you have written new entries.",
+ "Celles écrites dans LibreOffice : un ou plusieurs documents .odt dans un même dossier (par exemple un par genre). Pour chaque livre, une ligne « NOM Prénom / titre » (par exemple « HUGO Victor / Les Misérables »), puis son texte, jusqu'à la ligne « NOM Prénom / titre » suivante. Ensuite : « Sauvegardes » → « Reprendre mes 4e de couverture ». Chaque texte va dans la fiche de son livre ; vos fichiers ne sont pas modifiés. À refaire quand vous avez écrit de nouvelles fiches.": "Those written in LibreOffice: one or more .odt documents in one folder (for example one per genre). For each book, a line “SURNAME First name / title” (for example “HUGO Victor / Les Misérables”), then its text, up to the next “SURNAME First name / title” line. Then: “Backups” → “Import my back covers”. Each text goes into its book's page; your files are not changed. Do it again when you have written new entries.",
+ "<strong>Nouveau :</strong> vos 4e de couverture écrites dans LibreOffice peuvent venir dans vos livres.": "<strong>New:</strong> the back covers you wrote in LibreOffice can come into your books.",
+ "Voir comment": "See how",
+ "vos 4e de couverture": "your back covers",
+ "{n} fiche complète une autre fiche du même livre : leurs textes sont mis bout à bout.|{n} fiches complètent une autre fiche du même livre : leurs textes sont mis bout à bout.": {
+  "one": "{n} entry completes another entry of the same book: their texts are put end to end.",
+  "other": "{n} entries complete another entry of the same book: their texts are put end to end."
+ },
+ "{n} fiche a été laissée de côté par vous.|{n} fiches ont été laissées de côté par vous.": {
+  "one": "{n} entry was set aside by you.",
+  "other": "{n} entries were set aside by you."
+ },
+ "{n} fiche mise bout à bout avec une autre fiche du même livre|{n} fiches mises bout à bout avec une autre fiche du même livre": {
+  "one": "{n} entry put end to end with another entry of the same book",
+  "other": "{n} entries put end to end with another entry of the same book"
+ },
+ "Défaire le choix": "Undo the choice",
+ "le choix pour la fiche « {titre} » est défait.": "the choice for the entry “{titre}” is undone.",
+ "Il a déjà un résumé écrit par vous : il sera gardé.": "It already has a summary written by you: it will be kept.",
+ "✓ Toutes vos fiches sont vérifiées.": "✓ All your entries are checked.",
+ "Revenir aux sauvegardes": "Back to backups",
+ "Le livre trouvé": "The book found",
+ "Aucun livre n'a été trouvé tout seul": "No book was found automatically",
+ "Cet auteur n'a pas été reconnu (son nom est peut-être écrit autrement). Cherchez le livre.": "This author was not recognised (the name may be written differently). Search for the book.",
+ "Le titre n'a pas été reconnu. Est-ce un de ces livres ?": "The title was not recognised. Is it one of these books?",
+ "Cette fiche va aussi pour un autre livre (un autre tome) ? Cochez-le :": "Does this entry also go with another book (another volume)? Tick it:",
+ "Les livres de cet auteur :": "This author's books:",
+ "Votre fiche": "Your entry",
+ "Fichier « {fichier} »": "File “{fichier}”",
+ "Les livres de cette fiche": "The books of this entry",
+ "Chercher dans vos livres (des mots du titre ou de l'auteur) :": "Search your books (words from the title or the author):",
+ "Chercher": "Search",
+ "Non, chercher un autre livre": "No, search for another book",
+ "Laisser de côté": "Set aside",
+ "Passer (la revoir plus tard)": "Skip (see it again later)",
+ "Continuer plus tard": "Continue later",
+ "Oui, ces {n} livres": "Yes, these {n} books",
+ "Oui, c'est ce livre": "Yes, it is this book",
+ "La fiche « {fiche} » est laissée de côté.": "The entry “{fiche}” is set aside.",
+ "✓ Le texte de la fiche est maintenant dans {liste}.": "✓ The entry's text is now in {liste}.",
+ "✓ Le texte de la fiche est maintenant dans {titre}.": "✓ The entry's text is now in {titre}.",
+ "Votre propre résumé de {titres} est gardé.": "Your own summary of {titres} is kept.",
+ "Aucun livre ne contient tous ces mots. Essayez avec moins de mots, ou seulement le nom de l'auteur.": "No book contains all these words. Try with fewer words, or only the author's name.",
+ "Encore {n} fiche à vérifier|Encore {n} fiches à vérifier": {
+  "one": "{n} more entry to check",
+  "other": "{n} more entries to check"
+ },
+ "Vérifier les fiches une à une": "Check the entries one by one",
+ "{n} fiche est presque sûre, mais pas tout à fait : vous pourrez la vérifier ensuite.|{n} fiches sont presque sûres, mais pas tout à fait : vous pourrez les vérifier une à une ensuite.": {
+  "one": "{n} entry is almost certain, but not quite: you can check it afterwards.",
+  "other": "{n} entries are almost certain, but not quite: you can check them one by one afterwards."
+ },
+ "{n} fiche va dans plusieurs livres (des tomes), comme vous l'avez choisi.|{n} fiches vont dans plusieurs livres (des tomes), comme vous l'avez choisi.": {
+  "one": "{n} entry goes into several books (volumes), as you chose.",
+  "other": "{n} entries go into several books (volumes), as you chose."
+ },
+ "Cette fiche n'est plus dans vos fichiers : relisez-les.": "This entry is no longer in your files: read them again.",
+ "Cochez d'abord le livre de cette fiche, ou cherchez-le.": "First tick this entry's book, or search for it.",
+ "Fiche laissée de côté : « {fiche} »": "Entry set aside: “{fiche}”",
+ "Fiche rangée : « {fiche} » → {livres}": "Entry placed: “{fiche}” → {livres}",
+ "Reprenez d'abord vos 4e de couverture.": "First import your back covers.",
+ "Vérifier les fiches une à une…": "Check the entries one by one…",
+ "Vérifier mes 4e de couverture": "Check my back covers",
+ "Déjà faites : {faites} · laissées de côté : {laissees} · passées : {passees}": "Already done: {faites} · set aside: {laissees} · skipped: {passees}",
+ "Le livre choisi": "The book chosen",
+ "Vérifiez que c'est bien le bon livre, puis « Oui ».": "Check that it is the right book, then “Yes”.",
+ "Le titre est écrit un peu autrement : vérifiez que c'est bien lui.": "The title is written a little differently: check that it is the right one.",
+ "(vous l'aviez passée)": "(you had skipped it)",
+ "Cochez le livre de cette fiche, ou cherchez-le : « Oui » attend un livre coché.": "Tick this entry's book, or search for it: “Yes” waits for a ticked book.",
+ "Pour revenir en arrière : « ↶ Défaire ».": "To go back: “↶ Undo”.",
+ "Voici la fiche suivante.": "Here is the next entry.",
+ "La fiche « {fiche} » est passée : elle reviendra après les autres.": "The entry “{fiche}” is skipped: it will come back after the others.",
+ "Vos choix sont gardés.": "Your choices are kept.",
+ "{n} livre trouvé : cliquez sur le bon.|{n} livres trouvés : cliquez sur le bon.": {
+  "one": "{n} book found: click the right one.",
+  "other": "{n} books found: click the right one."
+ },
+ "Il reste {n} fiche à vérifier : « Vérifier les fiches une à une… » reprend là où vous en étiez.|Il reste {n} fiches à vérifier : « Vérifier les fiches une à une… » reprend là où vous en étiez.": {
+  "one": "{n} entry is left to check: “Check the entries one by one…” resumes where you left off.",
+  "other": "{n} entries are left to check: “Check the entries one by one…” resumes where you left off."
+ },
+ "Raccourci pour ce protège-livre : le résumé de la fiche ne change pas.": "Shortened for this book cover: the summary on the book's page does not change.",
+ "Le texte imprimé au dos (vous pouvez le raccourcir ici) :": "The text printed on the back (you can shorten it here):",
+ "Remettre le résumé de la fiche": "Put back the summary from the book's page",
+ "Raccourcir le texte du dos": "Shorten the back text",
+ "({n} ligne de trop)|({n} lignes de trop)": {
+  "one": "({n} line too many)",
+  "other": "({n} lines too many)"
+ },
+ "Aussi dans le résumé de {n} autre livre|Aussi dans le résumé de {n} autres livres": {
+  "one": "Also in the summary of {n} other book",
+  "other": "Also in the summary of {n} other books"
+ },
+ "Mais « {q} » est dans le résumé de {n} livre|Mais « {q} » est dans le résumé de {n} livres": {
+  "one": "But “{q}” is in the summary of {n} book",
+  "other": "But “{q}” is in the summary of {n} books"
+ },
+ "✓ Le texte tient au dos.": "✓ The text fits on the back.",
+ "Encore {n} ligne de trop pour le dos.|Encore {n} lignes de trop pour le dos.": {
+  "one": "Still {n} line too many for the back.",
+  "other": "Still {n} lines too many for the back."
+ },
+ "Aucun titre ni auteur ne contient « {q} » : il est dans les résumés, juste au-dessus.": "No title or author contains “{q}”: it is in the summaries, just above.",
+ "Aussi « {q} » dans le résumé de {n} autre livre|Aussi « {q} » dans le résumé de {n} autres livres": {
+  "one": "“{q}” also in the summary of {n} other book",
+  "other": "“{q}” also in the summary of {n} other books"
+ },
+ "Ces mots, séparés, sont dans le résumé de {n} livre|Ces mots, séparés, sont dans le résumé de {n} livres": {
+  "one": "These words, apart, are in the summary of {n} book",
+  "other": "These words, apart, are in the summary of {n} books"
+ },
+ "Ses mots, séparés, sont aussi dans le résumé de {n} livre :|Ses mots, séparés, sont aussi dans le résumé de {n} livres :": {
+  "one": "Its words, apart, are also in the summary of {n} book:",
+  "other": "Its words, apart, are also in the summary of {n} books:"
+ }
 }

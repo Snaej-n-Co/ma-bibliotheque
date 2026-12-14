@@ -188,8 +188,12 @@
         <div class="bloc-reglage">
           <label class="case"><input type="checkbox" id="pl-resume"${c.avecResume && el.resume ? ' checked' : ''}${el.resume ? '' : ' disabled'}> ${MB.th('Le résumé au dos du protège-livre')}</label>
           ${el.resume && /^(Wikipédia|Open Library)/.test(el.resumeSource || '') ? `<p class="alerte-resume">${MB.th('Ce résumé vient d\'Internet ({source}) : ce n\'est pas la 4e de couverture. Décochez la case pour ne pas l\'imprimer.', { source: esc(el.resumeSource.split(',')[0]) })}</p>` : ''}
-          <p class="aide">${el.resume ? MB.th('Il vient de la fiche du livre.') : MB.th('Ce livre n\'a pas encore de résumé.')}
+          <p class="aide"><span id="pl-resume-origine">${!el.resume ? MB.th('Ce livre n\'a pas encore de résumé.') : r.resumeDos != null ? MB.th('Raccourci pour ce protège-livre : le résumé de la fiche ne change pas.') : MB.th('Il vient de la fiche du livre.')}</span>
             <button type="button" class="lien" data-action="voir-fiche">${el.resume ? MB.th('Changer le résumé sur la fiche du livre') : MB.th('L\'écrire sur la fiche du livre')}</button></p>
+          ${el.resume && c.avecResume ? `<label for="pl-resume-dos" class="normal">${MB.th('Le texte imprimé au dos (vous pouvez le raccourcir ici) :')}</label>
+          <textarea id="pl-resume-dos" data-cle="resumeDos" rows="7" maxlength="15000" aria-describedby="pl-resume-dos-etat">${esc(c.resume)}</textarea>
+          <p class="aide" id="pl-resume-dos-etat" aria-live="polite">${esc(etatDos(c))}</p>
+          ${r.resumeDos != null ? `<div class="champ-ligne" id="pl-resume-remettre"><button type="button" class="petit" data-action="remettre" data-cle="resumeDos">${MB.th('Remettre le résumé de la fiche')}</button></div>` : ''}` : ''}
         </div>` : ''}
         ${retirer}
       </div>
@@ -201,11 +205,13 @@
     let svg;
     let alertes;
     let info;
+    let resumeTrop = 0;
     if (c.mode === 'protege') {
       const d = MB.dessin.dessinProtege(c, donnees.reglages, true, mesurer);
       const P = c.essais[c.papier];
       svg = d.svg;
       alertes = d.alertes;
+      resumeTrop = d.resumeTrop || 0;
       const mesures = { papier: c.papier, largeur: MB.dessin.cm(P.W), hauteur: MB.dessin.cm(P.H), rabat: MB.dessin.mm(P.rabat), plat: MB.dessin.mm(c.plat), tranche: MB.dessin.mm(c.dos) };
       info = d.replis
         ? MB.t('Feuille {papier} couchée ({largeur} × {hauteur} cm) : rabats de {rabat} mm, devant et dos du livre de {plat} mm, tranche de {tranche} mm, replis de {replis} mm en haut et en bas.', { ...mesures, replis: MB.dessin.mm(d.y0) })
@@ -220,11 +226,33 @@
     return `${svg}
       ${c.mode === 'protege' ? LEGENDE_PROTEGE() : LEGENDE_ETIQUETTE()}
       <p class="doux">${esc(info)} ${MB.th('Aperçu réduit : à l\'impression, il sera à la taille réelle. Les mots en gris ne sont pas imprimés.')}</p>
-      ${alertes.map(a => `<div class="message attention"><p>${esc(a)}</p></div>`).join('')}
+      ${alertes.map(a => `<div class="message attention"><p>${esc(a)}${resumeTrop && a === MB.t('Le résumé est trop long pour le dos : il est coupé.')
+        ? ` ${MB.tnh(resumeTrop, '({n} ligne de trop)', '({n} lignes de trop)')} <button type="button" class="lien" data-action="raccourcir">${MB.th('Raccourcir le texte du dos')}</button>` : ''}</p></div>`).join('')}
       ${c.mode === 'protege' ? `<ol class="plier">
         <li>${replis ? MB.th('Pliez d\'abord le haut et le bas de la feuille vers l\'intérieur, sur les plis.') : MB.th('Découpez le haut et le bas, au niveau des petits traits.')}</li>
         <li>${MB.th('Posez le livre fermé sur l\'envers de la feuille, la tranche sur la bande de la tranche, et pliez autour.')}</li>
         <li>${MB.th('Glissez les rabats à l\'intérieur des couvertures.')}</li></ol>` : ''}`;
+  }
+
+  // Après la case du texte du dos : la phrase « Raccourci pour ce protège-livre… » et le bouton « Remettre », sur place
+  function majTexteDuDos() {
+    const el = element(choisi);
+    const zone = champ('pl-resume-dos');
+    if (!el || !zone) return;
+    const r = el.retouches || {};
+    const origine = champ('pl-resume-origine');
+    if (origine) origine.textContent = r.resumeDos != null ? MB.t('Raccourci pour ce protège-livre : le résumé de la fiche ne change pas.') : MB.t('Il vient de la fiche du livre.');
+    const remettre = champ('pl-resume-remettre');
+    if (r.resumeDos != null && !remettre) {
+      champ('pl-resume-dos-etat').insertAdjacentHTML('afterend', `<div class="champ-ligne" id="pl-resume-remettre"><button type="button" class="petit" data-action="remettre" data-cle="resumeDos">${MB.th('Remettre le résumé de la fiche')}</button></div>`);
+    } else if (r.resumeDos == null && remettre) remettre.remove();
+  }
+
+  // Sous la case du texte du dos : combien de lignes de trop (elle le voit en tapant, même si l'aperçu est loin)
+  function etatDos(c) {
+    if (c.mode !== 'protege' || !c.f || !c.avecResume || !String(c.resume).trim()) return '';
+    const trop = MB.dessin.dessinProtege(c, donnees.reglages, true, mesurer).resumeTrop || 0;
+    return trop ? MB.tn(trop, 'Encore {n} ligne de trop pour le dos.', 'Encore {n} lignes de trop pour le dos.') : MB.t('✓ Le texte tient au dos.');
   }
 
   function redessinerApercu() {
@@ -234,6 +262,8 @@
     const c = calc(el);
     if (!c.f) return;
     zone.innerHTML = htmlApercu(el, c);
+    const dos = champ('pl-resume-dos-etat');
+    if (dos) dos.textContent = etatDos(c);
     const t = champ('pl-taille-lettres');
     if (t) t.textContent = MB.t('(lettres de {taille} mm)', { taille: MB.dessin.mm(MB.dessin.texteDeTranche(c.texteTranche, c.sens, 0, 0, c.dos, c.f.hauteur, c.delta, mesurer).taille) });
   }
@@ -484,7 +514,9 @@
         await retoucher({ delta: d || null }, sel(`[data-pas="${b.dataset.pas}"]`));
         break;
       }
-      case 'remettre': await retoucher({ [b.dataset.cle]: null }, `#pl-${{ texteTranche: 'tranche', auteur: 'auteur', titre: 'titre' }[b.dataset.cle]}`); break;
+      case 'remettre': await retoucher({ [b.dataset.cle]: null }, `#pl-${{ texteTranche: 'tranche', auteur: 'auteur', titre: 'titre', resumeDos: 'resume-dos' }[b.dataset.cle]}`); break;
+      // « Raccourcir le texte du dos » : la case du texte du dos (étape 18 ter)
+      case 'raccourcir': { const z = champ('pl-resume-dos'); if (z) { z.scrollIntoView({ block: 'center' }); z.focus(); } break; }
       case 'epaisseur': await changerLivre({ epaisseur: Math.max(1, Math.min(90, Math.round(c.e) + Number(b.dataset.pas))) }, sel(`[data-pas="${b.dataset.pas}"]`)); break;
       case 'epaisseur-format': await changerLivre({ epaisseur: null }, 'button[data-action="epaisseur"][data-pas="1"]'); break;
       case 'retirer': await retirer(); break;
@@ -520,14 +552,19 @@
     const el = element(choisi);
     const c = calc(el);
     // Le texte d'origine retapé à l'identique : la retouche disparaît
-    const origine = { texteTranche: MB.dessin.trancheAuto(el.titre, el.auteur), auteur: MB.dessin.auteurLisible(el.auteur), titre: el.titre }[cle];
+    const origine = { texteTranche: MB.dessin.trancheAuto(el.titre, el.auteur), auteur: MB.dessin.auteurLisible(el.auteur), titre: el.titre, resumeDos: el.resume || '' }[cle];
     retoucherLocal(cle, e.target.value === origine ? null : e.target.value);
     if (c.f) redessinerApercu();
   });
   vue.addEventListener('change', async e => {
     if (e.target.id === 'pl-format') await changerLivre({ formatId: e.target.value ? Number(e.target.value) : null }, '#pl-format');
     else if (e.target.id === 'pl-resume') await retoucher({ avecResume: e.target.checked === (donnees.reglages.resume === 'oui') ? null : e.target.checked }, '#pl-resume');
-    else if (e.target.dataset.cle) {
+    else if (e.target.dataset.cle === 'resumeDos') {
+      // Le texte du dos : gardé, et la phrase et « Remettre » mis à jour sur place (tout redessiner ramenait le focus
+      // dans la case : il fallait 2 fois Tab pour en sortir)
+      await garder('resumeDos');
+      majTexteDuDos();
+    } else if (e.target.dataset.cle) {
       await garder(e.target.dataset.cle);
       redessinerTout(`#${e.target.id}`); // les boutons « Remettre » apparaissent
     }

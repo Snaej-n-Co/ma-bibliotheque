@@ -89,6 +89,8 @@
         </div>
       </fieldset>
     </div>
+    <!-- « Chercher » trouve aussi un mot dans les résumés (recherche-resumes.js) -->
+    <div id="dans-resumes" hidden></div>
     <div id="message-haut"></div>
 
     <div class="cadre-liste">
@@ -312,6 +314,21 @@
       </div>
     </div>
 
+    <div class="carte" id="f4e-carte">
+      <h3 class="titre-carte">Vos 4e de couverture</h3>
+      <p>Vos 4e de couverture écrites dans LibreOffice peuvent venir dans vos livres : chaque texte va dans la fiche
+        de son livre, et au dos de son protège-livre.</p>
+      <p>Vos fichiers ne sont pas modifiés. Les résumés que vous avez écrits ici ne changent jamais. Vous pouvez
+        recommencer quand vous avez écrit de nouvelles fiches.</p>
+      <p id="f4e-dossier" hidden></p>
+      <div class="actions-form">
+        <button type="button" class="principal" id="f4e-reprendre">Reprendre mes 4e de couverture…</button>
+        <button type="button" id="f4e-verifier" hidden>Vérifier les fiches une à une…</button>
+        <button type="button" id="f4e-autre" hidden>Choisir un autre dossier…</button>
+      </div>
+      <div id="f4e-zone"></div>
+    </div>
+
     <h3 class="sous-titre-ecran">En cas de problème</h3>
     <div class="carte discrete">
       <h4 class="titre-carte">Reprendre mon tableur à jour</h4>
@@ -333,6 +350,13 @@
   </section>
 
   <!-- L'aide : comment faire, les couleurs des auteurs, la petite visite, et le rapport pour la personne qui l'aide -->
+  <!-- « Vérifier mes 4e de couverture » (étape 18 bis) : les fiches à vérifier, une à la fois (fiches-4e-verifier.js) -->
+  <section id="vue-f4e" hidden aria-labelledby="f4e-v-titre">
+    <h2 id="f4e-v-titre" class="titre-ecran" tabindex="-1">Vérifier mes 4e de couverture</h2>
+    <div id="f4e-v-message"></div>
+    <div id="f4e-v-contenu"></div>
+  </section>
+
   <section id="vue-aide" hidden aria-labelledby="aide-titre">
     <h2 id="aide-titre" class="titre-ecran" tabindex="-1">Aide</h2>
     <div class="aide-grille">
@@ -349,13 +373,15 @@
           <dd>« Je l'ai acheté », sur sa ligne. Il passe sur l'étagère.</dd>
           <dt>Corriger ou supprimer un livre</dt>
           <dd>Cliquez sur son titre, puis « Modifier ce livre ».</dd>
-          <dt>Ses disques et ses films</dt>
+          <dt>Vos disques et vos films</dt>
           <dd>« Ma musique » et « Mes films », dans le menu : la case « Chercher » cherche alors dans vos disques ou vos films. « + Ajouter un album / un film », en haut à droite.</dd>
           <dt>Tout ce qu'on a d'un acteur, d'un artiste</dt>
           <dd>Cliquez sur son nom. « ← Revenir » ramène là d'où vous venez.</dd>
           <dt>Une jaquette, un résumé</dt>
           <dd>Sur la fiche d'un livre, d'un film ou d'un album : « Chercher les infos sur Internet ». Pour mettre votre image : « Coller une image ».</dd>
-          <dt>Ses comptes</dt>
+          <dt>Vos 4e de couverture</dt>
+          <dd>Celles écrites dans LibreOffice : un ou plusieurs documents .odt dans un même dossier (par exemple un par genre). Pour chaque livre, une ligne « NOM Prénom / titre » (par exemple « HUGO Victor / Les Misérables »), puis son texte, jusqu'à la ligne « NOM Prénom / titre » suivante. Ensuite : « Sauvegardes » → « Reprendre mes 4e de couverture ». Chaque texte va dans la fiche de son livre ; vos fichiers ne sont pas modifiés. À refaire quand vous avez écrit de nouvelles fiches.</dd>
+          <dt>Vos comptes</dt>
           <dd>« Mes chiffres » : vos achats, vos genres, et « Le saviez-vous ? ».</dd>
           <dt>Une erreur ?</dt>
           <dd>« ↶ Défaire », en bas à gauche, remet les choses comme avant. Plusieurs fois s'il le faut. « Mes dernières actions » montre ce qui a été fait.</dd>
@@ -669,6 +695,9 @@
 <script src="formulaire.js"></script>
 <script src="pile.js"></script>
 <script src="ecran-sauvegardes.js"></script>
+<script src="fiches-4e.js"></script>
+<script src="fiches-4e-verifier.js"></script>
+<script src="recherche-resumes.js"></script>
 <script src="recap.js"></script>
 <script src="statistiques.js"></script>
 <script src="saviez.js"></script>

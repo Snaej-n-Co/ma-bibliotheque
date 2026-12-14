@@ -19,4 +19,15 @@ function tableurPrive() {
   }
 }
 
-module.exports = { tableurPrive, RACINE };
+// Le dossier des 4e de couverture d'origine (jamais publiés) : { "dossier4e": "chemin/vers/le/dossier" } dans prive/config.json
+function dossier4ePrive() {
+  try {
+    const config = JSON.parse(fs.readFileSync(path.join(RACINE, 'prive', 'config.json'), 'utf8'));
+    const dossier = config.dossier4e ? path.resolve(RACINE, config.dossier4e) : null;
+    return dossier && fs.existsSync(dossier) ? dossier : null;
+  } catch {
+    return null;
+  }
+}
+
+module.exports = { tableurPrive, dossier4ePrive, RACINE };

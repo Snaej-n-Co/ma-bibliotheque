@@ -67,6 +67,8 @@ function demarrer() {
     transport: require('../src/internet/transport').creerTransport({ mode: 'rejouer' }),
     chemin: BASE,
     choisirDossier: async () => CLE_USB, // à la place de la fenêtre de Windows « Choisir un dossier »
+    // Ses 4e de couverture : les vrais fichiers s'ils sont notés dans prive/config.json (lus seulement), sinon des fiches d'essai
+    choisirDossier4e: async () => (!EXEMPLE && require('./prive').dossier4ePrive()) || require('../test/fiches-4e-essai').ecrireDossierEssai(path.join(DOSSIER, '4e de couverture (essai)')),
     documents: () => DOCUMENTS,
     montrerFichier: () => {},
     ouvrirFichier: async () => '',

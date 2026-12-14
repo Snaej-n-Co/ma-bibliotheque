@@ -16,7 +16,7 @@ const GROUPE = /^pile-\d{10,16}$/;
 // « internet » (les infos d'une édition trouvées sur Internet, gardées ou effacées) : étape 9
 // « feuille » : la feuille des protège-livres (ajouter, retirer, vider, retoucher, imprimés)
 // « media » : un album ou un film (ajouté, modifié, supprimé, acheté : étape 16, media.js)
-const DEFAISABLES = new Set(['ajout', 'modification', 'suppression', 'achat', 'classement', 'auteur', 'fiche', 'formats', 'protege', 'feuille', 'internet', 'media']);
+const DEFAISABLES = new Set(['ajout', 'modification', 'suppression', 'achat', 'classement', 'auteur', 'fiche', 'formats', 'protege', 'feuille', 'internet', 'media', '4e', '4e-choix']);
 const TABLES_DEFAISABLES = new Set(['genres', 'zones', 'pays', 'auteurs', 'livres', 'formats', 'feuille_protege']);
 // Les colonnes d'un livre, gardées telles quelles dans l'historique pour pouvoir les remettre.
 // (Une ligne d'historique plus ancienne peut ne pas avoir les dernières colonnes : on remet seulement celles qu'elle a.)
@@ -26,7 +26,7 @@ const COLONNES = ['id', 'auteur_id', 'titre', 'edition', 'genre_id', 'genre_deta
   'editeur', 'annee_edition', 'collection', 'isbn', 'pages', 'hauteur_cm', 'ark_bnf', 'infos_source'];
 // La fiche du livre : ce qu'elle écrit elle-même (en gardant ses retours à la ligne)
 // (nom : une fonction, pour être dit dans la langue du moment)
-const FICHE = { resume: { max: 10000, nom: () => trad('Le résumé'), dire: 'le résumé' }, notes: { max: 5000, nom: () => trad('Vos notes'), dire: 'vos notes' } };
+const FICHE = { resume: { max: 15000, nom: () => trad('Le résumé'), dire: 'le résumé' }, notes: { max: 5000, nom: () => trad('Vos notes'), dire: 'vos notes' } };
 // Plusieurs retouches d'une même case, à la suite et en moins de 10 minutes, se défont en une fois
 const REGROUPER_MS = 10 * 60 * 1000;
 const ECART_MIN = 1e-6; // en dessous, il n'y a plus de place entre deux titres : on renumérote
@@ -442,6 +442,7 @@ function titreDe(h) {
   const apres = lireJson(h.apres);
   if (['classement', 'auteur', 'formats'].includes(h.action)) return { titre: apres?.titre ?? '', livreId: null, auteur: '' };
   if (h.action === 'feuille') return { titre: apres?.titre ?? '', livreId: apres?.livreId ?? null, auteur: '' };
+  if (h.action === '4e' || h.action === '4e-choix') return { titre: apres?.titre ?? '', livreId: null, auteur: '' }; // ses 4e de couverture (fiches-4e.js)
   if (h.action === 'media') return { titre: apres?.titre ?? '', livreId: null, auteur: '', sorte: apres?.sorte ?? null, mediaId: apres?.id ?? null, quoi: apres?.quoi ?? null };
   const livre = apres?.livre || avant?.livre;
   return { titre: livre?.titre ?? '', livreId: livre?.id ?? null, auteur: apres?.auteur || avant?.auteur || '' };
@@ -511,6 +512,10 @@ function annulerUne(db, h) {
       break;
     case 'media': // un album ou un film (media.js, chargé ici seulement : il a besoin de ce fichier)
       require('./media').annuler(db, avant, apres);
+      break;
+    case '4e': // ses 4e de couverture, reprises de ses fichiers (fiches-4e.js) : tous les résumés d'avant
+    case '4e-choix': // une fiche de « À vérifier » : son choix, et les résumés écrits
+      require('./fiches-4e').annuler(db, avant);
       break;
     case 'ajout':
       if (!ligne(db, apres.livre.id)) throw impossible();

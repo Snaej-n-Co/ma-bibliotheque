@@ -132,6 +132,17 @@ async function demarrer() {
       });
       return r.canceled || !r.filePaths.length ? null : r.filePaths[0];
     },
+    // Ses 4e de couverture (étape 18) : la fenêtre de Windows « Choisir un dossier » (pour les tests : un dossier donné à l'avance)
+    async choisirDossier4e() {
+      if (process.env.MA_BIBLIO_TEST) return process.env.MA_BIBLIO_DOSSIER_4E_TEST || null;
+      const r = await dialog.showOpenDialog(fenetre, {
+        title: t('Choisir le dossier de vos 4e de couverture'),
+        buttonLabel: t('Choisir ce dossier'),
+        defaultPath: app.getPath('documents'),
+        properties: ['openDirectory'],
+      });
+      return r.canceled || !r.filePaths.length ? null : r.filePaths[0];
+    },
     documents: () => (process.env.MA_BIBLIO_TEST && process.env.MA_BIBLIO_DOCUMENTS) || app.getPath('documents'),
     montrerFichier: fichier => { if (!process.env.MA_BIBLIO_TEST) shell.showItemInFolder(fichier); },
     // Ouvrir un fichier avec son logiciel (le .odg des protège-livres : LibreOffice Draw) ; '' si c'est fait
@@ -150,6 +161,8 @@ async function demarrer() {
     },
     lancerImport,
     version: app.getVersion(),
+    // Les messages « Nouveau » (une seule fois, après une mise à jour) : pas pendant les tests, sauf ceux qui les vérifient
+    nouveautes: !process.env.MA_BIBLIO_TEST || !!process.env.MA_BIBLIO_NOUVEAUTES_TEST,
     // Étape 17 : une image (une jaquette, une affiche), d'où qu'elle vienne, est lue et refaite ici (src/logique/images.js
     // l'a déjà reconnue à ses premiers octets) : réduite à 400 pixels de haut au plus, réenregistrée en JPEG.
     refaireImage(octets) {

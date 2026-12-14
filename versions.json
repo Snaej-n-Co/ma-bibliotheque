@@ -31,5 +31,19 @@
       "Look up who an author is: Victor Hugo comes first.",
       "The 3 starting book formats follow the chosen language."
     ]
+  },
+  "1.2.0": {
+    "fr": [
+      "Vos 4e de couverture écrites dans LibreOffice viennent dans vos livres : « Sauvegardes » → « Reprendre mes 4e de couverture ». Vos fichiers ne sont pas modifiés, vos propres résumés sont gardés, et tout se défait.",
+      "« Vérifier les fiches une à une » : pour les fiches que le logiciel n'a pas rangées tout seul ; une fiche peut aller dans plusieurs livres (des tomes).",
+      "« Chercher » trouve aussi un mot dans les résumés.",
+      "Protège-livres : quand le résumé est trop long pour le dos, « Raccourcir le texte du dos » (le résumé de la fiche ne change pas)."
+    ],
+    "en": [
+      "Your back covers written in LibreOffice come into your books: Backups → Import my back covers. Your files are not changed, your own summaries are kept, and everything can be undone.",
+      "“Check the entries one by one”: for the entries the software could not place on its own; an entry can go into several books (volumes).",
+      "Search also finds a word in the summaries.",
+      "Book covers: when the summary is too long for the back, “Shorten the back text” (the summary on the book's page does not change)."
+    ]
   }
 }

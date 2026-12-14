@@ -21,6 +21,7 @@ Un logiciel pour une grande bibliothèque à la maison (des milliers de livres, 
 - **Une pile de livres** au retour de la librairie ou de la brocante : ce qui est commun se remplit une fois.
 - **Tout se défait** : le bouton « ↶ Défaire » est toujours là.
 - **Ne jamais rien perdre** : des sauvegardes toutes seules (à la fermeture, chaque jour, dans le dossier de votre choix), le retour à une sauvegarde, et l'**export vers un tableur** (.ods, .xlsx) : votre porte de sortie.
+- **Vos 4e de couverture écrites dans LibreOffice** : chaque texte va dans la fiche de son livre (vos fichiers ne sont pas modifiés) ; « Chercher » trouve aussi un mot dans les résumés.
 - **Les fiches** : la fiche d'un livre (son résumé, vos notes), d'un auteur (ce qu'il a écrit, ce que vous avez), d'un film, d'un album, d'un réalisateur, d'un acteur.
 - **Vos chiffres** : vos achats, vos genres, vos auteurs… et « Le saviez-vous ? » (la hauteur de vos livres empilés, les anniversaires de vos auteurs…).
 - **Votre musique et vos films**, avec leurs jaquettes.

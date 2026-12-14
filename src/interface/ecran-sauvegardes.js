@@ -65,6 +65,7 @@
     // Les résultats d'avant (une reprise, un rapport) seraient devenus faux : on les efface
     champ('reprise-zone').innerHTML = '';
     champ('rapport-zone').innerHTML = '';
+    if (MB.fiches4e) MB.fiches4e.ouvrir(); // ses 4e de couverture (fiches-4e.js)
     window.scrollTo({ top: 0 });
     montrerMessage(message);
     const e = await rafraichirLigne();
@@ -260,6 +261,7 @@
       zoneReprise(`<div class="confirmation" role="alertdialog" aria-labelledby="reprise-question" tabindex="-1">
           <p id="reprise-question">${MB.th('Reprendre le tableur « {nom} » ? Vos livres seront remplacés par ceux de ce tableur.', { nom: esc(r.nom) })}
             ${MB.th('Une sauvegarde de maintenant est faite avant, au cas où.')}</p>${perte}
+          ${r.resumes4e ? `<p>⚠ ${MB.tnh(r.resumes4e, '<strong>{n} résumé venu de vos fichiers de 4e de couverture sera effacé</strong> : vous pourrez reprendre vos 4e de couverture juste après.', '<strong>{n} résumés venus de vos fichiers de 4e de couverture seront effacés</strong> : vous pourrez reprendre vos 4e de couverture juste après.')}</p>` : ''}
           <button type="button" class="danger plein" data-action="reprise-oui">${MB.th('Oui, reprendre ce tableur')}</button>
           <button type="button" data-action="reprise-non">${MB.th('Non')}</button></div>`);
       champ('reprise-zone').querySelector('[data-action="reprise-non"]').focus({ preventScroll: true });
@@ -342,5 +344,14 @@
   // La ligne du haut suit les sauvegardes faites toutes seules (à l'heure, chaque jour)
   setInterval(rafraichirLigne, DIX_MINUTES);
 
-  MB.ecranSauvegardes = { ouvrir, majLigne, ouvrirReprise, preparerRapport };
+  // L'état et la liste des sauvegardes, sans effacer ce qui est affiché (après « Reprendre mes 4e de couverture »)
+  async function rafraichirListe() {
+    const e = await rafraichirLigne();
+    rendreEtat(e && !e.erreur ? e : null);
+    const l = await appeler('listeSauvegardes');
+    liste = Array.isArray(l) ? l : [];
+    rendreListe();
+  }
+
+  MB.ecranSauvegardes = { ouvrir, majLigne, ouvrirReprise, preparerRapport, rafraichirListe };
 })();

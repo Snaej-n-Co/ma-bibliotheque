@@ -121,7 +121,8 @@
       titre: r.titre != null ? r.titre : el.titre,
       auteur: r.auteur != null ? r.auteur : auteurLisible(el.auteur),
       avecResume: r.avecResume != null ? r.avecResume : reglages.resume === 'oui',
-      resume: el.resume || '',
+      // Le texte du dos : raccourci pour ce protège-livre (étape 18 ter), sinon le résumé de la fiche
+      resume: r.resumeDos != null ? r.resumeDos : el.resume || '',
       delta: r.delta || 0,
     };
   }
@@ -212,6 +213,7 @@
     if (String(c.auteur).trim()) p.push(`<text x="${r1(cxDevant)}" y="${r1(yAuteur)}" font-size="${r1(sA)}" text-anchor="middle" font-family="Georgia, serif">${esc(c.auteur)}</text>`);
     lignesT.forEach((x, k) => p.push(`<text x="${r1(cxDevant)}" y="${r1(yAuteur + 6 + sT * 1.1 + k * sT * 1.2)}" font-size="${r1(sT)}" font-weight="bold" text-anchor="middle" font-family="Georgia, serif">${esc(x)}</text>`));
     // Le dos du livre (4e de couverture) : le résumé, s'il y en a un
+    let resumeTrop = 0;
     if (c.avecResume && String(c.resume).trim()) {
       const s = 3.4;
       const pas = s * 1.38;
@@ -219,6 +221,7 @@
       let lignes = [];
       for (const paragraphe of String(c.resume).split('\n')) lignes.push(...(paragraphe.trim() ? couper(paragraphe, c.plat - 16, s, mesurer) : ['']));
       if (lignes.length > maxL) {
+        resumeTrop = lignes.length - maxL; // pour « Raccourcir le texte du dos » (protege-livres.js)
         lignes = lignes.slice(0, maxL);
         lignes[maxL - 1] += ' …';
         alertes.push(trad('Le résumé est trop long pour le dos : il est coupé.'));
@@ -236,7 +239,7 @@
     }
     const taille = ecran ? '' : `width="${W}mm" height="${H}mm"`;
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" ${taille} role="img" aria-label="${esc(trad('Protège-livre de {titre}', { titre: c.titre }))}">${p.join('')}</svg>`;
-    return { svg, alertes, replis, y0, tranche: tr };
+    return { svg, alertes, replis, y0, tranche: tr, resumeTrop };
   }
 
   // Les tailles du devant : l'auteur sur une ligne, le titre sur 4 lignes au plus

@@ -138,7 +138,8 @@ function effacer(db, livreId) {
   return enTransaction(db, () => {
     const avant = L.ligne(db, id);
     if (!avant) throw new ErreurSaisie(t('Ce livre est introuvable : il a peut-être été supprimé.'));
-    const resumeInternet = !!avant.resume_source;
+    // Un résumé venu de ses fichiers de 4e de couverture n'est pas d'Internet : il reste (fiches-4e.js)
+    const resumeInternet = !!avant.resume_source && !require('./fiches-4e').estDuFichier(db, avant);
     if (!avant.infos_source && !resumeInternet) return { id, change: false };
     db.prepare(`UPDATE livres SET editeur = '', annee_edition = NULL, collection = '', isbn = '', pages = NULL, hauteur_cm = NULL,
         ark_bnf = '', infos_source = ''${resumeInternet ? ", resume = '', resume_source = ''" : ''}, modifie_le = ? WHERE id = ?`)

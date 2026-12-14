@@ -123,7 +123,7 @@
     if (livre && livre.id === id) {
       livre[nom] = r[nom];
       // Écrit par elle : le résumé n'a plus de source d'Internet
-      if (nom === 'resume') { livre.resumeSource = ''; majSourceResume(); champ('fiche-internet-effacer').hidden = !livre.infosSource; }
+      if (nom === 'resume') { livre.resumeSource = ''; livre.resume4e = false; majSourceResume(); champ('fiche-internet-effacer').hidden = !livre.infosSource; }
     }
     etatCase.textContent = MB.t('✓ Gardé');
     etatCase.className = 'etat ok';
@@ -177,7 +177,8 @@
       <dl class="fiche-infos">${lignes.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
       ${sourceInternet(l.infosSource)}` : '';
     majSourceResume();
-    champ('fiche-internet-effacer').hidden = !(l.infosSource || l.resumeSource);
+    // Un résumé venu de ses fichiers de 4e de couverture n'est pas une info d'Internet : il ne compte pas ici
+    champ('fiche-internet-effacer').hidden = !(l.infosSource || (l.resumeSource && !l.resume4e));
     const e = await MB.internet.etat();
     champ('fiche-internet-chercher').disabled = !e.possible;
     champ('fiche-internet-chercher').textContent = l.infosSource ? MB.t('Chercher de nouveau sur Internet') : MB.t('Chercher les infos sur Internet');
@@ -186,7 +187,8 @@
   function majSourceResume() {
     const s = champ('fiche-resume-source');
     s.hidden = !(livre && livre.resumeSource);
-    s.innerHTML = livre && livre.resumeSource ? sourceInternet(livre.resumeSource, MB.t('Source du résumé')) : '';
+    s.innerHTML = livre && livre.resumeSource ? sourceInternet(livre.resumeSource, MB.t('Source du résumé'))
+      + (livre.resume4e ? `<p class="aide">${MB.th('Si vous le changez ici, il devient le vôtre : « Reprendre mes 4e de couverture » n\'y touchera plus.')}</p>` : '') : '';
   }
 
   // ---------------------------------------------------------------- revenir

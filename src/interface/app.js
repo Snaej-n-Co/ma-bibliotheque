@@ -20,12 +20,13 @@
     ajout: MB.t('Défaire l\'ajout'), modification: MB.t('Défaire les changements'), suppression: MB.t('Remettre le livre supprimé'), achat: MB.t('Défaire l\'achat'),
     classement: MB.t('Défaire le classement'), auteur: MB.t('Défaire la fiche'), fiche: MB.t('Défaire le texte'),
     protege: MB.t('Défaire le changement'), formats: MB.t('Défaire le format'), feuille: MB.t('Défaire le changement'), internet: MB.t('Défaire les infos'),
+    '4e': MB.t('Défaire les 4e de couverture'), '4e-choix': MB.t('Défaire le choix'),
   });
   // Le même, en court, pour le bouton du menu : il tient sur une ligne en A++ dans son écran (1366 px),
   // sinon le menu dépasse et « Aide » est coupé (passe du testeur avant l'installation, 10/12/2026)
   const DEFAIRE_MENU = () => ({
     ...DEFAIRE(), modification: MB.t('Défaire la retouche'), suppression: MB.t('Remettre ce livre'),
-    classement: MB.t('Défaire'), protege: MB.t('Défaire la retouche'), feuille: MB.t('Défaire'),
+    classement: MB.t('Défaire'), protege: MB.t('Défaire la retouche'), feuille: MB.t('Défaire'), '4e': MB.t('Défaire'),
   });
   // Les écrans : leur partie de la page. Les « principaux » sont ceux où l'on revient en quittant un formulaire.
   const ECRANS = {
@@ -33,6 +34,7 @@
     'mon-classement': 'vue-mon-classement', formulaire: 'vue-form', 'pile-debut': 'vue-pile-debut', 'pile-fin': 'vue-pile-fin',
     bienvenue: 'vue-bienvenue', 'fiche-livre': 'vue-fiche-livre', protege: 'vue-protege', reglages: 'vue-reglages', internet: 'vue-internet',
     aide: 'vue-aide', stats: 'vue-stats', musique: 'vue-musique', films: 'vue-films', 'fiche-media': 'vue-fiche-media', 'fiche-personne': 'vue-fiche-personne', 'form-media': 'vue-form-media',
+    f4e: 'vue-f4e', // « Vérifier mes 4e de couverture » (fiches-4e-verifier.js)
   };
   const PRINCIPAUX = ['liste', 'historique', 'sauvegardes', 'recap', 'stats', 'musique', 'films', 'fiches', 'mon-classement', 'protege', 'reglages', 'aide'];
   // Ouvrir un écran principal (autre que la liste)
@@ -188,7 +190,22 @@
       repris.push(`<p>${phraseMedia}
         <button type="button" class="lien" data-action="reprendre-media">${MB.th('Le reprendre')}</button></p>`);
     }
+    // Ses 4e de couverture (étape 18) : dit une seule fois, après la mise à jour
+    if (D.nouveau4e) {
+      repris.push(`<p>${MB.th('<strong>Nouveau :</strong> vos 4e de couverture écrites dans LibreOffice peuvent venir dans vos livres.')}
+        <button type="button" class="lien" data-action="voir-4e">${MB.th('Voir comment')}</button></p>`);
+      D.nouveau4e = false;
+      reglage('vu-nouveau-4e', 'oui');
+    }
     if (repris.length) montrerMessage({ html: repris.join('') });
+  }
+
+  // « Voir comment » : « Sauvegardes », sur le bloc « Vos 4e de couverture »
+  async function voir4e() {
+    await MB.ecranSauvegardes.ouvrir();
+    const b = $('#f4e-reprendre');
+    $('#f4e-carte').scrollIntoView({ block: 'center' });
+    b.focus({ preventScroll: true });
   }
 
   function reglage(cle, valeur) {
@@ -350,6 +367,7 @@
         case 'ajouter': fermerMessage(); MB.formulaire.ouvrir(); break;
         case 'reprendre-pile': fermerMessage(); MB.pile.ouvrir(); break; // le bandeau de reprise n'a plus lieu d'être
         case 'reprendre-media': fermerMessage(); MB.formMedia.ouvrirBrouillon(); break;
+        case 'voir-4e': fermerMessage(); voir4e(); break;
         case 'voir': voirLivre(id); break;
         case 'fiche': MB.ficheLivre.ouvrir(id); break;
         case 'voir-auteur': MB.fiches.voir(id, { depuisListe: true }); break;
@@ -476,6 +494,8 @@
 
     titres = [];
     titresPays = [];
+    // « Chercher » dans les résumés aussi (recherche-resumes.js) : les livres pas déjà dans la liste
+    if (MB.rechercheResumes) MB.rechercheResumes.mettreAJour(etat.q.trim(), new Set(vis.map(l => l.id)), FILTRES[etat.filtre]);
     if (!D.livres.length) {
       $('#resultat').textContent = '';
       $('#haut-liste').hidden = true;
@@ -930,7 +950,9 @@
     const MEDIA_MENU = { ajout: MB.t("Défaire l'ajout"), modification: MB.t('Défaire la retouche'), suppression: MB.t('Remettre'), achat: MB.t("Défaire l'achat"),
       internet: MB.t('Défaire les infos'), 'internet-efface': MB.t('Remettre les infos'), image: MB.t("Défaire l'image"), 'image-effacee': MB.t("Remettre l'image") };
     const quoi = toutePile(d) ? MB.t('Défaire la pile') : d.action === 'media' ? MEDIA_MENU[d.quoi] || MB.t('Défaire') : DEFAIRE_MENU()[d.action] || MB.t('Défaire');
-    const sur = toutePile(d) ? MB.tnh(d.nb, 'le {n} livre', 'les {n} livres') : MB.th('«\u00a0{titre}\u00a0»', { titre: esc(court(d.titre, 80)) });
+    // Ses 4e de couverture : « ↶ Défaire » puis « vos 4e de couverture » (le nombre de résumés est dans la bulle)
+    const sur = toutePile(d) ? MB.tnh(d.nb, 'le {n} livre', 'les {n} livres')
+      : d.action === '4e' ? MB.th('vos 4e de couverture') : MB.th('«\u00a0{titre}\u00a0»', { titre: esc(court(d.titre, 80)) });
     b.innerHTML = `<span class="defaire-quoi">↶ ${esc(quoi)}</span><span class="sr"> : </span><span class="defaire-titre">${sur}</span>`;
     b.title = toutePile(d) ? MB.tn(d.nb, 'Revenir en arrière : toute la pile de {n} livre', 'Revenir en arrière : toute la pile de {n} livres')
       : MB.t('Revenir en arrière : {resume}', { resume: d.resume });
@@ -976,6 +998,8 @@
       protege: MB.th('le format et l\'épaisseur de « {titre} » sont revenus comme avant.', v),
       formats: MB.th('le changement du format « {titre} » est défait.', v),
       internet: MB.th('les infos d\'Internet de « {titre} » sont revenues comme avant.', v),
+      '4e': MB.th('vos 4e de couverture sont retirées : les résumés sont revenus comme avant ({titre}).', v),
+      '4e-choix': MB.th('le choix pour la fiche « {titre} » est défait.', { titre: esc(r.titre) }), // le titre entier
       feuille: plusieurs ? MB.th('votre feuille de protège-livres est revenue comme avant.')
         : MB.th('votre feuille de protège-livres est revenue comme avant, pour « {titre} ».', v),
     };
@@ -1029,6 +1053,14 @@
         else await MB[liste].ouvrir({ html: `<p><strong>${texte}</strong></p>` });
         return;
       }
+      // Sur « Vérifier mes 4e de couverture » : on y reste, et la fiche défaite revient
+      if (etat.ecran === 'f4e') {
+        const r = await appeler('defaire', {});
+        await recharger();
+        const texte = r.erreur ? esc(r.erreur) : MB.th('↶ C\'est fait : {phrase}', { phrase: phraseDefaire(r) });
+        await MB.f4eVerifier.rafraichir({ html: `<p><strong>${texte}</strong></p>`, attention: !!r.erreur });
+        return;
+      }
       // Sur la fiche d'une personne : elle reste, recalculée (ou sa liste, s'il ne reste plus rien d'elle)
       if (etat.ecran === 'fiche-personne') {
         const r = await appeler('defaire', {});
@@ -1049,6 +1081,8 @@
       const texte = MB.th('↶ C\'est fait : {phrase}', {
         phrase: r.nb > 1 ? MB.tnh(r.nb, 'le {n} livre de la pile est défait.', 'les {n} livres de la pile sont défaits.') : phraseDefaire(r),
       });
+      // Ses 4e de couverture : le message dans « Sauvegardes », là où elles ont été reprises
+      if (r.action === '4e') { await recharger(); await MB.ecranSauvegardes.ouvrir({ html: `<p><strong>${texte}</strong></p>` }); return; }
       // Sur les écrans « Récapitulatifs », « Mes statistiques », « Fiches des auteurs », « Mon classement », « Protège-livres »
       // et « Réglages » : on y reste (les chiffres sont recalculés)
       if (['recap', 'stats', 'musique', 'films', 'fiches', 'mon-classement', 'protege', 'reglages'].includes(etat.ecran)) {

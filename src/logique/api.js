@@ -42,6 +42,7 @@ const langue = require('../interface/langue');
 const { t } = langue;
 const langues = require('./langues');
 const zones = require('./zones');
+const fiches4e = require('./fiches-4e');
 
 // Les couleurs de l'écran (refonte du 10/12/2026) : une palette, ou ses 3 couleurs (#RRVVBB)
 const COULEUR = v => /^#[0-9A-Fa-f]{6}$/.test(v);
@@ -54,6 +55,7 @@ const REGLAGES = {
   'couleur-action': COULEUR,
   'couleur-etiquette': COULEUR,
   monnaie: v => /^[A-Z]{3}$/.test(v),
+  'vu-nouveau-4e': ['oui'], // le message « Nouveau : vos 4e de couverture… » a été montré
 };
 const reglageValide = (cle, valeur) => {
   const r = Object.hasOwn(REGLAGES, cle) ? REGLAGES[cle] : null;
@@ -148,10 +150,25 @@ function creerApi(db, env = {}) {
     return env.chemin;
   };
 
+  // « Nouveau : vos 4e de couverture… » (version 1.2) : seulement après une mise à jour depuis une version d'avant la 1.2,
+  // pas pour quelqu'un qui vient d'installer le logiciel. La dernière version ouverte est notée (« version-vue ») ; une
+  // bibliothèque qui a des livres sans cette note vient d'une version d'avant (la note n'existait pas).
+  const nouveaute4e = () => {
+    const reglage = cle => db.prepare('SELECT valeur FROM reglages WHERE cle = ?').get(cle)?.valeur ?? null;
+    const noter = v => db.prepare("INSERT INTO reglages (cle, valeur) VALUES ('version-vue', ?) ON CONFLICT(cle) DO UPDATE SET valeur = excluded.valeur").run(v);
+    const vue = reglage('version-vue');
+    const vide = reprise.estVide(db);
+    const avant12 = !vide && (!vue || require('./mise-a-jour').comparerVersions(vue, '1.2.0') < 0);
+    if (env.version && !vide && vue !== env.version) noter(env.version);
+    else if (env.version && vide && !vue) noter(env.version); // une installation neuve : pas de « Nouveau »
+    return env.nouveautes !== false && avant12 && !reglage('vu-nouveau-4e') && !reglage('fiches-4e');
+  };
+
   return {
     // Tout ce qu'il faut pour afficher la liste (au lancement, et après chaque action).
     demarrage() {
       const { genres, zones, pays, livres: tries } = lireCatalogue(db);
+      const nouveau4e = nouveaute4e();
       return {
         genres, zones, pays,
         livres: tries.map(l => ({
@@ -173,6 +190,8 @@ function creerApi(db, env = {}) {
         // Le premier lancement chez elle : la bibliothèque est vide, son tableur de départ attend d'être lu
         premierLancement: reprise.estVide(db),
         depart: (({ nom, date } = {}) => (nom ? { nom, date } : null))(fichierDepart() || undefined),
+        // Ses 4e de couverture (étape 18) : « Nouveau » une seule fois, après la mise à jour (pas si elle les a déjà reprises)
+        nouveau4e,
       };
     },
 
@@ -318,6 +337,9 @@ function creerApi(db, env = {}) {
       }
     },
 
+    // Ses 4e de couverture (étape 18) : lire ses fichiers, dire ce qui va se passer, écrire les résumés
+    ...fiches4e.creerFiches4e(db, env, { chemin, avecFichier, sauvegarder: raison => sauvegardes.sauvegarderPartout(db, raison, chemin()) }),
+
     changerReglage(cle, valeur) {
       if (!reglageValide(cle, valeur)) throw new Error(`Réglage refusé : ${cle}`);
       db.prepare('INSERT INTO reglages (cle, valeur) VALUES (?, ?) ON CONFLICT(cle) DO UPDATE SET valeur = excluded.valeur')
@@ -325,7 +347,14 @@ function creerApi(db, env = {}) {
       return lireReglages();
     },
 
-    lireLivre: avecErreurs(id => livres.lireLivre(db, id)),
+    // resume4e : son résumé vient de ses fichiers de 4e de couverture (fiches-4e.js), sans retouche depuis
+    // « Chercher » trouve aussi un mot dans les résumés (étape 18 ter)
+    chercherResumes: avecErreurs(q => require('./recherche-resumes').chercher(db, String(q ?? '').slice(0, 100))),
+    lireLivre: avecErreurs(id => {
+      const l = livres.lireLivre(db, id);
+      if (l && typeof l === 'object') l.resume4e = fiches4e.estDuFichier(db, livres.ligne(db, l.id));
+      return l;
+    }),
     apercuPlace: avecErreurs((donnees, idExclu) => livres.apercuPlace(db, donnees, idExclu)),
     ajouterLivre: avecErreurs((donnees, options) => livres.ajouter(db, donnees, options)),
     modifierLivre: avecErreurs((id, donnees) => livres.modifier(db, id, donnees)),
@@ -397,7 +426,7 @@ function creerApi(db, env = {}) {
       const f = await env.choisirFichier();
       if (!f) return { annule: true };
       tableurChoisi = f;
-      return { nom: require('node:path').basename(f), ...reprise.changementsDepuisImport(db) };
+      return { nom: require('node:path').basename(f), ...reprise.changementsDepuisImport(db), resumes4e: fiches4e.combien(db) };
     }),
     reprendreTableur: avecErreurs(async () => {
       if (!tableurChoisi) throw new livres.ErreurSaisie(t("Choisissez d'abord votre tableur."));

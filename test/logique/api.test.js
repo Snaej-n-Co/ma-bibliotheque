@@ -45,9 +45,9 @@ test('les couleurs de l\'écran : une palette prévue, ou 3 couleurs en #RRVVBB,
 test('l\'écran ne peut appeler que les fonctions prévues', () => {
   const api = creerApi(ouvrirBase(':memory:'));
   const attendues = ['acheterMedia', 'ajouterLivre', 'ajouterMedia', 'apercuPlace', 'auteurEnvie', 'auteurInternetChercher', 'auteurInternetEffacer', 'auteurInternetGarder',
-    'auteurInternetLire', 'auteurInternetProposer', 'betises', 'changerFiche', 'changerReglage', 'chercherAuteurs', 'choisirDossierSauvegarde',
+    'auteurInternetLire', 'auteurInternetProposer', 'betises', 'changerFiche', 'changerReglage', 'chercherAuteurs', 'chercherResumes', 'choisirDossierSauvegarde',
     'choisirTableur', 'classementAjouter', 'classementChangerZone', 'classementDeplacer', 'classementRenommer', 'classementSupprimer', 'commencerVide', 'defaire',
-    'demarrage', 'enregistrerOdg', 'etatSauvegardes', 'exporterTableur', 'films', 'formatAjouter', 'formatDeplacer', 'formatModifier', 'formatSupprimer',
+    'demarrage', 'enregistrerOdg', 'etatSauvegardes', 'exporterTableur', 'fiches4eAVerifier', 'fiches4eChercherLivres', 'fiches4eChoisir', 'fiches4eEcrire', 'fiches4eEtat', 'fiches4eLire', 'fiches4eMontrerRapport', 'fiches4ePasser', 'films', 'formatAjouter', 'formatDeplacer', 'formatModifier', 'formatSupprimer',
     'garderBrouillon', 'historique', 'importerDepart', 'imprimer',
     'internetChercher', 'internetEffacer', 'internetEtat', 'internetGarder', 'internetProposer',
     'langueAjouter', 'langueChoisir', 'langueManquants', 'langueRetirer', 'langues',

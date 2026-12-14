@@ -21,6 +21,7 @@ const NOM = /^bibliotheque_(\d{4})-(\d{2})-(\d{2})_(\d{2})h(\d{2})-(\d{2})_([a-z
 const RAISONS = {
   fermeture: () => t('à la fermeture'), quotidienne: () => t('celle du jour'), manuelle: () => t('demandée'),
   'avant-import': () => t('avant un import'), 'avant-restauration': () => t('avant un retour en arrière'), 'avant-mise-a-jour': () => t('avant une mise à jour'),
+  'avant-resumes': () => t('avant de reprendre vos 4e de couverture'),
 };
 // Ce qui est remplacé par un retour en arrière : du plus « enfant » au plus « parent » (pour effacer dans cet ordre)
 // (feuille_protege et formats : les protège-livres, depuis l'étape 8)

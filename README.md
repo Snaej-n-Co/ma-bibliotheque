@@ -21,6 +21,7 @@ A program for a large home library (thousands of books, plus your records and fi
 - **A stack of books** back from the bookshop or the flea market: what they have in common is filled in once.
 - **Everything can be undone**: the “↶ Undo” button is always there.
 - **Never lose anything**: automatic backups (when closing, every day, in the folder you choose), going back to a backup, and **export to a spreadsheet** (.ods, .xlsx): your way out.
+- **Your back covers written in LibreOffice**: each text goes into its book's card (your files are not changed); search also finds a word in the summaries.
 - **Cards**: a book's card (its blurb, your notes), an author's card (what they wrote, what you have), a film's, an album's, a director's, an actor's.
 - **Your numbers**: your purchases, genres, authors… and “Did you know?” (the height of your books stacked up, your authors' birthdays…).
 - **Your music and your films**, with their covers.

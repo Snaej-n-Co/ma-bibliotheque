@@ -1004,3 +1004,43 @@ input.court { width: 5em; }
 table.tableau-refus { width: 100%; border-collapse: collapse; }
 table.tableau-refus th, table.tableau-refus td { text-align: left; padding: .3rem .5rem; border-bottom: 1px solid var(--ligne); vertical-align: top; }
 textarea.texte-ia { width: 100%; font-size: .9em; }
+
+/* Ses 4e de couverture (étape 18, « Sauvegardes ») */
+.f4e-chiffres { margin: .2rem 0 .7rem; padding-left: 1.3rem; }
+.f4e-chiffres li { margin: .2rem 0; }
+.f4e-internet label { display: flex; gap: .5rem; align-items: baseline; }
+.f4e-internet input { width: 1.1rem; height: 1.1rem; flex: none; }
+#f4e-dossier { color: var(--doux); }
+
+/* « Vérifier mes 4e de couverture » (étape 18 bis) */
+.f4e-v-progression { margin: .2rem 0 .8rem; }
+.f4e-v-progression .aide { color: var(--doux); margin-left: .6rem; }
+.f4e-ligne-titre { background: var(--surligne); color: var(--texte); padding: .05rem .35rem; border-radius: .2rem; font-weight: 600; }
+.f4e-debut { font-family: var(--livre); color: var(--texte); }
+#vue-f4e .carte .aide { color: var(--doux); }
+.f4e-livres { border: 0; margin: 0; padding: 0; min-width: 0; }
+.f4e-livre { display: flex; gap: .6rem; align-items: flex-start; padding: .45rem .3rem; border-bottom: 1px solid var(--bord); cursor: pointer; }
+.f4e-livre:last-child { border-bottom: 0; }
+.f4e-livre input { width: 1.2rem; height: 1.2rem; margin-top: .2rem; flex: none; }
+.f4e-livre strong { display: block; overflow-wrap: anywhere; }
+.f4e-ou { display: block; color: var(--doux); font-size: .9rem; overflow-wrap: anywhere; }
+.f4e-garde { display: block; color: var(--ambre); font-size: .9rem; font-weight: 600; }
+.f4e-sous-titre { margin: .8rem 0 .2rem; font-weight: 600; }
+.f4e-chercher { margin-top: .8rem; }
+.f4e-chercher-ligne { display: flex; gap: .5rem; flex-wrap: wrap; margin: .3rem 0; }
+.f4e-chercher-ligne input { flex: 1 1 14rem; min-width: 0; }
+.f4e-resultats { list-style: none; margin: .3rem 0; padding: 0; max-height: 22rem; overflow-y: auto; }
+.f4e-resultats li { padding: .3rem 0; border-bottom: 1px solid var(--bord); }
+.f4e-v-bas { margin-top: .6rem; }
+.f4e-passee { font-family: var(--ui); font-size: .9rem; font-weight: 400; color: var(--doux); }
+
+/* « Chercher » dans les résumés (étape 18 ter) */
+#dans-resumes { margin: 0 0 .8rem; max-width: 70rem; }
+.dans-resumes { background: var(--carte); border: 1px solid var(--bord); border-radius: .5rem; padding: .5rem .9rem; }
+.dans-resumes summary { cursor: pointer; font-weight: 600; color: var(--vert); }
+.dans-resumes ul { list-style: none; margin: .4rem 0 0; padding: 0; } /* pas de petite zone qui défile : toute la page défile (testeur) */
+.dans-resumes li.separes { font-weight: 600; color: var(--doux); border-top: 2px solid var(--bord); }
+.dans-resumes li { padding: .45rem 0; border-top: 1px solid var(--ligne); }
+.dans-resumes .auteur { margin-left: .4rem; color: var(--doux); }
+.dans-resumes .extrait { display: block; font-family: var(--livre); color: var(--texte); font-size: .92rem; overflow-wrap: anywhere; }
+#pl-resume-dos { box-sizing: border-box; width: 100%; font: inherit; line-height: 1.4; border: 2px solid var(--trait-fort); border-radius: .4rem; padding: .4rem .55rem; background: #fff; resize: vertical; margin-top: .2rem; }
