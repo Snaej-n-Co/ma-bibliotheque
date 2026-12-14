@@ -15,5 +15,21 @@
       "Updates install with one button (Help → Check for an update), after a backup.",
       "The currency of prices is chosen in Settings."
     ]
+  },
+  "1.1.1": {
+    "fr": [
+      "Films et albums : une erreur s'affiche sous la case à corriger, dans toutes les langues.",
+      "Une date d'achat impossible est refusée.",
+      "Chercher les infos sur Internet : les grands classiques sont trouvés à la BnF, même quand elle en a des centaines d'éditions.",
+      "Chercher qui est un auteur : Victor Hugo vient en tête.",
+      "Les 3 formats de livres de départ suivent la langue choisie."
+    ],
+    "en": [
+      "Films and albums: an error now shows under the box to correct, in every language.",
+      "An impossible purchase date is refused.",
+      "Look up a book's details online: great classics are found at the BnF, even when it has hundreds of editions.",
+      "Look up who an author is: Victor Hugo comes first.",
+      "The 3 starting book formats follow the chosen language."
+    ]
   }
 }
