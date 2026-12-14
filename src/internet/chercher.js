@@ -14,13 +14,47 @@ const { ErreurInternet } = require('./transport');
 const { t } = require('../interface/langue');
 
 /** Les éditions de son livre. */
+// Les notices de la BnF, par paquets de 50 (4 demandes au plus). Tant qu'aucune édition ne correspond à TOUT ce que dit
+// sa case « Édition » (collection, numéro, année : une « Nathan poche » de 2005 n'arrête pas la recherche d'un « Livre
+// de poche n° 2025 » de 2005) : d'abord les éditions de son année (une petite demande : la BnF met les plus récentes en
+// premier, et un classique en a des centaines), puis les paquets suivants. Si une demande suivante ne vient pas, on
+// garde ce qui est arrivé. (Les points : voir bnf.sesEditions.)
+async function editionsBnf(transport, livre) {
+  const premier = bnf.lireNotices(await transport.obtenir(bnf.adresse(livre.titre, livre.auteur)));
+  let notices = premier.notices;
+  const e = T.lireEdition(livre.edition);
+  const parfaite = (e.mots.length ? 2 : 0) + (e.nombres.length ? 3 : 0) + (e.annee ? 2 : 0);
+  const trouvee = () => (bnf.sesEditions(notices, livre)[0]?.points || 0) >= parfaite;
+  const ajouter = suite => {
+    const deja = new Set(notices.map(n => n.ark).filter(Boolean));
+    notices = notices.concat(suite.filter(n => !n.ark || !deja.has(n.ark)));
+  };
+  const suites = [];
+  if (parfaite && premier.total > notices.length) {
+    if (e.annee) suites.push({ annee: e.annee });
+    for (let paquet = 1; suites.length < bnf.PAQUETS_MAX - 1 && paquet * bnf.PAQUET < premier.total; paquet++) suites.push({ debut: paquet * bnf.PAQUET + 1 });
+  }
+  for (const s of suites) {
+    if (trouvee()) break;
+    try {
+      const suite = bnf.lireNotices(await transport.obtenir(bnf.adresse(livre.titre, livre.auteur, s)));
+      if (!suite.notices.length && s.debut) break;
+      ajouter(suite.notices);
+    } catch (err) {
+      if (!(err instanceof ErreurInternet)) throw err;
+      break;
+    }
+  }
+  return { total: premier.total, notices };
+}
+
 async function chercherEditions(transport, livre) {
-  const demande = { titre: T.titrePrincipal(livre.titre), auteur: T.auteurInconnu(livre.auteur) ? '' : T.nomDeFamille(livre.auteur) };
+  const demande = { titre: T.titreDuLivre(livre.titre), auteur: T.auteurInconnu(livre.auteur) ? '' : T.nomDeFamille(livre.auteur) };
   let erreur = null;
   // La BnF : pour le logiciel en français seulement (ses notices et ses résumés sont en français)
   if (T.langueSources() === 'fr') {
     try {
-      const { total, notices } = bnf.lireNotices(await transport.obtenir(bnf.adresse(livre.titre, livre.auteur)));
+      const { total, notices } = await editionsBnf(transport, livre);
       const editions = bnf.sesEditions(notices, livre);
       if (editions.length) return { source: 'bnf', editions, total, demande };
     } catch (e) {

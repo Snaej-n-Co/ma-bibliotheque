@@ -33,7 +33,13 @@ const ECART_MIN = 1e-6; // en dessous, il n'y a plus de place entre deux titres 
 const PRIX_MAX = 100000000; // 1 million d'euros, en centimes
 
 // Une erreur à montrer telle quelle (en français simple) : rien n'a été changé.
-class ErreurSaisie extends Error {}
+// « champ » (facultatif) : la case à corriger, pour que l'écran y mette le message, dans toutes les langues.
+class ErreurSaisie extends Error {
+  constructor(message, champ) {
+    super(message);
+    if (champ) this.champ = champ;
+  }
+}
 
 const p2 = n => String(n).padStart(2, '0');
 const maintenant = () => new Date().toISOString();
@@ -59,10 +65,10 @@ function enTransaction(db, fn) {
 const entier = v => ((typeof v === 'number' || (typeof v === 'string' && /^\d+$/.test(v))) && Number.isInteger(Number(v)) && Number(v) > 0
   ? Number(v) : null);
 
-function texte(v, max, nom) {
-  if (v != null && typeof v !== 'string' && typeof v !== 'number') throw new ErreurSaisie(trad('{nom} est illisible.', { nom }));
+function texte(v, max, nom, champ) {
+  if (v != null && typeof v !== 'string' && typeof v !== 'number') throw new ErreurSaisie(trad('{nom} est illisible.', { nom }), champ);
   const t = nettoyer(v);
-  if (t.length > max) throw new ErreurSaisie(trad('{nom} est trop long ({max} caractères au plus).', { nom, max }));
+  if (t.length > max) throw new ErreurSaisie(trad('{nom} est trop long ({max} caractères au plus).', { nom, max }), champ);
   return t;
 }
 
@@ -266,11 +272,11 @@ const RESUMES = {
 };
 
 // Un texte de plusieurs lignes (le résumé, ses notes) : les retours à la ligne sont gardés, le reste est nettoyé
-function texteLong(v, max, nom) {
-  if (v != null && typeof v !== 'string') throw new ErreurSaisie(trad('{nom} est illisible.', { nom }));
+function texteLong(v, max, nom, champ) {
+  if (v != null && typeof v !== 'string') throw new ErreurSaisie(trad('{nom} est illisible.', { nom }), champ);
   const t = String(v ?? '').replace(/\r\n?/g, '\n').replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '')
     .split('\n').map(l => l.replace(/[ \t]+/g, ' ').trimEnd()).join('\n').replace(/\n{3,}/g, '\n\n').trim();
-  if (t.length > max) throw new ErreurSaisie(trad('{nom} est trop long ({max} caractères au plus).', { nom, max }));
+  if (t.length > max) throw new ErreurSaisie(trad('{nom} est trop long ({max} caractères au plus).', { nom, max }), champ);
   return t;
 }
 
@@ -561,5 +567,5 @@ function historique(db, combien = 50) {
 module.exports = {
   ErreurSaisie, TYPES, verifier, trouverAuteur, ordrePour, lireLivre, apercuPlace, enTransaction, noter, texte,
   ajouter, modifier, supprimer, marquerAchete, defaire, etatDefaire, historique, aujourdhui, changerFiche, texteLong,
-  ligne, nomAuteur, idOuErreur, REGROUPER_MS,
+  ligne, nomAuteur, idOuErreur, REGROUPER_MS, dateValide,
 };

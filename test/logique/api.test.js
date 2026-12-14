@@ -68,3 +68,35 @@ test('une erreur de saisie revient à l\'écran comme un message, sans rien cass
   assert.equal(api.demarrage().defaire, null);
   assert.deepEqual(api.historique(), []);
 });
+
+test('une erreur de saisie d\'un album ou d\'un film dit aussi quelle case corriger, dans toutes les langues', () => {
+  for (const code of ['fr', 'en']) {
+    const api = creerApi(ouvrirBase(':memory:'), { preferencesLangue: [code] });
+    const sansTitre = api.ajouterMedia('film', { titre: '', realisateurs: [] });
+    assert.equal(sansTitre.champ, 'titre', code);
+    if (code === 'en') assert.doesNotMatch(sansTitre.erreur, /Il manque/, 'le message est dans la langue choisie');
+    assert.equal(api.ajouterMedia('film', { titre: 'X', annee: '19' }).champ, 'annee', code);
+    const acteurs = Array.from({ length: 41 }, (_, i) => `Acteur ${i}`).join('\n');
+    assert.equal(api.ajouterMedia('film', { titre: 'X', acteurs }).champ, 'acteurs', code);
+    assert.equal(api.ajouterMedia('film', { titre: 'X', realisateurs: [{ prenom: 'A', nom: 'B'.repeat(101) }] }).champ, 'realisateurs', code);
+    assert.equal(api.ajouterMedia('film', { titre: 'X', dateAchat: '2026-13-45' }).champ, 'dateAchat', code);
+    assert.equal(api.ajouterMedia('film', { titre: 'X', dateAchat: '2999-01-01' }).champ, 'dateAchat', code);
+    assert.equal(api.ajouterMedia('film', { titre: 'X', dateAchat: '2026-02-30' }).champ, 'dateAchat', code);
+    assert.equal(api.ajouterMedia('album', { artiste: '', titre: '' }).champ, 'artiste', code);
+    assert.equal(api.ajouterMedia('album', { artiste: 'A', titre: 'B', genreId: '' }).champ, 'genreId', code);
+    assert.equal(api.ajouterMedia('album', { artiste: 'A', titre: 'B', morceaux: 'x'.repeat(301) }).champ, 'morceaux', code);
+  }
+  creerApi(ouvrirBase(':memory:'), { preferencesLangue: ['fr'] }); // la suite des tests en français
+});
+
+test('les 3 formats de départ suivent la langue choisie dans « Réglages », sauf celui qu\'elle a renommé', () => {
+  const db = ouvrirBase(':memory:');
+  const api = creerApi(db, { preferencesLangue: ['fr'] });
+  const noms = () => db.prepare('SELECT nom FROM formats ORDER BY id').all().map(f => f.nom);
+  assert.deepEqual(noms(), ['Poche', 'Grand format', 'Bande dessinée']);
+  db.prepare("UPDATE formats SET nom = 'Mes BD' WHERE id = 3").run();
+  assert.equal(api.langueChoisir('en').code, 'en');
+  assert.deepEqual(noms(), ['Paperback', 'Large format', 'Mes BD']);
+  assert.equal(api.langueChoisir('fr').code, 'fr');
+  assert.deepEqual(noms(), ['Poche', 'Grand format', 'Mes BD']);
+});

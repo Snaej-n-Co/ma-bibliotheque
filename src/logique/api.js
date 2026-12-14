@@ -66,7 +66,7 @@ const TAILLE_MAX_BROUILLON = 200000;
 // Une erreur de saisie (« Il manque le titre ») revient à l'écran comme { erreur: "…" } :
 // l'écran l'affiche telle quelle. Toute autre erreur est un vrai problème : elle est lancée.
 const enMessage = e => {
-  if (e instanceof livres.ErreurSaisie) return { erreur: e.message };
+  if (e instanceof livres.ErreurSaisie) return e.champ ? { erreur: e.message, champ: e.champ } : { erreur: e.message };
   throw e;
 };
 const avecErreurs = fn => (...args) => {
@@ -99,11 +99,14 @@ function creerApi(db, env = {}) {
   const cheminLangues = env.chemin && env.chemin !== ':memory:' ? env.chemin : null;
   let textesLangue = null;
   let modeleLu = null;
-  // Une bibliothèque neuve : les 3 formats de départ (créés en français par la migration n° 3) dans sa langue
-  const traduireFormats = () => {
-    const noms = { Poche: t('Poche'), 'Grand format': t('Grand format'), 'Bande dessinée': t('Bande dessinée') };
-    for (const [fr, nom] of Object.entries(noms)) if (nom !== fr) db.prepare('UPDATE formats SET nom = ? WHERE nom = ?').run(nom, fr);
-  };
+  // Les 3 formats de départ (créés en français par la migration n° 3) : dans la langue choisie, pour une bibliothèque
+  // neuve, puis à chaque changement de langue, tant qu'ils portent encore leur nom de départ (s'il a été changé, il reste)
+  const FORMATS_DEPART = ['Poche', 'Grand format', 'Bande dessinée'];
+  const nomsFormats = () => [t('Poche'), t('Grand format'), t('Bande dessinée')]; // dans la langue choisie
+  const renommerFormats = avant => nomsFormats().forEach((nom, i) => {
+    if (nom !== avant[i] && !db.prepare('SELECT 1 FROM formats WHERE nom = ?').get(nom)) db.prepare('UPDATE formats SET nom = ? WHERE nom = ?').run(nom, avant[i]);
+  });
+  const traduireFormats = () => renommerFormats(FORMATS_DEPART);
   let miseAJour = { trouvee: null, avancement: null, enCours: false }; // la mise à jour trouvée : elle ne vient jamais de l'écran // le modèle de tableur lu, en attente de « Ranger » : il ne vient jamais de l'écran
   const appliquerLangue = () => {
     textesLangue = langues.charger(langues.langueActive(db, cheminLangues, env.preferencesLangue || []), cheminLangues);
@@ -178,8 +181,10 @@ function creerApi(db, env = {}) {
     textesLangue: () => ({ ...textesLangue, monnaie: langue.monnaie() }),
     langues: () => ({ active: textesLangue.code, liste: langues.langues(cheminLangues) }),
     langueChoisir: avecErreurs(code => {
+      const avant = nomsFormats();
       try { langues.choisir(db, cheminLangues, String(code)); } catch (e) { throw new livres.ErreurSaisie(e.message); }
       appliquerLangue();
+      renommerFormats(avant);
       return { code: textesLangue.code };
     }),
     async langueAjouter() {

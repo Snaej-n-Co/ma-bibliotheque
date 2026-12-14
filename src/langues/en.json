@@ -1644,6 +1644,7 @@
  "Voir seulement les {n} dernières années": "See only the last {n} years",
  "Votre premier achat noté : le <strong>{date}</strong>.": "Your first noted purchase: <strong>{date}</strong>.",
  "même année": "same year",
+ "une autre impression (la vôtre : {annee})": "another printing (yours: {annee})",
  "même collection": "same collection",
  "même numéro": "same number",
  "{source}, consulté le {date}": "{source}, accessed {date}",

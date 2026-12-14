@@ -54,6 +54,26 @@ test('« Settings » : la langue et la monnaie ; « Help » : chercher une mise 
   assert.match(await page.textContent('#carte-mise-a-jour'), /Check for an update/);
 });
 
+test('« Add a film » : une erreur s\'affiche en anglais sous la case à corriger, même un message qui contient un nombre', async () => {
+  await page.click('.onglet[data-vue="films"]');
+  await page.click('#btn-ajouter');
+  await page.waitForSelector('#fm-titre');
+  await page.fill('#fm-titre', 'Zelig');
+  await page.fill('#fm-annee', '19');
+  await page.click('#form-media button[type="submit"]');
+  await page.waitForSelector('#fm-erreur-champ');
+  const sousAnnee = await page.$eval('#fm-erreur-champ', p => p.closest('.champ').contains(document.getElementById('fm-annee')));
+  assert.ok(sousAnnee, 'le message est sous « Year »');
+  assert.doesNotMatch(await page.textContent('#fm-erreur-champ'), FRANCAIS);
+  await page.fill('#fm-annee', '1983');
+  await page.fill('#fm-acteurs', Array.from({ length: 41 }, (_, i) => `Actor ${i}`).join('\n'));
+  await page.click('#form-media button[type="submit"]');
+  await page.waitForFunction(() => document.getElementById('fm-erreur-champ')?.closest('.champ')?.contains(document.getElementById('fm-acteurs')));
+  assert.match(await page.textContent('#fm-erreur-champ'), /40/);
+  assert.equal(await page.isHidden('#fm-erreurs-bas'), true, 'rien en bas du formulaire');
+  await page.click('[data-form-media="annuler"]');
+});
+
 test('aucune erreur dans la page', () => {
   assert.deepEqual(erreurs, []);
 });

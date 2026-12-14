@@ -9,8 +9,8 @@ const LIVRES = [
 ];
 
 const AUTEURS = [
-  // (le 11/12/2026, la BnF mettait François-Victor Hugo, son fils, en tête : à revoir, voir prive/notes)
-  { nom: 'HUGO Victor', attendu: { personnesMin: 1 } },
+  // (le vrai Victor Hugo est en tête depuis la demande précise du 14/12/2026 : avant, la BnF mettait son fils)
+  { nom: 'HUGO Victor', attendu: { naissance: '26/02/1802', oeuvresMin: 20, wiki: true } },
   { nom: 'VERNE Jules', attendu: { naissance: '08/02/1828', oeuvresMin: 20, wiki: true } },
   { nom: 'NULLEPART Zéphyrin', attendu: { personnes: 0 } },
 ];

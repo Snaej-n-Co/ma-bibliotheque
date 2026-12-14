@@ -4,7 +4,7 @@
 // avec une ligne d'historique (action « media ») qui garde la ligne d'avant et celle d'après ; « Défaire » remet
 // celle d'avant (livres.js appelle annuler()). Sa jaquette fait partie de la ligne : elle revient aussi.
 
-const { ErreurSaisie, enTransaction, noter, texte, texteLong, aujourdhui } = require('./livres');
+const { ErreurSaisie, enTransaction, noter, texte, texteLong, aujourdhui, dateValide } = require('./livres');
 const { cle, nettoyer } = require('./texte');
 const { enPrenom } = require('./films');
 const { t: trad } = require('../interface/langue'); // trad : ce fichier a déjà des « t » (les tables)
@@ -51,9 +51,10 @@ function ecrireLigne(db, t, l, nouvelle = false) {
 }
 
 const date = v => {
-  const t = texte(v, 10, trad('La date d\'achat'));
+  const t = texte(v, 10, trad('La date d\'achat'), 'dateAchat');
   if (!t) return null;
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(t) || Number.isNaN(Date.parse(`${t}T12:00:00Z`))) throw new ErreurSaisie(trad('La date d\'achat est illisible.'));
+  // (comme pour ses livres : une vraie date, entre 1800 et 2200 ; le 01/01/2999 passait)
+  if (!dateValide(t)) throw new ErreurSaisie(trad('La date d\'achat n\'est pas une vraie date.'), 'dateAchat');
   return t;
 };
 const typeDe = v => {
@@ -69,23 +70,23 @@ const lignes = v => (Array.isArray(v) ? v : String(v ?? '').split(/\r?\n/)).map(
 function verifierAlbum(d) {
   if (!d || typeof d !== 'object') throw new ErreurSaisie(trad('Rien à ranger.'));
   const v = {
-    artiste: texte(d.artiste, 200, trad('L\'artiste')),
-    titre: texte(d.titre, 300, trad('Le titre de l\'album')),
-    support: texte(d.support, 40, trad('Le support')),
+    artiste: texte(d.artiste, 200, trad('L\'artiste'), 'artiste'),
+    titre: texte(d.titre, 300, trad('Le titre de l\'album'), 'titre'),
+    support: texte(d.support, 40, trad('Le support'), 'support'),
     genreId: d.genreId == null || d.genreId === '' || d.genreId === 'nouveau' ? null : Number(d.genreId),
-    nouveauGenre: texte(d.nouveauGenre, 60, trad('Le genre')).toUpperCase(),
+    nouveauGenre: texte(d.nouveauGenre, 60, trad('Le genre'), 'nouveauGenre').toUpperCase(),
     genreDemande: d.genreId === 'nouveau',
     morceaux: lignes(d.morceaux),
     type: typeDe(d.type),
     dateAchat: date(d.dateAchat),
-    notes: texteLong(d.notes, 5000, trad('Vos notes')),
+    notes: texteLong(d.notes, 5000, trad('Vos notes'), 'notes'),
   };
-  if (!v.artiste && !v.titre) throw new ErreurSaisie(trad('Il manque l\'artiste ou le titre de l\'album.'));
-  if (v.genreDemande && !v.nouveauGenre) throw new ErreurSaisie(trad('Écrivez le nom du nouveau genre.'));
-  if (d.genreId === '' && !v.nouveauGenre) throw new ErreurSaisie(trad('Choisissez le genre de l\'album.'));
-  if (v.morceaux.length > MAX_MORCEAUX) throw new ErreurSaisie(trad('Il y a trop de morceaux ({max} au plus).', { max: MAX_MORCEAUX }));
-  if (v.morceaux.some(m => m.length > 300)) throw new ErreurSaisie(trad('Un titre de morceau est trop long (300 caractères au plus).'));
-  if (v.genreId != null && !Number.isInteger(v.genreId)) throw new ErreurSaisie(trad('Ce genre est introuvable.'));
+  if (!v.artiste && !v.titre) throw new ErreurSaisie(trad('Il manque l\'artiste ou le titre de l\'album.'), 'artiste');
+  if (v.genreDemande && !v.nouveauGenre) throw new ErreurSaisie(trad('Écrivez le nom du nouveau genre.'), 'nouveauGenre');
+  if (d.genreId === '' && !v.nouveauGenre) throw new ErreurSaisie(trad('Choisissez le genre de l\'album.'), 'genreId');
+  if (v.morceaux.length > MAX_MORCEAUX) throw new ErreurSaisie(trad('Il y a trop de morceaux ({max} au plus).', { max: MAX_MORCEAUX }), 'morceaux');
+  if (v.morceaux.some(m => m.length > 300)) throw new ErreurSaisie(trad('Un titre de morceau est trop long (300 caractères au plus).'), 'morceaux');
+  if (v.genreId != null && !Number.isInteger(v.genreId)) throw new ErreurSaisie(trad('Ce genre est introuvable.'), 'genreId');
   return v;
 }
 
@@ -99,7 +100,7 @@ function genrePour(db, v) {
     return { id, cree: id };
   }
   if (v.genreId == null) return { id: null, cree: null };
-  if (!db.prepare('SELECT 1 FROM genres_musique WHERE id = ?').get(v.genreId)) throw new ErreurSaisie(trad('Ce genre est introuvable.'));
+  if (!db.prepare('SELECT 1 FROM genres_musique WHERE id = ?').get(v.genreId)) throw new ErreurSaisie(trad('Ce genre est introuvable.'), 'genreId');
   return { id: v.genreId, cree: null };
 }
 
@@ -132,34 +133,34 @@ function verifierFilm(d) {
   if (!d || typeof d !== 'object') throw new ErreurSaisie(trad('Rien à ranger.'));
   const sorte = d.sorte === 'animation' ? 'animation' : 'film';
   const realisateurs = (Array.isArray(d.realisateurs) ? d.realisateurs : []).slice(0, 5)
-    .map(r => ({ prenom: enPrenom(texte(r && r.prenom, 100, trad('Le prénom du réalisateur'))), nom: texte(r && r.nom, 100, trad('Le nom du réalisateur')).toUpperCase() }))
+    .map(r => ({ prenom: enPrenom(texte(r && r.prenom, 100, trad('Le prénom du réalisateur'), 'realisateurs')), nom: texte(r && r.nom, 100, trad('Le nom du réalisateur'), 'realisateurs').toUpperCase() }))
     .filter(r => r.prenom || r.nom);
   // Les acteurs : un tableau { nom, role }, ou un texte « Nom (rôle) », un par ligne
   const acteurs = (Array.isArray(d.acteurs) ? d.acteurs : lignes(d.acteurs).map(x => {
     const m = x.match(/^(.*?)\s*\(([^()]*)\)\s*$/);
     return m ? { nom: m[1], role: m[2] } : { nom: x, role: '' };
-  })).map(a => ({ nom: texte(a && a.nom, 200, trad('Le nom d\'un acteur')), role: texte(a && a.role, 200, trad('Le rôle d\'un acteur')) }))
+  })).map(a => ({ nom: texte(a && a.nom, 200, trad('Le nom d\'un acteur'), 'acteurs'), role: texte(a && a.role, 200, trad('Le rôle d\'un acteur'), 'acteurs') }))
     .filter(a => a.nom);
-  if (acteurs.length > MAX_ACTEURS) throw new ErreurSaisie(trad('Il y a trop d\'acteurs ({max} au plus).', { max: MAX_ACTEURS }));
-  const anneeTexte = texte(d.annee, 4, trad('L\'année'));
+  if (acteurs.length > MAX_ACTEURS) throw new ErreurSaisie(trad('Il y a trop d\'acteurs ({max} au plus).', { max: MAX_ACTEURS }), 'acteurs');
+  const anneeTexte = texte(d.annee, 4, trad('L\'année'), 'annee');
   const annee = anneeTexte ? Number(anneeTexte) : null;
-  if (anneeTexte && (!/^\d{4}$/.test(anneeTexte) || annee < 1880 || annee > 2100)) throw new ErreurSaisie(trad('L\'année n\'est pas bonne : 4 chiffres, par exemple 1985.'));
+  if (anneeTexte && (!/^\d{4}$/.test(anneeTexte) || annee < 1880 || annee > 2100)) throw new ErreurSaisie(trad('L\'année n\'est pas bonne : 4 chiffres, par exemple 1985.'), 'annee');
   const v = {
     sorte,
-    groupe: sorte === 'animation' ? texte(d.groupe, 100, trad('Le groupe')) : '',
+    groupe: sorte === 'animation' ? texte(d.groupe, 100, trad('Le groupe'), 'groupe') : '',
     realisateurs,
-    titre: texte(d.titre, 300, trad('Le titre')),
-    titreOriginal: texte(d.titreOriginal, 300, trad('Le titre original')),
+    titre: texte(d.titre, 300, trad('Le titre'), 'titre'),
+    titreOriginal: texte(d.titreOriginal, 300, trad('Le titre original'), 'titreOriginal'),
     annee,
-    origineRealisateur: texte(d.origineRealisateur, 80, trad('L\'origine du réalisateur')),
-    origineFilm: texte(d.origineFilm, 80, trad('L\'origine du film')),
+    origineRealisateur: texte(d.origineRealisateur, 80, trad('L\'origine du réalisateur'), 'origineRealisateur'),
+    origineFilm: texte(d.origineFilm, 80, trad('L\'origine du film'), 'origineFilm'),
     acteurs,
-    support: texte(d.support, 40, trad('Le support')),
+    support: texte(d.support, 40, trad('Le support'), 'support'),
     type: typeDe(d.type),
     dateAchat: date(d.dateAchat),
-    notes: texteLong(d.notes, 5000, trad('Vos notes')),
+    notes: texteLong(d.notes, 5000, trad('Vos notes'), 'notes'),
   };
-  if (!v.titre) throw new ErreurSaisie(trad('Il manque le titre du film.'));
+  if (!v.titre) throw new ErreurSaisie(trad('Il manque le titre du film.'), 'titre');
   return v;
 }
 

@@ -82,7 +82,7 @@ function creerAuteursInternet(db, transport) {
     verifierInternet();
     const a = ligneAuteur(db, auteurId);
     if (T.auteurInconnu(a.nom)) throw new ErreurSaisie(t('Cet auteur est anonyme ou un collectif : il n\'y a personne à chercher.'));
-    const liste = await enInternet(async () => A.lirePersonnes(await transport.obtenir(A.adressePersonnes(a.nom)), a.nom));
+    const liste = await enInternet(() => A.chercherPersonnes(transport, a.nom));
     personnes = { auteurId: a.id, liste };
     proposition = null;
     return {
@@ -119,7 +119,7 @@ function creerAuteursInternet(db, transport) {
     if (index === null) {
       if (!a.ark_bnf) throw new ErreurSaisie(t('Cherchez d\'abord qui est cet auteur.'));
       // « Mettre à jour » : la même personne, relue à la BnF
-      const liste = await enInternet(async () => A.lirePersonnes(await transport.obtenir(A.adressePersonnes(a.nom)), a.nom));
+      const liste = await enInternet(() => A.chercherPersonnes(transport, a.nom, { ark: a.ark_bnf }));
       p = liste.find(x => x.ark === a.ark_bnf);
       if (!p) throw new ErreurSaisie(t('La BnF ne trouve plus cet auteur sous ce nom. Vous pouvez effacer ses infos d\'Internet et le chercher de nouveau.'));
     } else {

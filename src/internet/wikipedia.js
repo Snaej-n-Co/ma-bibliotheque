@@ -9,7 +9,7 @@ const API = () => `https://${T.langueSources()}.wikipedia.org/w/api.php`;
 const MAX_PHRASES = 6;
 
 function adresse(titre, auteur) {
-  const q = [T.titrePrincipal(titre), T.auteurInconnu(auteur) ? '' : T.nomDeFamille(auteur)].filter(Boolean).join(' ');
+  const q = [T.titreDuLivre(titre), T.auteurInconnu(auteur) ? '' : T.nomDeFamille(auteur)].filter(Boolean).join(' ');
   const p = new URLSearchParams({
     action: 'query', format: 'json', formatversion: '2', generator: 'search', gsrsearch: q, gsrlimit: '5', gsrnamespace: '0',
     prop: 'extracts|info|pageprops', exintro: '1', explaintext: '1', exlimit: '5', inprop: 'url', ppprop: 'disambiguation',

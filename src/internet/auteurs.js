@@ -31,10 +31,11 @@ function nomEtPrenom(auteur) {
   return { nom: T.norm(nom.length ? nom.join(' ') : mots[0] || ''), prenom: T.norm(prenom), cadet: /^(fils|cadet|junior|jr)$/.test(rang) };
 }
 
-/** 1. Les personnes de ce nom au catalogue de la BnF. */
-function adressePersonnes(auteur) {
+/** 1. Les personnes de ce nom au catalogue de la BnF. « precise » : le nom puis le prénom, l'un après l'autre
+ *  (« Hugo, Victor ») ; sinon, tous les mots, dans n'importe quel ordre. */
+function adressePersonnes(auteur, { precise = false } = {}) {
   const { nom, prenom } = nomEtPrenom(auteur);
-  const q = `aut.accesspoint all "${[nom, prenom].filter(Boolean).join(' ')}" and aut.type any "PEP"`;
+  const q = `aut.accesspoint ${precise ? 'adj' : 'all'} "${[nom, prenom].filter(Boolean).join(' ')}" and aut.type any "PEP"`;
   return `${SRU}?version=1.2&operation=searchRetrieve&query=${encodeURIComponent(q)}&recordSchema=unimarcXchange&maximumRecords=20`;
 }
 
@@ -75,6 +76,15 @@ const PAYS = { FR: 'France', BE: 'Belgique', CH: 'Suisse', CA: 'Canada', US: 'É
   CN: 'Chine', IN: 'Inde', AR: 'Argentine', BR: 'Brésil', CL: 'Chili', CO: 'Colombie', MX: 'Mexique', PE: 'Pérou', DZ: 'Algérie',
   MA: 'Maroc', TN: 'Tunisie', SN: 'Sénégal', EG: 'Égypte', LB: 'Liban', AU: 'Australie', NZ: 'Nouvelle-Zélande', ZA: 'Afrique du Sud',
   RO: 'Roumanie', UA: 'Ukraine', YU: 'Yougoslavie', HR: 'Croatie', RS: 'Serbie', CU: 'Cuba', HT: 'Haïti', LU: 'Luxembourg', MC: 'Monaco' };
+
+/** Les personnes, en deux temps : d'abord la demande précise, car la BnF classe mal les réponses (avec « tous les mots »,
+ *  le vrai Victor Hugo arrivait 32e, après 31 « Víctor Hugo » d'Amérique du Sud, et il n'en lit que 20) ; si elle ne
+ *  trouve personne (un nom écrit autrement), ou pas la personne déjà reliée (ark), la demande large. */
+async function chercherPersonnes(transport, auteur, { ark = null } = {}) {
+  const precise = lirePersonnes(await transport.obtenir(adressePersonnes(auteur, { precise: true })), auteur);
+  if (precise.length && (!ark || precise.some(x => x.ark === ark))) return precise;
+  return lirePersonnes(await transport.obtenir(adressePersonnes(auteur)), auteur);
+}
 
 /** Les personnes trouvées : { ark, idBnf, nom, prenom, naissance, deces, lieuNaissance, lieuDeces, nationalite, note }. */
 function lirePersonnes(xml, auteur) {
@@ -191,6 +201,6 @@ function lireWikipedia(reponse) {
 }
 
 module.exports = {
-  nomEtPrenom, adressePersonnes, lirePersonnes, adresseOeuvresBnf, adresseWikidata, fusionnerOeuvres, lireWikidata,
+  nomEtPrenom, adressePersonnes, chercherPersonnes, lirePersonnes, adresseOeuvresBnf, adresseWikidata, fusionnerOeuvres, lireWikidata,
   adresseWikipedia, lireWikipedia, dateLisible, titreOeuvre,
 };

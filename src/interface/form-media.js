@@ -243,30 +243,23 @@
       support: val('fm-support'), type, dateAchat: val('fm-date'), notes: val('fm-notes') };
   }
 
-  // Une erreur s'affiche sous la case à corriger (sinon, juste au-dessus des boutons).
-  // D'abord les messages connus (ceux de media.js), dans la langue de l'écran : ils marchent dans toutes les langues ;
-  // puis un mot du message, en français (les messages qui changent, comme « … est trop long »).
-  const ERREURS_CONNUES = () => [
-    [MB.t('Écrivez le n° du CD dans le coffret (1, 2, 3…).'), 'fm-disque'], [MB.t('Écrivez le nom du nouveau genre.'), 'fm-nouveau-genre'],
-    [MB.t('Choisissez le genre de l\'album.'), 'fm-genre'], [MB.t('Ce genre est introuvable.'), 'fm-genre'],
-    [MB.t('Il manque l\'artiste ou le titre de l\'album.'), 'fm-artiste'], [MB.t('Il manque le titre du film.'), 'fm-titre'],
-    [MB.t('L\'année n\'est pas bonne : 4 chiffres, par exemple 1985.'), 'fm-annee'], [MB.t('La date d\'achat est illisible.'), 'fm-date'],
-    [MB.t('Un titre de morceau est trop long (300 caractères au plus).'), 'fm-morceaux'],
-  ];
-  const CASE_DE_L_ERREUR = [
-    [/n° du CD/, 'fm-disque'], [/nouveau genre/, 'fm-nouveau-genre'], [/genre/, 'fm-genre'], [/artiste ou le titre/, 'fm-artiste'],
-    [/titre du film/, 'fm-titre'], [/année/i, 'fm-annee'], [/date/i, 'fm-date'], [/morceau/i, 'fm-morceaux'], [/acteur/i, 'fm-acteurs'],
-    [/réalisateur/i, 'fm-real-nom-0'],
-  ];
+  // Une erreur s'affiche sous la case à corriger (sinon, juste au-dessus des boutons). La logique (media.js) dit
+  // quelle case est en cause (« champ ») : ça marche dans toutes les langues, sans lire le texte du message.
+  const CASE_DU_CHAMP = {
+    artiste: 'fm-artiste', titre: 'fm-titre', support: 'fm-support', genreId: 'fm-genre', nouveauGenre: 'fm-nouveau-genre',
+    disque: 'fm-disque', morceaux: 'fm-morceaux', dateAchat: 'fm-date', notes: 'fm-notes', annee: 'fm-annee', acteurs: 'fm-acteurs',
+    realisateurs: 'fm-real-nom-0', groupe: 'fm-groupe', titreOriginal: 'fm-original', origineRealisateur: 'fm-origine-real',
+    origineFilm: 'fm-origine-film',
+  };
   function effacerErreurs() {
     champ('fm-erreur-champ')?.remove();
     champ('form-media').querySelectorAll('[aria-invalid]').forEach(el => el.removeAttribute('aria-invalid'));
     if (champ('fm-erreurs-bas')) champ('fm-erreurs-bas').hidden = true;
     champ('fm-erreurs').hidden = true;
   }
-  function montrerErreur(texte) {
+  function montrerErreur(texte, nomChamp) {
     effacerErreurs();
-    const id = (ERREURS_CONNUES().find(([m]) => m === texte) || CASE_DE_L_ERREUR.find(([re]) => re.test(texte)) || [])[1];
+    const id = nomChamp && Object.hasOwn(CASE_DU_CHAMP, nomChamp) ? CASE_DU_CHAMP[nomChamp] : null;
     const el = id ? champ(id) : null;
     if (el && !el.closest('[hidden]')) {
       const p = document.createElement('p');
@@ -289,7 +282,7 @@
   async function ranger({ forcer = false } = {}) {
     if (occupe || !etatForm) return;
     if (etatForm.sorte === 'album' && val('fm-support') === 'coffret' && !/^\d{1,2}$/.test(val('fm-disque').trim())) {
-      montrerErreur(MB.t('Écrivez le n° du CD dans le coffret (1, 2, 3…).'));
+      montrerErreur(MB.t('Écrivez le n° du CD dans le coffret (1, 2, 3…).'), 'disque');
       return;
     }
     occupe = true;
@@ -298,7 +291,7 @@
       const r = etatForm.id == null
         ? await appeler('ajouterMedia', etatForm.sorte, d, { forcer })
         : await appeler('modifierMedia', etatForm.sorte, etatForm.id, d);
-      if (r.erreur) { montrerErreur(r.erreur); return; }
+      if (r.erreur) { montrerErreur(r.erreur, r.champ); return; }
       effacerErreurs();
       if (r.doublon) {
         const x = r.doublon;

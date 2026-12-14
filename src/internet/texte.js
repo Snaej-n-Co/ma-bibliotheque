@@ -11,10 +11,15 @@ const sansArticle = s => { const m = norm(s).split(' '); while (m.length > 1 && 
 function titrePrincipal(titre) {
   return String(titre ?? '').split(/\s[–—]\s/)[0].trim();
 }
+// Un livre : sans son n° de tome (« Les misérables - tome I » → « Les misérables ») : le tome n'est pas dans le titre de la
+// plupart des notices de la BnF, et le demander écartait presque toutes les éditions. (Pas pour les films : « Kill Bill vol. 2 ».)
+function titreDuLivre(titre) {
+  return titrePrincipal(titre).replace(/[\s,.:;–—-]+(tome|t\.|vol\.|volume)\s*(\d+|[ivxlc]+)\b.*$/i, '').trim();
+}
 
 // Les mots du titre à envoyer (les 8 premiers mots utiles)
 function motsDuTitre(titre) {
-  return norm(titrePrincipal(titre)).split(' ').filter(m => m && !(m.length === 1 && /[a-z]/.test(m))).slice(0, 8);
+  return norm(titreDuLivre(titre)).split(' ').filter(m => m && !(m.length === 1 && /[a-z]/.test(m))).slice(0, 8);
 }
 
 // « CAMUS Albert » → « camus » ; « SAINT EXUPERY Antoine de » → « saint exupery » ; « UDERZO Albert & GOSCINNY René » → « uderzo »
@@ -42,6 +47,8 @@ function lireEdition(edition) {
   const e = norm(edition);
   const annees = (e.match(/\b(1[89]\d\d|20\d\d)\b/g) || []).map(Number);
   const nombres = (e.match(/\b[a-z]?\d{1,5}\b/g) || []).filter(n => !/^(1[89]\d\d|20\d\d)$/.test(n)).map(n => n.replace(/^[a-z]/, ''));
+  // Un nombre qui ressemble à une année sans être la dernière date est peut-être son numéro (« poche - 2025 - juillet 2005 »)
+  for (const a of annees.slice(0, -1)) nombres.push(String(a));
   const VIDES = new Set(['janvier', 'fevrier', 'mars', 'avril', 'mai', 'juin', 'juillet', 'aout', 'septembre', 'octobre', 'novembre', 'decembre', 'de', 'des', 'du', 'la', 'le', 'les', 'l', 'd', 'et', 'collection', 'coll', 'n', 'no', 'numerique', 'edition', 'editions', 'ed']);
   const mots = e.split(' ').filter(m => m.length > 1 && !/^\d+$/.test(m) && !VIDES.has(m));
   return { annee: annees.length ? annees[annees.length - 1] : null, nombres, mots };
@@ -82,4 +89,4 @@ function nettoyer(texte, max = 10000) {
     .trim().slice(0, max);
 }
 
-module.exports = { norm, sansArticle, titrePrincipal, motsDuTitre, nomDeFamille, auteurInconnu, memeTitre, lireEdition, enFrancais, dansLaLangue, langueSources, codeOpenLibrary, nettoyer };
+module.exports = { norm, sansArticle, titrePrincipal, titreDuLivre, motsDuTitre, nomDeFamille, auteurInconnu, memeTitre, lireEdition, enFrancais, dansLaLangue, langueSources, codeOpenLibrary, nettoyer };

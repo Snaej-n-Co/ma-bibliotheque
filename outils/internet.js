@@ -24,7 +24,7 @@ async function auteurs(transport) {
   for (const auteur of AUTEURS) {
     process.stdout.write(`\nL'auteur ${auteur.nom} :\n`);
     try {
-      const liste = A.lirePersonnes(await transport.obtenir(A.adressePersonnes(auteur.nom)), auteur.nom);
+      const liste = await A.chercherPersonnes(transport, auteur.nom);
       const p = liste[0];
       process.stdout.write(`  ${liste.length} personne(s)${p ? ` ; en tête : ${p.prenom} ${p.nom}, ${p.naissance} – ${p.deces}, ${p.note.slice(0, 50)}` : ''}\n`);
       const a = auteur.attendu;
